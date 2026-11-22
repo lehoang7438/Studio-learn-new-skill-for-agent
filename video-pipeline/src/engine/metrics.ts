@@ -1,4 +1,5 @@
-// ONE source of truth for body geometry. Both `Hero` (rig.tsx) and `FlatHero` (flat.tsx) import from here.
+// ONE source of truth for body geometry. `BodyHero` (body-hero.tsx) and prop anchors
+// both import from here; the legacy `flat*` helpers below survive as prop-anchor maths only.
 //
 // Before this file the two rigs repeated the same maths with different constants: thigh 72 vs 88,
 // shin 68 vs 84, shoulder x 42 vs 68, hip x 17 vs 24. Same `Pose`, same `Look`, different skeleton —
@@ -141,3 +142,9 @@ export const handAnchors = (pose: PoseGeom, m: BodyMetrics, armLen = 1): { L: Ha
 };
 
 export const handAt = (pose: PoseGeom, m: BodyMetrics, armLen = 1, side: 'L' | 'R' = 'R') => handAnchors(pose, m, armLen)[side].at;
+
+// Prop-anchor helpers kept from the retired flat renderer. BodyHero uses the same Pose, so these
+// still put a wheel/phone in the right place; only the silhouette changed, not the anchor maths.
+export const flatJoints = (pose: PoseGeom, armLen = 1) => jointsFor(pose, BODY_METRICS.flat, armLen);
+export const flatHandR = (pose: PoseGeom, armLen = 1) => handAt(pose, BODY_METRICS.flat, armLen, 'R');
+export const flatHandL = (pose: PoseGeom, armLen = 1) => handAt(pose, BODY_METRICS.flat, armLen, 'L');

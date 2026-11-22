@@ -44,7 +44,7 @@ def check_contract(slug: str | None = None) -> list[dict]:
     out: list[dict] = []
 
     # 1. body metrics must be imported, not re-declared in the rigs
-    for name in ("rig.tsx", "flat.tsx"):
+    for name in ("rig.tsx", "body.tsx"):
         found = sorted(set(METRIC_RE.findall(_text(ENGINE / name))))
         if found:
             out.append(

@@ -1,5 +1,9 @@
 import React from 'react';
-import { FlatHero, FlatLight, flatHandL, flatHandR, flatJoints } from './flat';
+import { flatHandL, flatHandR } from './metrics';
+import { bodyFromLook, bodyGeometry, GROUND_Y, OUTFITS, type OutfitKind } from './body';
+import { BodyHero, FlatLight } from './body-hero';
+import { PhoneGripFigure, WheelGripHand, wheelGripFingersBody, wheelGripFrontBody, wheelWrapHandBody } from './hand3d';
+export { TwistDialHand, TWIST_CURLS } from './hand3d';
 import { HandSpec, handSpecFor } from './look';
 import { basePose, Look, Pose } from './rig';
 import { Mirror, MirrorEyes, WetGlass } from './wide';
@@ -110,6 +114,34 @@ export const RoadV: React.FC<{ t: number; rain?: number; speed?: number; lamps?:
 
 // ------------------------------------------------------------------ cabin (vertical)
 
+/** Vành vô lăng của CabinV — một nguồn số đo cho cả vô lăng VÀ tay cầm. Mọi shot/tay phải lấy từ đây,
+ *  không gõ toạ độ rim riêng (nếu không sẽ lại sinh ra một vành thứ hai lệch tâm). */
+export const CABIN_WHEEL = { cx: 960, cy: 1430, rx: 340, ry: 150 } as const;
+
+/** Tỉ lệ bàn tay/vành của sheet (`HS = 0.88` với `RY = 140`). Engine dùng bán kính dọc để tay
+ *  không phình khi vành bị ép dẹt theo phối cảnh. */
+const SHEET_WHEEL_RY = 140;
+const SHEET_HAND_SCALE = 0.88;
+export const CABIN_HAND_SCALE = (SHEET_HAND_SCALE * CABIN_WHEEL.ry) / SHEET_WHEEL_RY;
+
+/** Hai điểm tay chạm vành, lấy theo góc 16° của sheet rồi quay cứng theo `wheel` (độ) quanh tâm —
+ *  cùng phép quay với `CabinV`, nên tay luôn nằm trên rim kể cả khi vô lăng đang xoay. */
+export const cabinWheelGrips = (wheel = 0): [{ x: number; y: number }, { x: number; y: number }] => {
+  const th = (16 * Math.PI) / 180;
+  const dx = CABIN_WHEEL.rx * Math.cos(th);
+  const dy = CABIN_WHEEL.ry * Math.sin(th);
+  const a = (wheel * Math.PI) / 180;
+  const cos = Math.cos(a), sin = Math.sin(a);
+  const place = (side: -1 | 1): { x: number; y: number } => {
+    const lx = side * dx, ly = -dy;
+    return {
+      x: CABIN_WHEEL.cx + lx * cos - ly * sin,
+      y: CABIN_WHEEL.cy + lx * sin + ly * cos,
+    };
+  };
+  return [place(-1), place(1)];
+};
+
 /** The taxi interior for the 1080x1920 window, built for this film rather than cropped from the
  *  studio's vertical Cabin: a real headliner across the top, the mirror hanging from it, thin A-pillars,
  *  and glass that runs the full width. Coordinates are world (x 420..1500 is the visible window). */
@@ -173,11 +205,11 @@ export const CabinV: React.FC<{ t: number; wheel?: number; wipers?: number; spee
       </g>
 
       {/* wheel: only the top third is in frame */}
-      <g transform={`translate(960 1430) rotate(${wheel})`}>
-        <ellipse rx={340} ry={150} fill="none" stroke="#070C14" strokeWidth={56} />
-        <ellipse rx={340} ry={150} fill="none" stroke="#1D2A3E" strokeWidth={40} />
-        <ellipse rx={340} ry={150} fill="none" stroke="#2C3D56" strokeWidth={5} opacity={0.65} />
-        <path d="M -300 0 Q 0 54 300 0" fill="none" stroke="#1D2A3E" strokeWidth={24} />
+      <g transform={`translate(${CABIN_WHEEL.cx} ${CABIN_WHEEL.cy}) rotate(${wheel})`}>
+        <ellipse rx={CABIN_WHEEL.rx} ry={CABIN_WHEEL.ry} fill="none" stroke="#070C14" strokeWidth={56} />
+        <ellipse rx={CABIN_WHEEL.rx} ry={CABIN_WHEEL.ry} fill="none" stroke="#1D2A3E" strokeWidth={40} />
+        <ellipse rx={CABIN_WHEEL.rx} ry={CABIN_WHEEL.ry} fill="none" stroke="#2C3D56" strokeWidth={5} opacity={0.65} />
+        <path d={`M ${-CABIN_WHEEL.rx + 40} 0 Q 0 54 ${CABIN_WHEEL.rx - 40} 0`} fill="none" stroke="#1D2A3E" strokeWidth={24} />
         <path d="M -18 40 L -12 150 M 18 40 L 12 150" stroke="#1D2A3E" strokeWidth={24} strokeLinecap="round" />
         <rect x={-62} y={-14} width={124} height={50} rx={15} fill="#131F30" stroke="#31445F" strokeWidth={3} />
         <circle r={13} fill="none" stroke="#4A6078" strokeWidth={4} />
@@ -305,9 +337,286 @@ export const Wheel: React.FC<{ cx: number; cy: number; rx?: number; ry?: number 
   </g>
 );
 
-/** A driver at the wheel, assembled from the things that must never drift apart: the pose gives the
- *  hand anchors, the wheel is placed from those anchors, the lap panel cuts the legs, and the two
- *  hands are drawn on the rim. Use this instead of positioning a hero + wheel + hands by hand. */
+// ---------------------------------------------------------------- driver arms (no floating sprites)
+
+type Pt = { x: number; y: number };
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const R2D = 180 / Math.PI;
+const q = (v: number) => Math.round(v * 10) / 10;
+const lerp = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+const rotPt = (p: Pt, deg: number): Pt => {
+  const a = deg / R2D, c = Math.cos(a), s = Math.sin(a);
+  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
+};
+
+/** Vai THẬT của nhân vật trong local body — cùng công thức `armGeom().shX/shY` của body.tsx.
+ *  `shX` chỉ lấy độ lớn để tính độ mở khuỷu tay theo đúng tỉ lệ cơ thể (không phụ thuộc pose.x). */
+export const driverShoulderLocal = (look: Look) => {
+  const g = bodyGeometry(bodyFromLook(look, { outfit: 'tee' }));
+  return { g, shX: g.b.sh, shY: g.shoulderY + 7, footFromHip: GROUND_Y - g.crotchY };
+};
+
+/** Đưa một điểm local body ra world bằng ĐÚNG chuỗi biến đổi của BodyHero (thứ tự SVG: trái áp sau). */
+export const bodyLocalToWorld = (p: Pt, pose: Pose, g: ReturnType<typeof bodyGeometry>, footFromHip: number): Pt => {
+  // inner squash quanh bàn chân
+  const sx = 1 + 0.6 * pose.squash, sy = 1 - pose.squash;
+  let v: Pt = { x: p.x * sx, y: (p.y - footFromHip) * sy + footFromHip };
+  v = { x: v.x, y: v.y - g.crotchY };                       // translate(0 -crotchY)
+  const swing = ((pose.armL.a + pose.armR.a) / 2 - 10) * 0.12 + pose.tilt * 0.1;
+  const yawSquash = 1 - 0.22 * Math.abs(pose.yaw);
+  v = rotPt(v, pose.tilt);                                   // rotate(tilt)
+  v = rotPt(v, swing);                                       // rotate(swing)
+  v = { x: v.x * yawSquash, y: v.y };                        // scale(yawSquash 1)
+  v = { x: v.x + pose.yaw * 6, y: v.y };                     // translate(yaw*6 0)
+  v = rotPt(v, pose.spin);                                   // rotate(spin)
+  v = { x: v.x * pose.scale * pose.facing, y: v.y * pose.scale };
+  return { x: v.x + pose.x, y: v.y + pose.y };               // translate(pose.x pose.y)
+};
+
+/** Hai điểm cổ tay nằm TRỰC TIẾP trên elip vô lăng ở ~10h và ~2h (góc tính từ trục ngang lên trên). */
+export const wheelGripPoints = (cx: number, cy: number, rx: number, ry: number, angleDeg = 16): [Pt, Pt] => {
+  const a = angleDeg / R2D;
+  const dx = Math.max(1, rx) * Math.cos(a), dy = Math.max(1, ry) * Math.sin(a);
+  return [{ x: cx - dx, y: cy - dy }, { x: cx + dx, y: cy - dy }];
+};
+
+/** Một đoạn tay thuôn (hình nón cụt bo hai đầu) nối `a` -> `b`. */
+const limbPath = (a: Pt, b: Pt, ra: number, rb: number): string => {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;
+  return `M ${q(a.x + nx * ra)} ${q(a.y + ny * ra)}
+    L ${q(b.x + nx * rb)} ${q(b.y + ny * rb)}
+    Q ${q(b.x + ux * rb * 0.7)} ${q(b.y + uy * rb * 0.7)} ${q(b.x - nx * rb)} ${q(b.y - ny * rb)}
+    L ${q(a.x - nx * ra)} ${q(a.y - ny * ra)}
+    Q ${q(a.x - ux * ra * 0.7)} ${q(a.y - uy * ra * 0.7)} ${q(a.x + nx * ra)} ${q(a.y + ny * ra)} Z`;
+};
+
+const addP = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y });
+const mulP = (a: Pt, k: number): Pt => ({ x: a.x * k, y: a.y * k });
+const unitP = (a: Pt, b: Pt): Pt => {
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.max(0.001, Math.hypot(dx, dy));
+  return { x: dx / len, y: dy / len };
+};
+const perpP = (u: Pt): Pt => ({ x: -u.y, y: u.x });
+const P = (p: Pt) => `${q(p.x)} ${q(p.y)}`;
+
+/** Toàn bộ cánh tay là MỘT đường viền khép kín đi vai -> khuỷu -> cổ tay. Không có hai path chồng nhau
+ *  nên không bao giờ có đường đen cắt ngang ở khuỷu; hai đầu được bo tròn bằng Q.
+ *  `rMid` là bán kính cẳng tay (~1.05 × cổ tay) đặt tại trung điểm khuỷu->cổ tay: cẳng tay phình nhẹ
+ *  dưới khuỷu rồi thuôn vừa về cổ tay, không tóp thẳng từ khuỷu xuống. */
+export const armSilhouette = (a: Pt, b: Pt, c: Pt, ra: number, rb: number, rc: number, rMid = rc, bulge = 1): string => {
+  const u1 = unitP(a, b), u2 = unitP(b, c);
+  const n1 = perpP(u1), n2 = perpP(u2);
+  const turn = u1.x * u2.y - u1.y * u2.x;
+  const straight = Math.hypot(u1.x - u2.x, u1.y - u2.y) < 0.05;
+
+  const m1 = lerp(a, b, 0.5), m2 = lerp(b, c, 0.5);
+  const d1 = Math.hypot(b.x - a.x, b.y - a.y);
+  const d2 = Math.hypot(c.x - b.x, c.y - b.y);
+  const r12 = (ra + rb) * 0.5;
+
+  if (straight) {
+    return `M ${P(addP(a, mulP(n1, ra)))}
+      Q ${P(addP(m1, mulP(n1, r12)))} ${P(addP(b, mulP(n1, rb)))}
+      Q ${P(addP(m2, mulP(n2, rMid)))} ${P(addP(c, mulP(n2, rc)))}
+      A ${q(rc)} ${q(rc)} 0 0 0 ${P(addP(c, mulP(n2, -rc)))}
+      Q ${P(addP(m2, mulP(n2, -rMid)))} ${P(addP(b, mulP(n1, -rb)))}
+      Q ${P(addP(m1, mulP(n1, -r12)))} ${P(addP(a, mulP(n1, -ra)))}
+      A ${q(ra)} ${q(ra)} 0 0 0 ${P(addP(a, mulP(n1, ra)))} Z`;
+  }
+
+  // Vector hướng ra đỉnh ngoài khuỷu tay; innerCrease chặn không cho lẹm sâu vào cẳng tay.
+  const miterRaw = { x: u1.x - u2.x, y: u1.y - u2.y };
+  const miterLen = Math.hypot(miterRaw.x, miterRaw.y) || 1;
+  const miterDir = { x: miterRaw.x / miterLen, y: miterRaw.y / miterLen };
+  const outerSign = turn <= 0 ? 1 : -1;
+  const dot = Math.max(0.42, (n1.x * outerSign) * miterDir.x + (n1.y * outerSign) * miterDir.y);
+  const innerDist = Math.min(rb / dot, d1 * 0.42, d2 * 0.42);
+  const pIn = addP(b, mulP(miterDir, -innerDist));
+
+  if (outerSign > 0) {
+    // +n là mặt ngoài khuỷu (tay trái trên màn hình): bo tròn bán kính rb quanh b
+    return `M ${P(addP(a, mulP(n1, ra)))}
+      Q ${P(addP(m1, mulP(n1, r12 * 1.02 * bulge)))} ${P(addP(b, mulP(n1, rb)))}
+      A ${q(rb)} ${q(rb)} 0 0 0 ${P(addP(b, mulP(n2, rb)))}
+      Q ${P(addP(m2, mulP(n2, rMid * 1.04)))} ${P(addP(c, mulP(n2, rc)))}
+      A ${q(rc)} ${q(rc)} 0 0 0 ${P(addP(c, mulP(n2, -rc)))}
+      Q ${P(addP(m2, mulP(n2, -rMid)))} ${P(pIn)}
+      Q ${P(addP(m1, mulP(n1, -r12)))} ${P(addP(a, mulP(n1, -ra)))}
+      A ${q(ra)} ${q(ra)} 0 0 0 ${P(addP(a, mulP(n1, ra)))} Z`;
+  }
+
+  // -n là mặt ngoài khuỷu (tay phải trên màn hình): bo tròn bán kính rb quanh b
+  return `M ${P(addP(a, mulP(n1, ra)))}
+    Q ${P(addP(m1, mulP(n1, r12)))} ${P(pIn)}
+    Q ${P(addP(m2, mulP(n2, rMid)))} ${P(addP(c, mulP(n2, rc)))}
+    A ${q(rc)} ${q(rc)} 0 0 0 ${P(addP(c, mulP(n2, -rc)))}
+    Q ${P(addP(m2, mulP(n2, -rMid * 1.04)))} ${P(addP(b, mulP(n2, -rb)))}
+    A ${q(rb)} ${q(rb)} 0 0 0 ${P(addP(b, mulP(n1, -rb)))}
+    Q ${P(addP(m1, mulP(n1, -r12 * 1.02 * bulge)))} ${P(addP(a, mulP(n1, -ra)))}
+    A ${q(ra)} ${q(ra)} 0 0 0 ${P(addP(a, mulP(n1, ra)))} Z`;
+};
+
+/** Tay áo cộc bo tròn ở vai: điểm bắt đầu được kéo về phía cổ rồi cong qua cơ thang -> vai -> tay áo,
+ *  không còn góc vuông ở hai đầu vai. */
+export const sleeveCap = (start: Pt, sh: Pt, cap: Pt, r: number): string => {
+  const un = unitP(start, sh), nn = perpP(un);
+  const uc = unitP(sh, cap), nc = perpP(uc);
+  const m = lerp(start, sh, 0.5), mc = lerp(sh, cap, 0.5);
+  return `M ${P(addP(start, mulP(nn, r * 0.82)))}
+    Q ${P(addP(m, mulP(nn, r * 1.28)))} ${P(addP(sh, mulP(nc, r)))}
+    Q ${P(addP(mc, mulP(nc, r * 1.06)))} ${P(addP(cap, mulP(nc, r * 0.98)))}
+    Q ${P(addP(cap, mulP(uc, r * 0.62)))} ${P(addP(cap, mulP(nc, -r * 0.98)))}
+    Q ${P(addP(mc, mulP(nc, -r * 0.96)))} ${P(addP(sh, mulP(nc, -r)))}
+    Q ${P(addP(m, mulP(nn, -r * 1.12)))} ${P(addP(start, mulP(nn, -r * 0.82)))} Z`;
+};
+
+/** Cánh tay LIỀN MẠCH vai -> khuỷu -> cổ tay.
+ *  `cleanCollar` (T06): vẽ cánh tay bằng 2 lớp `<path>` ĐỘNG TỪ `M shoulder Q elbow grip` với
+ *  `stroke-linecap="round"` + `stroke-linejoin="round"` — viền đen ngoài + da bên trong đều tự nhiên,
+ *  khuỷu bo mềm mại ở mọi góc lái, KHÔNG còn đa giác góc nhọn. Ống tay áo cọc được vẽ bằng một
+ *  đường `stroke` dày bắt đầu ĐÚNG tại đỉnh vai `(shX, shY)` nên bo tròn đầu vai, triệt tiêu hoàn toàn
+ *  khe hở tam giác màu da. Các shot khác giữ nguyên path fill cũ. */
+const DriverArm: React.FC<{
+  shoulder: Pt; elbow: Pt; grip: Pt; neck?: Pt; sleeve: 'short' | 'long' | 'none';
+  H: HandSpec; scale: number; sleeveShade: string; handScale: number;
+  /** T06: tay stroke mềm + ống tay áo bo từ đỉnh vai, không vạch xám cầu vai. */
+  cleanCollar?: boolean;
+}> = ({ shoulder, elbow, grip, neck, sleeve, H, scale, sleeveShade, handScale, cleanCollar = false }) => {
+  // Cổ tay phải khớp với gốc mu bàn tay. Tỷ lệ chuẩn: upper 1.25 / elbow 1.15 / wrist 1.0.
+  const wristR = clamp(0.875 * 46 * handScale, 6 * scale, 10 * scale);
+  const upperR = wristR * 1.25, elbowR = wristR * 1.15, foreR = wristR * 1.05;
+  const ink = Math.max(1, q(scale * 0.28));
+  const skin = armSilhouette(shoulder, elbow, grip, upperR, elbowR, wristR, foreR);
+  const capEnd = lerp(shoulder, elbow, 0.53);
+  const cuffStart = lerp(elbow, grip, 0.86);
+  const shadeEnd = lerp(elbow, grip, 0.8);
+
+  if (cleanCollar) {
+    // 1) Tăng độ dày cánh tay cân đối với vai 266px và nắm tay (~56px bắp tay -> ~49px khuỷu -> ~36px cổ tay khi scale=3.4)
+    const upperR = 8.2 * scale;
+    const elbowR = 7.4 * scale;
+    const foreR = 6.8 * scale;
+    const wristR = 5.4 * scale;
+    const armInk = Math.max(1.5, q(scale * 1.6));
+
+    // 2) Da cánh tay bắt đầu từ bên trong ống tay áo (25% đoạn shoulder->elbow), đi QUA ĐÚNG khớp khuỷu tới cổ tay
+    const armStart = lerp(shoulder, elbow, 0.25);
+    const skinPath = armSilhouette(armStart, elbow, grip, upperR, elbowR, wristR, foreR, 1.42);
+
+    // 3) Ống tay áo cộc nối tiếp TRÙNG KHÍT ngay tại mép vai của thân áo (không cắt ngang vai, không lòi mấu)
+    const outerSign = neck && shoulder.x < neck.x ? 1 : -1;
+    const uArm = unitP(shoulder, elbow);
+    const nArm = perpP(uArm);
+    const hemCenter = lerp(shoulder, elbow, 0.46);
+    const hemOuter = addP(hemCenter, mulP(nArm, outerSign * upperR * 1.04));
+    const hemInner = addP(hemCenter, mulP(nArm, -outerSign * upperR * 0.96));
+    const hemMid = {
+      x: (hemOuter.x + hemInner.x) / 2 + uArm.x * scale * 1.1,
+      y: (hemOuter.y + hemInner.y) / 2 + uArm.y * scale * 1.1,
+    };
+
+    // Điểm khớp với mép ngoài vai áo của body.tsx (b.sh + ~1.3px local)
+    const shJoin = {
+      x: shoulder.x + (shoulder.x < (neck?.x ?? shoulder.x) ? -1.4 : 1.4) * scale,
+      y: shoulder.y - 1.2 * scale,
+    };
+    const outDir = neck ? unitP(neck, shJoin) : { x: outerSign, y: 0.3 };
+    const shArmStart = addP(lerp(shoulder, elbow, 0.16), mulP(nArm, outerSign * upperR * 1.08));
+    const topInner = neck ? lerp(shoulder, neck, 0.42) : shoulder;
+
+    // Cơ vai (deltoid): đường cong vai phồng ra ngoài một chút ở giữa, hai đầu vẫn khít
+    // shJoin (mép vai body.tsx) và shArmStart (mép ngoài ống tay) nên không hở mấu.
+    const delt = outerSign * upperR * 0.17;
+    const shC1 = addP(addP(shJoin, mulP(outDir, upperR * 0.50)), mulP(nArm, delt));
+    const shC2 = addP(addP(shArmStart, mulP(uArm, -upperR * 0.36)), mulP(nArm, delt * 1.15));
+    const shCurve = `C ${P(shC1)} ${P(shC2)} ${P(shArmStart)}`;
+
+    const sleeveFill = `M ${P(topInner)} L ${P(shJoin)} ${shCurve}
+      L ${P(hemOuter)} Q ${P(hemMid)} ${P(hemInner)} Z`;
+
+    return (
+      <g>
+        <path d={skinPath} fill={H.forearm} stroke="#0B1017" strokeWidth={armInk} strokeLinejoin="round" />
+        <path d={sleeveFill} fill="#19202A" />
+        {/* Viền đen chỉ vẽ nối tiếp từ điểm shJoin xuống gấu áo -> KHÔNG vẽ vạch cắt ngang vai */}
+        <path
+          d={`M ${P(shJoin)} ${shCurve} L ${P(hemOuter)} Q ${P(hemMid)} ${P(hemInner)}`}
+          fill="none" stroke="#0B1017" strokeWidth={armInk} strokeLinejoin="round" strokeLinecap="round"
+        />
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <path d={skin} fill={H.forearm} stroke={H.line} strokeWidth={ink} strokeLinejoin="round" strokeLinecap="round" />
+      <path
+        d={`M ${P(shoulder)} Q ${P(elbow)} ${P(shadeEnd)}`}
+        fill="none" stroke={H.forearmShade} strokeWidth={ink} opacity={0.3} strokeLinecap="round"
+      />
+      {sleeve === 'long' ? (
+        <g>
+          <path d={skin} fill={H.sleeve} stroke={sleeveShade} strokeWidth={ink} strokeLinejoin="round" />
+          <path d={limbPath(cuffStart, grip, foreR * 1.05, wristR * 1.16)} fill={H.sleeveShade} stroke={sleeveShade} strokeWidth={ink} />
+        </g>
+      ) : sleeve === 'short' ? (
+        <path
+          d={sleeveCap(neck ? lerp(shoulder, neck, 0.34) : shoulder, shoulder, capEnd, upperR * 1.03)}
+          fill={H.sleeve} stroke={H.line} strokeWidth={q(ink * 0.8)} strokeLinejoin="round" strokeLinecap="round"
+        />
+      ) : null}
+    </g>
+  );
+};
+
+/** LỚP 1 — 4 đầu ngón gập bám phía SAU vành. Vẽ trước <Wheel/> để vành che giữa. */
+const DriverGripFingers: React.FC<{
+  x: number; y: number; rot: number; mirror: boolean; s: number; H: HandSpec; compact?: boolean;
+}> = ({ x, y, rot, mirror, s, H, compact = false }) => {
+  const k = compact ? s * 0.62 : s;
+  return (
+    <g transform={`translate(${q(x)} ${q(y)}) rotate(${q(rot)}) scale(${q(mirror ? -k : k)} ${q(k)}) translate(0 -14)`}>
+      <g dangerouslySetInnerHTML={{ __html: wheelGripFingersBody(H, 1) }} />
+    </g>
+  );
+};
+
+/** T06 — bàn tay gọn ôm trọn ống vành. Local: gốc cổ tay (0,0), -y hướng vào tâm vành.
+ *  Vẽ SAU <Wheel/> nên nan + vành đều nằm phía sau các ngón đang nắm. */
+const DriverGripWrap: React.FC<{
+  x: number; y: number; rot: number; mirror: boolean; H: HandSpec;
+  torn: boolean; tornTone?: string; wristW: number;
+}> = ({ x, y, rot, mirror, H, torn, tornTone, wristW }) => (
+  <g transform={`translate(${q(x)} ${q(y)}) rotate(${q(rot)}) scale(${mirror ? -1 : 1} 1)`}>
+    <g dangerouslySetInnerHTML={{ __html: wheelWrapHandBody(H, torn, { tornTone, wristW }) }} />
+  </g>
+);
+
+/** LỚP 3 — mu bàn tay + ngón cái ôm mặt TRƯỚC vành. Vẽ sau <Wheel/>. */
+const DriverGripHand: React.FC<{
+  x: number; y: number; rot: number; mirror: boolean; s: number; H: HandSpec; torn: boolean;
+  tornTone?: string; quietBack?: boolean; quietVeins?: boolean; compact?: boolean;
+}> = ({ x, y, rot, mirror, s, H, torn, tornTone, quietBack = false, quietVeins = false, compact = false }) => {
+  const cid = `dgh${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const k = compact ? s * 0.62 : s;
+  return (
+    // `wheelGripFrontBody` không tự translate; bù -14 như WheelGripHand để điểm chạm khớp đúng grip.
+    <g transform={`translate(${q(x)} ${q(y)}) rotate(${q(rot)}) scale(${q(mirror ? -k : k)} ${q(k)}) translate(0 -14)`}>
+      <defs>
+        <clipPath id={cid}>
+          <rect x={-78} y={-124} width={156} height={220} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${cid})`} dangerouslySetInnerHTML={{ __html: wheelGripFrontBody(H, 1, torn, { tornTone, quietBack, quietVeins, compact }) }} />
+    </g>
+  );
+};
+
+/** A driver at the wheel: thân từ BodyHero (KHÔNG có tay buông), vai thật -> khuỷu -> grip trên elip,
+ *  rồi bàn tay ôm vành. Thứ tự lớp: thân -> vô lăng -> cánh tay -> bàn tay. */
 export const DriverAtWheel: React.FC<{
   t: number;
   pose: Pose;
@@ -317,32 +626,207 @@ export const DriverAtWheel: React.FC<{
   torn?: boolean;
   light?: FlatLight;
   lap?: string;
-}> = ({ t, pose, look, wheelRx = 300, wheelRy = 136, torn = true, light, lap = '#070C13' }) => {
+  /** 'wheel' (default) puts both hands on the rim; 'none' leaves the hands to a prop, e.g. a phone. */
+  hands?: 'wheel' | 'none';
+  /** Khi camera nhìn thẳng vào người lái: tâm vô lăng lấy từ hai cổ tay để mép đi QUA cổ tay,
+   *  thay vì đặt cứng ở (960, rimY + ry) như góc nhìn 3/4. */
+  wheelFromHands?: boolean;
+  /** Đặt vô lăng theo GIẢN PHẪU THẬT: cx = eo, cy = eo + 10, rx = 1.25 × nửa vai, ry = 0.45 × rx.
+   *  Dùng cho shot nhìn thẳng vào người lái — khi đó không được suy tâm vô lăng từ cổ tay (hai cổ tay
+   *  sẽ nằm trên vành sau khi tính grip, chứ không phải ngược lại). */
+  wheelFromBody?: boolean;
+  /** Góc điểm nắm trên elip, tính từ trục ngang lên trên. Kẹp 22°..28° (10h / 2h). */
+  gripAngle?: number;
+  /** Góc xoay bổ sung quanh điểm chạm; mặc định 0 để ngón cái vẫn hướng LÊN (dùng `180` ở bản cũ
+   *  làm ngón cái chĩa xuống — đã bỏ). */
+  handRot?: number;
+  /** mirror để ngón cái hướng VÀO TRONG dọc mép trong vành. */
+  thumbsInward?: boolean;
+  /** Scale tay — truyền `CABIN_HAND_SCALE` để tay to bằng tay POV của T03. */
+  handS?: number;
+  /** @deprecated KHÔNG còn hiệu lực: cẳng tay nay nối liền từ vai, không vẽ sprite rời nữa. */
+  handForearm?: boolean;
+  /** Trang phục quyết định tay áo: 'tee' = cộc (55% bắp tay), các loại khác = dài tới cổ tay. */
+  outfit?: OutfitKind;
+  /** Chỉ T06 bật: mặt/đầu kinh dị L1 + rim cyan ở vai. Không đụng tay hay vô lăng. */
+  faceDread?: boolean;
+  /** Tuổi khuôn mặt cho riêng shot này (T06 = 'adult' ~35). Mặc định suy từ dáng thân. */
+  faceAge?: string;
+  /** Màu vết rách trên mu bàn tay phải (mặc định để engine tự lấy H.line). */
+  tornTone?: string;
+  /** Tắt 2 vạch bóng thừa trên mu bàn tay KHÔNG có vết thương (gr — bên phải khung hình). */
+  quietBackLeft?: boolean;
+}> = ({
+  t, pose, look, wheelRx, wheelRy, torn = true, light, lap = '#070C13',
+  hands = 'wheel', wheelFromHands = false, wheelFromBody = false, gripAngle: gripAngleProp = 25,
+  handRot = 0, thumbsInward = false,
+  handS, handForearm = false, outfit = 'tee',
+  faceDread = false, faceAge, tornTone, quietBackLeft = false,
+}) => {
+  void t; void handForearm; // giữ API cũ; sprite cẳng tay rời đã bị loại bỏ hoàn toàn
   const hl = flatHandL(pose, look.armLen ?? 1);
   const hr = flatHandR(pose, look.armLen ?? 1);
   const rimY = (hl.y + hr.y) / 2;
-  // the wrist must be as wide as the forearm where they meet, or a step shows at the cuff
-  const handS = 0.95;
-  const wristW = (16 * (look.armW ?? 1) * pose.scale) / handS;
-  // and it must sit on the forearm's own axis: the hand is level, the arm is not
-  const j = flatJoints(pose, look.armLen ?? 1);
-  const up = (a: { mid: { x: number; y: number }; end: { x: number; y: number } }) => {
-    const dx = a.mid.x - a.end.x;
-    const dy = a.mid.y - a.end.y;
-    const len = Math.hypot(dx, dy) || 1;
-    return { x: dx / len, y: dy / len };
+  const handScale = handS ?? (0.95 * pose.scale) / 3.5;
+
+  const H = handSpecFor(look);
+  // T06: thân áo + tay áo cùng một màu phẳng #19202A → khối liền mạch, không lệch tông ở vai.
+  const heroLook = faceDread ? { ...look, jacket: '#19202A' } : look;
+  const bodyOpts = bodyFromLook(look, { outfit });
+  const sleeve = OUTFITS[outfit]?.sleeve ?? 'short';
+  const shoulder = driverShoulderLocal(look);
+  const W = (p: Pt) => bodyLocalToWorld(p, pose, shoulder.g, shoulder.footFromHip);
+  const shL = W({ x: -shoulder.shX, y: shoulder.shY });
+  const shR = W({ x: shoulder.shX, y: shoulder.shY });
+  const neck = W({ x: 0, y: shoulder.g.neckBaseY + 2 });
+  const waist = W({ x: 0, y: shoulder.g.waistY });
+  const shoulderHalf = Math.abs(shR.x - waist.x);
+
+  // 1) Vô lăng theo giải phẫu: tâm ngang eo + 10, bán kính ngang = 1.25 × nửa vai (người to hơn vô lăng),
+  //    bán kính dọc = 0.45 × ngang. Mép trên vì thế nằm ở ngực dưới, mép dưới qua trên hông —
+  //    háng/đùi bị táp-lô che, không còn lộ lên phía trên vành.
+  let wheelCx: number, wheelCy: number, rx: number, ry: number;
+  if (wheelFromBody) {
+    rx = wheelRx ?? 1.25 * shoulderHalf;
+    ry = wheelRy ?? rx * 0.45;
+    wheelCx = waist.x;
+    wheelCy = waist.y + (faceDread ? shoulderHalf * 0.18 : 10);
+  } else {
+    rx = wheelRx ?? 300;
+    ry = wheelRy ?? 136;
+    wheelCx = wheelFromHands ? (hl.x + hr.x) / 2 : 960;
+    const rimAt = (hand: Pt) => hand.y + ry * Math.sqrt(Math.max(0, 1 - ((hand.x - wheelCx) / rx) ** 2));
+    wheelCy = wheelFromHands ? (rimAt(hl) + rimAt(hr)) / 2 : rimY + ry;
+  }
+
+  // 2) Grip nằm TRỰC TIẾP trên elip ở ~10h/2h (22°..28°). Ở chế độ cũ góc được suy từ hai cổ tay.
+  const gripAngle = wheelFromBody
+    ? clamp(gripAngleProp, 12, 30)
+    : clamp(Math.acos(clamp(((Math.abs(hl.x - wheelCx) + Math.abs(hr.x - wheelCx)) / 2) / Math.max(1, rx), 0, 1)) * R2D, 10, 25);
+  const [gl, gr] = wheelGripPoints(wheelCx, wheelCy, rx, ry, gripAngle);
+
+  // 3) Mở khuỷu tay theo tỉ lệ `shoulderHalf` thay vì 22px cứng (~56px ra ngoài, ~32px xuống dưới điểm nắm)
+  const elbowOf = (s: Pt, gp: Pt, side: 1 | -1): Pt => faceDread
+    ? { x: s.x + side * (shoulderHalf * 0.56), y: gp.y + shoulderHalf * 0.24 }
+    : { x: s.x + side * (shoulderHalf * 0.66 + 30), y: gp.y + 25 };
+  const elL = elbowOf(shL, gl, -1);
+  const elR = elbowOf(shR, gr, 1);
+
+  // Cổ tay = điểm nắm trên vành. Không đẩy lệch: tiếp tuyến Bezier tại cổ tay là (wrist - elbow)
+  // nên đặt đúng tại đây thì trục cẳng tay và góc xoay bàn tay KHÍT nhau, không gãy cổ tay.
+  const wristOf = (gp: Pt, _el: Pt): Pt => gp;
+  const wl = wristOf(gl, elL), wr = wristOf(gr, elR);
+  const handAngle = (wrist: Pt, el: Pt) => {
+    if (!faceDread) {
+      const t = clamp(Math.atan2(Math.abs(wrist.x - el.x), el.y - wrist.y) * R2D, 0, 38);
+      return handRot + t;
+    }
+    // rotate(θ) maps local -y (hướng đầu ngón) tới (sin θ, -cos θ); đặt trùng hướng wrist->tâm vành.
+    return handRot + Math.atan2(wrist.x - el.x, el.y - wrist.y) * R2D;
   };
-  const upL = up(j.armL);
-  const upR = up(j.armR);
+  const tiltL = handAngle(wl, elL), tiltR = handAngle(wr, elR);
+  const angleL = tiltL, angleR = faceDread ? tiltR : -tiltR;
+
   return (
     <g>
-      <FlatHero pose={pose} look={look} light={light} hands={false} />
-      {/* the lap: only between the two hands, so the arms stay visible */}
-      <rect x={hl.x + 44} y={rimY - 96} width={Math.max(0, hr.x - hl.x - 88)} height={820} fill={lap} />
-      <rect x={420} y={rimY + 26} width={1080} height={900} fill={lap} />
-      <Wheel cx={960} cy={rimY + wheelRy} rx={wheelRx} ry={wheelRy} />
-      <WheelHand x={hl.x} y={hl.y} s={handS} wristW={wristW} cuff={upL} look={look} />
-      <WheelHand x={hr.x} y={hr.y} mirror s={handS} wristW={wristW} cuff={{ x: -upR.x, y: upR.y }} torn={torn} look={look} />
+      {/* thân người — tay buông mặc định bị TẮT khi có vô lăng. `quietNeck` chỉ T06: bỏ vòng
+          viền đen dày ở gốc cổ, chỉ giữ bóng tối mềm dưới cằm. */}
+      <BodyHero pose={pose} look={heroLook} light={light} hands={false} arms={hands !== 'wheel'} outfit={outfit} dread={faceDread} age={faceAge} quietNeck={faceDread} />
+      {/* táp-lô che từ dưới vành trở xuống: háng + đùi không được lộ lên trên rim */}
+      <rect x={420} y={wheelCy + ry - 10} width={1080} height={1000} fill={lap} />
+      {/* LỚP 1 — 4 đầu ngón bám phía sau vành (chỉ shot cũ; T06 vẽ bàn tay ôm trọn SAU vành). */}
+      {hands === 'wheel' && !faceDread ? (
+        <g>
+          <DriverGripFingers x={gl.x} y={gl.y} rot={angleL} mirror={thumbsInward} s={handScale} H={H} compact={false} />
+          <DriverGripFingers x={gr.x} y={gr.y} rot={angleR} mirror={!thumbsInward} s={handScale} H={H} compact={false} />
+        </g>
+      ) : null}
+      {/* LỚP 2 — vành vô lăng + nan */}
+      <Wheel cx={wheelCx} cy={wheelCy} rx={rx} ry={ry} />
+      {/* LỚP 3 — cánh tay nối vai->khuỷu->cổ tay rồi bàn tay ôm vành. */}
+      {hands === 'wheel' ? (
+        <g>
+          <DriverArm shoulder={shL} elbow={elL} grip={faceDread ? wl : gl} neck={neck} sleeve={sleeve} H={H} scale={pose.scale} handScale={handScale} sleeveShade={bodyOpts.clothShadeColor ?? H.sleeveShade} cleanCollar={faceDread} />
+          <DriverArm shoulder={shR} elbow={elR} grip={faceDread ? wr : gr} neck={neck} sleeve={sleeve} H={H} scale={pose.scale} handScale={handScale} sleeveShade={bodyOpts.clothShadeColor ?? H.sleeveShade} cleanCollar={faceDread} />
+          {/* nhìn đối diện: gl (âm x) là tay PHẢI của Hùng => vết rách đỏ ở đây;
+              gr (dương x) là tay trái => bỏ 2 vạch bóng thừa. */}
+          {faceDread ? (
+            <g>
+              <DriverGripWrap x={wl.x} y={wl.y} rot={angleL} mirror={false} H={H} torn={torn} tornTone={tornTone} wristW={10.8 * pose.scale} />
+              <DriverGripWrap x={wr.x} y={wr.y} rot={angleR} mirror={true} H={H} torn={false} wristW={10.8 * pose.scale} />
+            </g>
+          ) : (
+            <g>
+              <DriverGripHand x={gl.x} y={gl.y} rot={angleL} mirror={thumbsInward} s={handScale} H={H} torn={torn} tornTone={tornTone} quietVeins={false} compact={false} />
+              <DriverGripHand x={gr.x} y={gr.y} rot={angleR} mirror={!thumbsInward} s={handScale} H={H} torn={false} quietBack={quietBackLeft} quietVeins={false} compact={false} />
+            </g>
+          )}
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
+/** One flat finger, shared by every close-up hand in this file. Local +y is the direction of growth,
+ *  so a caller only supplies a root and an angle. Each finger is drawn as two phalanges with a soft
+ *  bend at the knuckle, a crease across that joint, a small nail and a shadow under its root — the
+ *  four things that stop a flat hand from reading as a row of rounded rectangles. No colour literals:
+ *  everything comes from the HandSpec of the character the hand belongs to. */
+const CurledFinger: React.FC<{
+  x: number;
+  y: number;
+  angle?: number;
+  len: number;
+  w?: number;
+  /** sideways drift of the distal phalanx, in local units */
+  bend?: number;
+  shade?: number;
+  nail?: boolean;
+  H: HandSpec;
+}> = ({ x, y, angle = 0, len, w = 18, bend = 0, shade = 0.28, nail = true, H }) => {
+  const h = w / 2;
+  const j = len * 0.46;
+  const tip = len;
+  const bx = bend;
+  const skinPath = [
+    `M ${-h} 1`,
+    `Q 0 ${1 - h * 0.55} ${h} 1`,
+    `C ${h + 0.8} ${j * 0.48} ${h * 0.92 + bx * 0.45} ${j} ${h * 0.78 + bx} ${j}`,
+    `C ${h * 0.74 + bx} ${j + (tip - j) * 0.42} ${h * 0.56 + bx * 1.15} ${tip - h * 0.5} ${h * 0.3 + bx * 1.25} ${tip - 1}`,
+    `Q ${bx * 1.25} ${tip + h * 0.28} ${-h * 0.3 + bx * 1.25} ${tip - 1}`,
+    `C ${-h * 0.56 + bx * 1.15} ${tip - h * 0.5} ${-h * 0.74 + bx} ${j + (tip - j) * 0.42} ${-h * 0.78 + bx} ${j}`,
+    `C ${-h * 0.92 + bx * 0.45} ${j} ${-h - 0.8} ${j * 0.48} ${-h} 1`,
+    'Z',
+  ].join(' ');
+  const tipShade = [
+    `M ${-h * 0.78 + bx} ${j + 1}`,
+    `C ${-h * 0.74 + bx} ${j + (tip - j) * 0.42} ${-h * 0.56 + bx * 1.15} ${tip - h * 0.5} ${-h * 0.3 + bx * 1.25} ${tip - 1}`,
+    `Q ${bx * 1.25} ${tip + h * 0.28} ${h * 0.3 + bx * 1.25} ${tip - 1}`,
+    `C ${h * 0.56 + bx * 1.15} ${tip - h * 0.5} ${h * 0.74 + bx} ${j + (tip - j) * 0.42} ${h * 0.78 + bx} ${j + 1}`,
+    `Q ${bx * 0.6} ${j + h * 0.7} ${-h * 0.78 + bx} ${j + 1}`,
+    'Z',
+  ].join(' ');
+  const nailX = bx * 1.25;
+  const nailY = tip - h * 0.62;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <ellipse cx={bx * 0.22} cy={2} rx={h * 1.35} ry={Math.max(4, h * 0.7)} fill={H.shade} opacity={0.2} />
+      <path d={skinPath} fill={H.skin} />
+      <path d={tipShade} fill={H.shade} opacity={shade} />
+      <path
+        d={`M ${-h * 0.72 + bx * 0.35} ${j} q ${h * 0.72} ${Math.max(2.4, h * 0.38)} ${h * 1.44} 0`}
+        fill="none"
+        stroke={H.shade}
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        opacity={0.55}
+      />
+      {nail ? (
+        <g>
+          <ellipse cx={nailX} cy={nailY} rx={h * 0.44} ry={Math.max(2.2, h * 0.3)} fill={H.skin} stroke={H.shade} strokeWidth={1} strokeOpacity={0.45} />
+          <ellipse cx={nailX} cy={nailY - 0.8} rx={h * 0.3} ry={Math.max(1.2, h * 0.16)} fill={TV.cyan} opacity={0.16} />
+        </g>
+      ) : null}
     </g>
   );
 };
@@ -371,7 +855,7 @@ export const PovArm: React.FC<{ x: number; y: number; side: 1 | -1; look?: Look;
 
 /** A five-fingered hand on the wheel rim. Built around the anchor the rig gives for the end of the
  *  forearm, so the wrist always overlaps the sleeve: skin cuff -> palm -> four fingers over the rim ->
- *  thumb inside. No rotation by default; pass `rot` to follow a sloping rim. */
+ *  thumb opposing them on the inner edge. No rotation by default; pass `rot` to follow a sloping rim. */
 export const WheelHand: React.FC<{
   x: number;
   y: number;
@@ -382,76 +866,25 @@ export const WheelHand: React.FC<{
   /** width of the wrist at the top, before `s` (48 = the rig's default). Pass the forearm's width so
    *  the wrist tapers out of the arm instead of stepping in from it. */
   wristW?: number;
-  /** which way the forearm runs from this hand, in local units (default {0,-1} = straight up). The cup
-   *  of the wrist is drawn on that axis, so a slanted arm and a level hand meet with no wedge. */
+  /** @deprecated v3 sheet grip draws its own connected wrist; kept so old callers still compile. */
   cuff?: { x: number; y: number };
-  /** true = the hand is on the far side of the rim: back of the hand behind the wheel, fingers hooking over it */
+  /** @deprecated the sheet grip already sits on top of / around the rim in both views. */
   flip?: boolean;
   /** The character this hand belongs to. Colour comes from the Body Lock, never a literal. */
   look?: Look;
   /** Precomputed palette, for callers that assemble several props from one spec. */
   hand?: HandSpec;
-}> = ({ x, y, mirror = false, s = 1, rot = 0, torn = false, wristW = 48, cuff, flip = false, look, hand }) => {
+  /** Override việc tự suy từ `wristW`: true = tay tự vẽ cẳng tay + tay áo (như tay POV của T03). */
+  forearm?: boolean;
+}> = ({ x, y, mirror = false, s = 1, rot = 0, torn = false, wristW = 48, look, hand, forearm }) => {
   const H = hand ?? handSpecFor(look);
-  return (
-  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${mirror ? -s : s} ${flip ? -s : s})`}>
-    {flip ? (
-      <g>
-        {/* the forearm, drawn in the hand's own frame so it can never kink: after the flip, local
-            -y is down the screen, i.e. back toward the driver */}
-        <path d="M -24 -58 L 24 -58 L 46 -760 L -46 -760 Z" fill={H.forearm} />
-        <path d="M 8 -120 L 20 -120 L 38 -720 L 22 -720 Z" fill={H.forearmShade} opacity={0.14} />
-        {/* sleeve, only at the bottom edge of the frame */}
-        <path d="M -47 -560 L 47 -560 L 47 -760 L -47 -760 Z" fill={H.sleeve} />
-        <rect x={-49} y={-574} width={98} height={16} rx={8} fill={H.sleeveShade} />
-      </g>
-    ) : null}
-    {/* wrist: starts well inside the sleeve so there is no seam to see. With a `wristW` it reaches the
-        forearm's full width and tapers down into the palm, so no step shows at the cuff */}
-    {wristW === 48 ? (
-      <path d="M -24 -78 q 24 -8 48 0 l 6 62 q -30 10 -60 0 Z" fill={H.skin} />
-    ) : (
-      (() => {
-        // the cuff continues the forearm: its top edge sits square across the arm's own axis, at the
-        // arm's own width, so the two silhouettes meet with no wedge and no step
-        const W = wristW / 2;
-        const ux = cuff?.x ?? 0;
-        const uy = cuff?.y ?? -1;
-        const CUFF_H = 74;
-        const cx = ux * CUFF_H;
-        const cy = uy * CUFF_H;
-        const px = -uy;
-        const py = ux;
-        return (
-          <path
-            d={`M ${cx - px * W} ${cy - py * W} L ${cx + px * W} ${cy + py * W} L ${W} -24 L ${-W} -24 Z`}
-            fill={H.skin}
-          />
-        );
-      })()
-    )}
-    {/* palm */}
-    <path d="M -40 -30 q 40 -18 78 2 q 12 26 0 46 q -38 16 -78 2 q -12 -24 0 -50 Z" fill={H.skin} />
-    <path d="M -40 -30 q 40 -18 78 2 q 2 6 0 12 q -38 -16 -78 -2 Z" fill={H.shade} opacity={0.28} />
-    {/* four fingers curling over the rim */}
-    {[0, 1, 2, 3].map((i) => (
-      <g key={i} transform={`translate(${-31 + i * 21} 0) rotate(${(1.5 - i) * 5})`}>
-        <rect x={-9.5} y={-4} width={19} height={flip ? 38 : 66} rx={9.5} fill={H.skin} />
-        <rect x={-9.5} y={flip ? 16 : 46} width={19} height={16} rx={8} fill={H.shade} opacity={0.5} />
-      </g>
-    ))}
-    {/* thumb: a capsule off the inner edge, angled at the hub */}
-    <g transform="rotate(38 42 -14)">
-      <rect x={32} y={-40} width={22} height={62} rx={11} fill={H.shade} />
-      <path d="M 36 -30 q 14 4 14 16" stroke={H.shade} strokeWidth={2.4} fill="none" opacity={0.5} />
-    </g>
-    {torn ? <path d="M -26 -18 l 26 6 M -22 -2 l 22 3" stroke="#B3261E" strokeWidth={3.4} strokeLinecap="round" /> : null}
-  </g>
-  );
+  // Sheet v3: palm below the rim, index hooked over the outer edge, thumb rising above it.
+  // A custom `wristW` means a rig arm already drew the forearm (DriverAtWheel), so only the hand is drawn.
+  return <WheelGripHand x={x} y={y} hand={H} s={s} mirror={mirror} rot={rot} forearm={forearm ?? wristW === 48} torn={torn} />;
 };
 
-/** ONE canonical pose for the POV wheel shots. The hands are derived from its anchors, so a change
- *  in the driver's arm length or the wheel geometry moves both hands together — no per-shot x/y. */
+/** Legacy pose kept for older callers. POV wheel hands no longer derive from it: they are placed
+ *  directly on `CABIN_WHEEL` so they can never drift off the rim. */
 export const POV_WHEEL_POSE: Pose = {
   ...basePose,
   x: 960,
@@ -461,23 +894,23 @@ export const POV_WHEEL_POSE: Pose = {
   armR: { a: 6, b: -20 },
 };
 
-/** The two POV hands on the rim, placed from `POV_WHEEL_POSE` and painted from `look`.
- *  Use this instead of writing `<WheelHand x={760} y={1308} .../>` in every shot. */
-export const PovWheelHands: React.FC<{ look?: Look; torn?: boolean; rimTilt?: number; t?: number }> = ({ look, torn = true, rimTilt = 14, t = 0 }) => {
-  const armLen = look?.armLen ?? 1.35;
-  const hl = flatHandL(POV_WHEEL_POSE, armLen);
-  const hr = flatHandR(POV_WHEEL_POSE, armLen);
-  const tilt = rimTilt + Math.sin(t / 60) * 1.2;
+/** Hai tay nằm CHÍNH XÁC trên vành `CABIN_WHEEL` (điểm chạm lấy từ `cabinWheelGrips(wheel)`).
+ *  Scale mặc định `CABIN_HAND_SCALE` (~0.94, nhỏ hơn bản cũ 1.6) lấy đúng tỉ lệ tay/vành của sheet. */
+export const PovWheelHands: React.FC<{ look?: Look; torn?: boolean; rimTilt?: number; t?: number; s?: number; wheel?: number }> = ({
+  look, torn = true, rimTilt = 14, t = 0, s = CABIN_HAND_SCALE, wheel = 0,
+}) => {
+  const [hl, hr] = cabinWheelGrips(wheel);
+  const tilt = rimTilt + wheel + Math.sin(t / 60) * 1.2;
   return (
     <g>
-      <WheelHand x={hl.x} y={hl.y} s={1.6} rot={tilt} flip look={look} />
-      <WheelHand x={hr.x} y={hr.y} mirror s={1.6} rot={-tilt} flip torn={torn} look={look} />
+      <WheelHand x={hl.x} y={hl.y} s={s} rot={tilt} look={look} />
+      <WheelHand x={hr.x} y={hr.y} mirror s={s} rot={-tilt} torn={torn} look={look} />
     </g>
   );
 };
 
 /** A hand actually gripping the wheel: palm outside the rim, fingers curling over it,
- *  thumb on the inside. `side` -1 = left hand (screen left of centre). */
+ *  thumb opposing them on the inside. `side` -1 = left hand (screen left of centre). */
 export const GripHand: React.FC<{
   x: number;
   y: number;
@@ -489,27 +922,17 @@ export const GripHand: React.FC<{
   hand?: HandSpec;
 }> = ({ x, y, side, t, torn = false, s = 1, look, hand }) => {
   const H = hand ?? handSpecFor(look);
+  // Same sheet grip as WheelHand; `side` only mirrors it and `t` adds the tiny wheel-shake it had before.
   return (
-  <g transform={`translate(${x} ${y}) scale(${s}) rotate(${side * -14 + Math.sin(t / 50) * 1.5})`}>
-    {/* wrist */}
-    <path d="M -34 26 q 34 14 68 0 l 6 40 q -40 16 -80 0 Z" fill={H.shade} />
-    {/* palm, sitting outside the rim */}
-    <path d="M -60 -46 q 60 -24 112 4 q 16 38 0 62 q -52 22 -106 0 q -16 -34 -6 -66 Z" fill={H.skin} />
-    {/* fingers curling over the rim, tips coming down on the inside */}
-    {[0, 1, 2, 3].map((i) => (
-      <g key={i} transform={`rotate(${(i - 1.5) * 3} ${-44 + i * 27} -6)`}>
-        <rect x={-52 + i * 27} y={-4} width={25} height={58} rx={12.5} fill={H.skin} />
-        <rect x={-52 + i * 27} y={38} width={25} height={16} rx={8} fill={H.shade} opacity={0.55} />
-      </g>
-    ))}
-    {/* thumb: on the inside of the wheel, pointing toward its centre */}
-    <ellipse cx={side * 44} cy={-18} rx={15} ry={33} fill={H.shade} transform={`rotate(${side * -26} ${side * 44} -18)`} />
-    {torn ? (
-      <g opacity={0.9}>
-        <path d="M -18 -18 l 26 8 M -14 0 l 22 3" stroke="#B3261E" strokeWidth={3.2} strokeLinecap="round" />
-      </g>
-    ) : null}
-  </g>
+    <WheelGripHand
+      x={x}
+      y={y}
+      hand={H}
+      s={s}
+      mirror={side === 1}
+      rot={side * -14 + Math.sin(t / 50) * 1.5}
+      torn={torn}
+    />
   );
 };
 
@@ -651,8 +1074,13 @@ export const TaxiSide: React.FC<{
   x?: number;
   y?: number;
   s?: number;
-}> = ({ t, speed = 0.5, rain = 0.8, driver = true, mirror = 'none', x = 960, y = 430, s = 1 }) => {
+  /** Body Lock for the driver seen through the glass. Omitted callers get the same legacy palette
+   *  the rest of the taxi's close-up hands use, so the face and hands never drift apart. */
+  look?: Look;
+}> = ({ t, speed = 0.5, rain = 0.8, driver = true, mirror = 'none', x = 960, y = 430, s = 1, look }) => {
   const gid = React.useId().replace(/[:]/g, '');
+  // One palette for the driver's face, wrist and both hands; no skin hex is typed in the block below.
+  const H = handSpecFor(look);
   const bob = Math.sin(t * 1.1) * 2.4 * speed;
   const smear = (t * speed * 780) % 2600;
   return (
@@ -709,38 +1137,60 @@ export const TaxiSide: React.FC<{
             <g>
               {/* his near arm reaches forward to the wheel, lit by the dash from below */}
               <path d="M 1064 906 Q 1180 886 1268 940 L 1252 966 Q 1170 924 1078 938 Z" fill="#181C24" />
-              <path d="M 1078 938 Q 1170 924 1252 966 L 1244 980 Q 1164 944 1086 954 Z" fill="#C08A63" opacity={0.85} />
-              {/* the wheel, seen edge-on through the glass */}
+              <path d="M 1078 938 Q 1170 924 1252 966 L 1244 980 Q 1164 944 1086 954 Z" fill={H.skin} opacity={0.85} />
+              <path d="M 1092 947 Q 1170 934 1246 973" fill="none" stroke={H.shade} strokeWidth={3} opacity={0.32} strokeLinecap="round" />
+              {/* the wheel, seen edge-on through the glass — untouched */}
               <g transform="translate(1324 946)">
                 <ellipse rx={86} ry={40} fill="none" stroke="#0A1220" strokeWidth={22} />
                 <ellipse rx={86} ry={40} fill="none" stroke="#2A3B52" strokeWidth={14} />
                 <path d="M -76 0 Q 0 16 76 0" fill="none" stroke="#2A3B52" strokeWidth={9} />
               </g>
-              {/* both hands on the rim */}
-              <path d="M 1246 910 q 26 -12 46 4 q 6 16 -8 26 q -26 8 -44 -6 q -6 -14 6 -24 Z" fill="#C08A63" />
-              <path d="M 1254 918 q 18 -8 34 2" fill="none" stroke="#E9C7A8" strokeWidth={3.2} opacity={0.55} strokeLinecap="round" />
-              <path d="M 1398 906 q 24 -10 42 6 q 4 16 -10 24 q -24 6 -40 -8 q -4 -12 8 -22 Z" fill="#C08A63" />
-              <path d="M 1404 914 q 16 -6 30 3" fill="none" stroke="#E9C7A8" strokeWidth={3} opacity={0.5} strokeLinecap="round" />
+              {/* near hand: palm, four short fingers hooked over the edge-on rim, thumb toward the hub */}
+              <g transform="translate(1268 924) rotate(-8)">
+                <path d="M -26 -12 q 24 -12 46 -2 q 8 12 -4 22 q -24 10 -44 -4 q -6 -10 2 -16 Z" fill={H.skin} />
+                <path d="M -22 -10 q 18 -8 36 -2" fill="none" stroke={H.shade} strokeWidth={3} opacity={0.35} strokeLinecap="round" />
+                {[-14, -3, 8, 18].map((fx, i) => (
+                  <CurledFinger key={fx} H={H} x={fx} y={2} w={8.5} len={16 - Math.abs(i - 1.5) * 1.5} angle={-5 + i * 3} bend={(i - 1.5) * 0.7} shade={0.24} nail={false} />
+                ))}
+                <CurledFinger H={H} x={-25} y={-6} angle={-56} len={16} w={9} bend={-1} shade={0.18} nail={false} />
+              </g>
+              {/* far hand, mirrored so its thumb opposes from the other side */}
+              <g transform="translate(1418 921) scale(-1 1) rotate(-8)">
+                <path d="M -26 -12 q 24 -12 46 -2 q 8 12 -4 22 q -24 10 -44 -4 q -6 -10 2 -16 Z" fill={H.skin} />
+                <path d="M -22 -10 q 18 -8 36 -2" fill="none" stroke={H.shade} strokeWidth={3} opacity={0.35} strokeLinecap="round" />
+                {[-14, -3, 8, 18].map((fx, i) => (
+                  <CurledFinger key={fx} H={H} x={fx} y={2} w={8.5} len={15 - Math.abs(i - 1.5) * 1.5} angle={-5 + i * 3} bend={(i - 1.5) * 0.7} shade={0.24} nail={false} />
+                ))}
+                <CurledFinger H={H} x={-25} y={-6} angle={-56} len={15} w={9} bend={-1} shade={0.18} nail={false} />
+              </g>
               {/* Hùng: head and shoulders, the dash throwing amber up into his face */}
               <path d="M 1010 1010 q 30 -96 146 -104 q 116 8 146 104 Z" fill="#181C24" />
               <path d="M 1010 1010 q 30 -96 146 -104 l 0 18 q -104 10 -132 92 Z" fill="#0D1117" opacity={0.45} />
               <g transform="translate(1156 838)">
-                <ellipse cx={0} cy={0} rx={66} ry={74} fill="#C08A63" />
-                <path d="M -66 0 Q -60 60 0 74 Q 60 60 66 0 L 66 6 Q 60 66 0 80 Q -60 66 -66 6 Z" fill="#A67150" opacity={0.22} />
+                <ellipse cx={0} cy={0} rx={66} ry={74} fill={H.skin} />
+                <path d="M -66 0 Q -60 60 0 74 Q 60 60 66 0 L 66 6 Q 60 66 0 80 Q -60 66 -66 6 Z" fill={H.shade} opacity={0.22} />
+                <path d="M -58 8 q 12 44 58 60 q -50 -6 -64 -50 Z" fill={H.shade} opacity={0.12} />
                 {/* the cap hair, flat on top, over the forehead */}
                 <path d="M -68 -14 Q -62 -78 0 -84 Q 62 -78 68 -14 L 46 -28 Q 20 -42 0 -28 Q -26 -44 -48 -26 Z" fill="#12151C" />
                 <path d="M -68 -14 Q -62 -78 0 -84 Q 62 -78 68 -14 L 58 -6 Q 30 -24 0 -10 Q -34 -26 -58 -6 Z" fill="#0A0D12" opacity={0.55} />
                 {/* the cut on the forehead, under the hairline */}
                 <path d="M -24 -34 l 30 8" stroke="#B3261E" strokeWidth={4.4} strokeLinecap="round" />
-                {/* dot eyes, straight brows: the fright is in the brows, not the mouth */}
-                <circle cx={-22} cy={6} r={5.8} fill="#05070A" />
-                <circle cx={24} cy={6} r={5.8} fill="#05070A" />
-                <path d="M -36 -9 L -10 -9" stroke="#05070A" strokeWidth={5} strokeLinecap="round" />
-                <path d="M 10 -9 L 36 -9" stroke="#05070A" strokeWidth={5} strokeLinecap="round" />
-                <path d="M -10 24 h 20" stroke="#3A2418" strokeWidth={4} strokeLinecap="round" />
+                <path d="M -18 -31 l 12 3" stroke="#7A1410" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
+                {/* dot eyes inside soft rims; brows tip up at the centre so the fright reads */}
+                <ellipse cx={-22} cy={6} rx={8} ry={7} fill={H.line} opacity={0.2} />
+                <ellipse cx={24} cy={6} rx={8} ry={7} fill={H.line} opacity={0.2} />
+                <circle cx={-22} cy={6} r={5.6} fill={H.line} />
+                <circle cx={24} cy={6} r={5.6} fill={H.line} />
+                <circle cx={-21} cy={4} r={1.5} fill={TV.cyan} opacity={0.35} />
+                <circle cx={25} cy={4} r={1.5} fill={TV.cyan} opacity={0.35} />
+                <path d="M -39 -7 L -11 -14" stroke={H.line} strokeWidth={5.2} strokeLinecap="round" />
+                <path d="M 11 -14 L 39 -7" stroke={H.line} strokeWidth={5.2} strokeLinecap="round" />
+                {/* mouth, a little open rather than a flat dash */}
+                <ellipse cx={0} cy={27} rx={7.5} ry={4.2} fill={H.line} opacity={0.85} />
+                <path d="M -8 34 q 8 3 16 0" fill="none" stroke={H.shade} strokeWidth={2.4} opacity={0.6} strokeLinecap="round" />
                 {/* dash light: the right side of his face is warm, the left falls to black */}
-                <path d="M 66 0 Q 60 60 0 74 Q -60 60 -66 0 Q -60 -60 0 -74 Q 60 -60 66 0 Z" fill="#F2B33D" opacity={0.14} />
-                <path d="M 0 -74 Q 60 -60 66 0 L 20 0 Q 10 -40 0 -74 Z" fill="#F2B33D" opacity={0.12} />
+                <path d="M 66 0 Q 60 60 0 74 Q -60 60 -66 0 Q -60 -60 0 -74 Q 60 -60 66 0 Z" fill={TV.amber} opacity={0.14} />
+                <path d="M 0 -74 Q 60 -60 66 0 L 20 0 Q 10 -40 0 -74 Z" fill={TV.amber} opacity={0.12} />
               </g>
             </g>
           ) : null}
@@ -816,6 +1266,27 @@ export const PhoneHeld: React.FC<{
     </g>
   );
 };
+
+/** The hand that goes with <PhoneHeld>: `x/y` are the phone's top-left corner and `w/h` its size, so
+ *  a shot can draw the prop and then the grip in the same rotated frame. Four fingers come round the
+ *  left edge, the palm stays behind the glass, and the opposed thumb lies on the lower screen — with
+ *  `tap` it moves onto the button and gets a small cold ripple. Forearm and cuff continue up from the
+ *  bottom of the frame. All colours come from the character's HandSpec. */
+export const PhoneGripHand: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  /** kept for API compatibility; PhoneHeld derives its height from `w`. */
+  h?: number;
+  rot?: number;
+  look?: Look;
+  hand?: HandSpec;
+  tap?: boolean;
+}> = ({ x, y, w, rot = -6, look, hand, tap = false }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) translate(${-x} ${-y})`}>
+    <PhoneGripFigure x={x} y={y} w={w} look={look} hand={hand} tap={tap} />
+  </g>
+);
 
 /** Scanlines + compression noise over a video frame, to sell "dashcam playback". */
 export const VideoNoise: React.FC<{ w: number; h: number; t: number; o?: number }> = ({ w, h, t, o = 1 }) => (

@@ -4,7 +4,8 @@ import { FONT } from './fonts';
 import { Renderer } from './metrics';
 import { describeLookGaps, HandSpec, handSpecFor } from './look';
 import { basePose, Pose } from './rig';
-import { FlatHero, flatHandR } from './flat';
+import { flatHandR } from './metrics';
+import { BodyHero } from './body-hero';
 import { WheelHand } from './taxi';
 import { CharSpec, characterChecklist } from './character';
 
@@ -41,7 +42,7 @@ export const ContinuitySheet: React.FC<{
         <rect x={0} y={0} width={colW - 16} height={rowH - 16} rx={14} fill="#191D24" stroke="#2A303A" strokeWidth={2} />
         <text x={22} y={38} fontFamily={FONT.ui} fontSize={17} letterSpacing={3} fill="#8E9AA8">{label}</text>
         <g clipPath={`url(#${gid}-${i})`}>
-          <FlatHero pose={pose} look={S} shadow={0} light={light} />
+          <BodyHero pose={pose} look={S} shadow={0} light={light} />
           {prop}
         </g>
       </g>

@@ -16,13 +16,12 @@ không khoá cơ thể. Tài liệu này là hợp đồng để chặn sự "tr
 
 | File | Vai trò |
 |---|---|
-| `src/engine/metrics.ts` | Một nguồn số đo: `BODY_METRICS.rig`, `BODY_METRICS.flat`, `jointsFor(pose, metrics, armLen)`, `handAnchors(pose, metrics, armLen)`, `toWorld`, `handL`/`handR`, `HEAD`, `turnWidth`, `limbSpread`, `FLAT_LEG_LEN`, `FLAT_METRICS` |
-| `src/engine/look.ts` | `LOOK_SUPPORT` (field của `Look` được `rig` hay `flat` tôn trọng) + `unsupportedLookFields(look, renderer)` |
-| `src/engine/rig.tsx`, `flat.tsx` | Import lại từ `metrics.ts`; **không** tự định nghĩa lại hằng số |
+| `src/engine/metrics.ts` | Một nguồn số đo: `BODY_METRICS`, `jointsFor`, `handAnchors`, `toWorld`, `handL`/`handR`, `HEAD`, `turnWidth`, `limbSpread`, `FLAT_*` (đối chiếu) |
+| `src/engine/look.ts` | `LOOK_SUPPORT` (field của `Look` được renderer hỗ trợ) + `unsupportedLookFields(look, renderer)` |
+| `src/engine/rig.tsx`, `body.tsx` | Import lại từ `metrics.ts`; **không** tự định nghĩa lại hằng số |
 | `src/engine/taxi.tsx` | `DriverAtWheel` — mẫu đúng: đặt vô lăng từ `handAnchors` |
 
-Hai rig có metrics khác nhau (đùi 72/88, chân 140/172, vai 42/68, hông 17/24) và field được hỗ trợ khác nhau.
-Cùng một `Look` mà đổi renderer là đổi hình học — vì vậy `renderer` phải nằm trong hợp đồng nhân vật.
+Chỉ có một renderer (`BodyHero`) với một hình học từ `body.tsx`. `renderer` vẫn nằm trong hợp đồng nhân vật để khoá spec toàn phim.
 
 ---
 
@@ -49,7 +48,7 @@ type BodyLock = {
 
 Luật:
 
-- Một nhân vật = **một `renderer` cho toàn phim**. Không trộn `Hero` và `FlatHero`.
+- Một nhân vật = **một `renderer` cho toàn phim**. Chỉ dùng `BodyHero`.
 - Không định nghĩa lại `THIGH/SHOULDER/HIP/HEAD` trong shot; dùng `BODY_METRICS` + `jointsFor`.
 - Không gõ hex cho tay/chân trong shot; dùng palette của lock.
 - `python video.py contract <slug>` bắt các lỗi tĩnh: metrics bị định nghĩa lại, thiếu `metrics.ts`/`look.ts`,
@@ -130,7 +129,7 @@ là drift. Component `ContinuitySheet` (**đã export** từ `src/engine`) dựn
 | Lỗi | Nguyên nhân | Cách chặn |
 |---|---|---|
 | Tay mitten ngoài xe / tay 5 ngón trong xe | Mỗi shot vẽ tay riêng, không có `HandSpec` | Một `HandSpec` trong Body Lock; cấm hex trong shot; `contract` + G3 |
-| Nhân vật đổi silhouette giữa cảnh | Trộn `Hero`/`FlatHero`, hoặc metrics định nghĩa lại | Khoá `renderer`; chỉ dùng `BODY_METRICS`; `contract` + G1 |
+| Nhân vật đổi silhouette giữa cảnh | Đổi `body`/`stature` giữa cảnh, hoặc metrics định nghĩa lại | Khoá `renderer` + `body`/`stature` trong spec; chỉ dùng `BODY_METRICS`; `contract` + G1 |
 | Vai/hông lệch dù cùng pose | Gõ lại `SHOULDER/HIP` trong rig hoặc shot | `jointsFor`, `handAnchors` từ `metrics.ts`; G1 |
 | Vô lăng/ly/điện thoại "bay" | Toạ độ cứng `x=… y=… s=…` trong shot | `PropAnchor` từ `handAnchors`; mẫu `DriverAtWheel`; G3 |
 | Set sáng một phía, nhân vật sáng phía khác | Set gradient riêng, character light riêng | `SceneLock`: một light cho set + nhân vật + prop; G2 |

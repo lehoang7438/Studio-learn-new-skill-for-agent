@@ -1,9 +1,9 @@
-// Everything an episode builds with, in one import: import { Study, Hero, poseAt, Marquee, ... } from '../../engine';
+// Everything an episode builds with, in one import: import { Study, BodyHero, poseAt, Marquee, ... } from '../../engine';
 export * from './anim';
 export * from './rig';
 // Character contract. Explicit names (not `export *`) so they don't collide with the compatibility
-// re-exports in rig.tsx / flat.tsx. Episodes should attach props through `handAnchors`, never x/y guesses.
-export { BODY_METRICS, jointsFor, handAnchors, handAt, legLength } from './metrics';
+// re-exports in rig.tsx. Episodes should attach props through `handAnchors`, never x/y guesses.
+export { BODY_METRICS, jointsFor, handAnchors, handAt, legLength, FLAT_LEG_LEN, FLAT_METRICS, flatJoints, flatHandL, flatHandR } from './metrics';
 export type { BodyMetrics, HandAnchor, Joints, LimbJoints, PoseGeom, Renderer, Pt } from './metrics';
 export { LOOK_SUPPORT, EXTRA_SUPPORT, unsupportedLookFields, describeLookGaps, HAND_FALLBACK, handSpecFor } from './look';
 export type { HandSpec } from './look';
@@ -17,7 +17,10 @@ export * from './fonts';
 export * from './episode';
 export * from './character';
 export * from './continuity';
-export * from './flat';
+export * from './hand3d';
+export * from './body';
+export * from './face';
+export * from './body-hero';
 export * from './firstPerson';
 export * from './sets/study';
 export * from './sets/stairwell';
@@ -28,3 +31,11 @@ export * from './sets/schematic';
 export * from './sets/bedroom';
 export * from './sets/security';
 export * from './sets/market';
+export * from './body-motion';
+export * from './sets/planeAisle';
+export * from './sets/planeLavatory';
+export * from './sets/street';
+export * from './sets/carExterior';
+export * from './sets/forest';
+export * from './sets/lakeside';
+export * from './sets/park';

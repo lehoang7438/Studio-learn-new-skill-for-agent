@@ -74,7 +74,8 @@ video-pipeline/
 ├── public/
 │   ├── fonts/               5 font bundled
 │   └── <slug>/              voice.wav, music.wav, sfx.wav, sfx-src/
-├── reference/               style.md, qa.md, prompt-pack.md
+├── reference/               style.md, qa.md, prompt-pack.md, character-anatomy.md
+├── scripts/                 frame/stills/render + check-character-contract + qa-pixels.py + qa-t06.ps1
 └── out/                     board/, review/, <slug>.mp4
 ```
 

@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import SR, ffmpeg, load_project, pub_dir, save_json, total_seconds
+from .common import SR, ffmpeg, load_json, load_project, pub_dir, save_json, total_seconds
 
 VOICES = {
     "male": "vi-VN-NamMinhNeural",

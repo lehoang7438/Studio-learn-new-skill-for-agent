@@ -2,6 +2,10 @@
 
 Tài liệu này là quy trình thao tác. Muốn hiểu kiến trúc, đọc `README.md`. Muốn biết tiêu chí đẹp/lỗi, đọc `reference/style.md` và `reference/qa.md`.
 
+Khi sửa **hình tay / vai / cổ / tóc** của nhân vật vẽ bằng code: đọc `reference/character-anatomy.md`
+(công thức đã duyệt), render 3 still rồi chạy `python scripts/qa-pixels.py gate <trước> <sau> --other <khác-trước> <khác-sau>`.
+`GATE PASS` mới được coi là xong — không cần dạy lại từng dòng chỉnh geometry.
+
 Mục tiêu đầu ra: **1080x1920, 30fps, H.264 + AAC, 35–60 giây**, đăng Reels/TikTok/Shorts.
 
 ---

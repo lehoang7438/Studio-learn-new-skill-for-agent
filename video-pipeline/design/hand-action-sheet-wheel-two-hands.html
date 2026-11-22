@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Bàn tay — Shape · Camera · Hành động · Vật cầm</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141920; --line:#28313d; --ink:#e9e4da; --muted:#8b96a6; --amber:#f2b33d; --cyan:#7fe8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,"Segoe UI",sans-serif; }
+  header { padding:22px 26px 14px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:24px; letter-spacing:.5px; }
+  .sub { color:var(--muted); margin-top:4px; }
+  main { padding:20px 26px 60px; }
+  h2 { font-size:13px; letter-spacing:3px; color:var(--amber); margin:26px 0 12px; font-weight:600; }
+  .palette { display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 11px; font-size:12px; }
+  .dot { width:18px; height:18px; border-radius:5px; border:1px solid #0006; }
+  .grid { display:grid; gap:12px; }
+  .g6 { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .g8 { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; text-align:center; overflow:hidden; }
+  .card:hover { border-color:var(--amber); }
+  .card svg { width:100%; height:auto; display:block; }
+  .cap { font-size:12px; color:var(--muted); padding:2px 2px 4px; letter-spacing:.3px; }
+  .cap b { color:var(--ink); font-weight:600; }
+  .cap small { color:#5f6a7a; }
+  .hero { grid-column:span 3; display:flex; align-items:center; gap:14px; text-align:left; }
+  .hero svg { width:40%; }
+  .hero .txt { font-size:13px; color:var(--muted); }
+  .hero .txt b { color:var(--ink); display:block; margin-bottom:6px; font-size:15px; }
+  .note { color:#6f7b8b; font-size:12px; margin-top:10px; }
+  code { color:var(--cyan); }
+</style>
+</head>
+<body>
+<header>
+  <h1>BÀN TAY · SHAPE &amp; ACTION SHEET</h1>
+  <div class="sub">Một bộ xương tay 3 đốt tham số hoá — đổi <code>shape</code> / <code>view</code> / <code>curls</code> / vật cầm mà vẫn cùng một cấu trúc. Style khớp <code>taxi.tsx</code> &amp; <code>flat.tsx</code>.</div>
+</header>
+<main>
+  <h2>BẢNG MÀU — HANDSPEC</h2>
+  <div class="palette" id="palette"></div>
+
+  <h2>CẤU TRÚC</h2>
+  <div class="grid"><div class="card hero" id="anatomy"></div></div>
+
+  <h2>KIỂU BÀN TAY — shape (6)</h2>
+  <div class="grid g6" id="shapes"></div>
+
+  <h2>GÓC CAMERA — view (8)</h2>
+  <div class="grid g8" id="views"></div>
+
+  <h2>ĐỘ GẬP — curl ramp (soi biến dạng)</h2>
+  <div class="grid g6" id="ramp"></div>
+
+  <h2>HÀNH ĐỘNG — curls / thumb (21)</h2>
+  <div class="grid g8" id="actions"></div>
+
+  <h2>VẬT CẦM — grip</h2>
+  <div class="grid g6" id="props"></div>
+
+  <div class="note">
+    Quy ước: <code>curl = 0</code> duỗi thẳng · <code>curl = 1</code> gập vào lòng bàn tay.
+    Mỗi ngón là <b>3 đốt, 3 khớp</b> (MCP · PIP · DIP); <code>curl</code> chia thành góc gập từng khớp rồi chiếu 3D → 2D, nên ngón gập <b>đi vào lòng bàn tay</b> và đè lên nhau đúng thứ tự (sắp theo độ sâu z).
+    Vật cầm nằm <b>giữa</b> lòng bàn tay và các ngón gập. Màu lấy từ <code>handSpecFor(look)</code>.
+  </div>
+</main>
+
+<script>
+// HandSpec tokens — 1-1 với src/engine/look.ts
+const H = {
+  skin:'#C08A63', shade:'#A67150', nail:'#D9A57E', nailShade:'#9B6A4A',
+  forearm:'#C08A63', forearmShade:'#A67150', sleeve:'#14181F', sleeveShade:'#0B0F14', line:'#05070A'
+};
+const rad = d => d * Math.PI / 180;
+const n = v => Math.round(v * 10) / 10;
+
+const SHAPES = {
+  slender:  { label:'THON DÀI',   w:0.88, len:1.10, fw:0.84, palmL:1.06, knuckle:0.8 },
+  average:  { label:'TRUNG BÌNH', w:1.00, len:1.00, fw:1.00, palmL:1.00, knuckle:1.0 },
+  broad:    { label:'RỘNG',       w:1.14, len:0.94, fw:1.12, palmL:0.96, knuckle:1.2 },
+  child:    { label:'TRẺ NHỎ',    w:0.82, len:0.80, fw:0.98, palmL:0.82, knuckle:0.6 },
+  muscular: { label:'CƠ BẮP',     w:1.12, len:0.96, fw:1.16, palmL:1.00, knuckle:1.4 },
+  elderly:  { label:'GÂN GUỐC',   w:1.00, len:1.02, fw:0.90, palmL:1.00, knuckle:1.5 },
+};
+
+const FING = [
+  { x:-37, rootY:-56, seg:[0.50,0.28,0.22], L:82, w:21, fan:-7  },  // trỏ
+  { x:-12, rootY:-62, seg:[0.50,0.29,0.21], L:90, w:22, fan:-2  },  // giữa
+  { x: 13, rootY:-58, seg:[0.50,0.28,0.22], L:84, w:20.5, fan:3  }, // áp út
+  { x: 37, rootY:-49, seg:[0.48,0.28,0.24], L:67, w:17.5, fan:9  }, // út
+];
+const JOINT_MAX = [88, 104, 66];
+const jointAngles = c => {
+  c = Math.max(0, Math.min(1, c));
+  const e = x => Math.max(0, Math.min(1, x));
+  return [ JOINT_MAX[0]*e(c/0.85), JOINT_MAX[1]*e((c-0.12)/0.88), JOINT_MAX[2]*e((c-0.35)/0.65) ];
+};
+
+function proj(p, v) {
+  const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw);
+  const x = p.x*cy + p.z*sy, z = -p.x*sy + p.z*cy;
+  const persp = 1 + z*0.0016;
+  return { x, y:p.y, z, k:persp };
+}
+
+function buildFinger(root, dirDeg, lens, w0, curl, v, side, extraFlex = 0) {
+  const ang = jointAngles(curl);
+  const pts = [{ x:root.x, y:root.y, z:0 }];
+  const phis = [];
+  let phi = 0, fan = rad(dirDeg);
+  for (let i=0;i<3;i++) {
+    phi += rad(ang[i] + (i===0?extraFlex:0)) * side;
+    const L = lens[i];
+    const dy = Math.cos(phi), dz = Math.sin(phi);
+    const dx = Math.sin(fan) * Math.max(0.0, Math.cos(phi));
+    const last = pts[pts.length-1];
+    pts.push({ x:last.x + L*dx, y:last.y - L*dy, z:last.z + L*dz });
+    phis.push(phi);
+  }
+  const wid = [w0, w0*0.90, w0*0.80, w0*0.72];
+  return { pts, phis, wid, proj: pts.map(p => proj(p, v)) };
+}
+
+function fingerSVG(F, H, o, nailVis) {
+  const P = F.proj, out = [];
+  const segs = [0,1,2];
+  const lift = Math.max(...F.pts.map(p=>Math.abs(p.z)));
+  if (lift > 6) {
+    segs.forEach(i => out.push(`<line x1="${n(P[i].x)}" y1="${n(P[i].y)}" x2="${n(P[i+1].x)}" y2="${n(P[i+1].y)}" stroke="${o.prop?"#05070A":H.shade}" stroke-opacity="${o.prop?0.38:0.22}" stroke-width="${n(F.wid[i+1]*P[i+1].k)}" stroke-linecap="round" transform="translate(${n(lift*0.07)} ${n(lift*0.09)})"/>`));
+  }
+  segs.forEach(i => out.push(`<line x1="${n(P[i].x)}" y1="${n(P[i].y)}" x2="${n(P[i+1].x)}" y2="${n(P[i+1].y)}" stroke="${H.shade}" stroke-width="${n(F.wid[i+1]*P[i+1].k+3)}" stroke-linecap="round"/>`));
+  segs.forEach(i => out.push(`<line x1="${n(P[i].x)}" y1="${n(P[i].y)}" x2="${n(P[i+1].x)}" y2="${n(P[i+1].y)}" stroke="${H.skin}" stroke-width="${n(F.wid[i+1]*P[i+1].k)}" stroke-linecap="round"/>`));
+  [1,2].forEach(i => {
+    const a=P[i-1], b=P[i], c=P[i+1];
+    const dx=c.x-a.x, dy=c.y-a.y, m=Math.hypot(dx,dy)||1, nx=-dy/m, ny=dx/m;
+    const hw = F.wid[i]*b.k*0.34;
+    out.push(`<path d="M ${n(b.x-nx*hw)} ${n(b.y-ny*hw)} Q ${n(b.x+dx/m*1.6)} ${n(b.y+dy/m*1.6)} ${n(b.x+nx*hw)} ${n(b.y+ny*hw)}" fill="none" stroke="${H.shade}" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>`);
+  });
+  if (nailVis > 0.12) {
+    const a=P[2], b=P[3], dx=b.x-a.x, dy=b.y-a.y, m=Math.hypot(dx,dy)||1;
+    const t = 0.62, cx = a.x+dx*t, cy = a.y+dy*t;
+    const w = F.wid[3]*b.k;
+    const shortR = Math.max(1.5, m*0.30), rx = w*0.30, ry = Math.max(2, Math.min(w*0.38, shortR+ w*0.2*nailVis));
+    const ang = Math.atan2(dx, -dy)*180/Math.PI;
+    out.push(`<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry*nailVis+1)}" transform="rotate(${n(ang)} ${n(cx)} ${n(cy)})" fill="${H.nail}" stroke="${H.nailShade}" stroke-width="0.9" stroke-opacity="0.5"/>`);
+  }
+  if (o.skeleton) {
+    out.push(`<polyline points="${P.map(p=>n(p.x)+','+n(p.y)).join(' ')}" fill="none" stroke="#7fe8ff" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85"/>`);
+    P.forEach((p,i)=>out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${i===0?4.2:3.2}" fill="none" stroke="#7fe8ff" stroke-width="1.4"/>`));
+  }
+  return out.join('');
+}
+
+function nailVisibility(phi, side) {
+  const vz = (side>0 ? -Math.cos(phi) : Math.cos(phi));
+  return Math.max(0, Math.min(1, vz));
+}
+
+function palmPath(w, L, kn) {
+  const top = -56, bot = 66, ww = w*0.72;
+  return `M ${n(-ww)} ${bot}
+    C ${n(-ww-3)} ${n(bot-30)} ${n(-w-9*kn)} ${n(top+78)} ${n(-w-4)} ${n(top+36)}
+    C ${n(-w-2)} ${n(top+14)} ${n(-w+1)} ${n(top+4)} ${n(-w+6)} ${n(top-6)}
+    Q 0 ${n(top-13)} ${n(w-6)} ${n(top+8)}
+    C ${n(w-2)} ${n(top+14)} ${n(w+2)} ${n(top+24)} ${n(w+1)} ${n(top+42)}
+    C ${n(w+3)} ${n(top+74)} ${n(ww+3)} ${n(bot-34)} ${n(ww)} ${bot}
+    C ${n(ww*0.5)} ${bot+8} ${n(-ww*0.5)} ${bot+8} ${n(-ww)} ${bot} Z`;
+}
+
+function phoneGripSVG(o = {}) {
+  const sh = SHAPES[o.shape || 'average'] || SHAPES.average;
+  const fw = sh.fw, out = [];
+  const cap = (x1,y1,x2,y2,w,fill,extra='') => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${fill}" stroke-width="${n(w)}" stroke-linecap="round" ${extra}/>`;
+  const PH = { x:-43, y:-142, w:86, h:178 };
+  const R = PH.x + PH.w;
+
+  out.push(`<g transform="translate(-14 34) rotate(24)"><path d="M -31 0 L 31 0 L 40 150 L -40 150 Z" fill="${H.forearm}"/>
+    <path d="M 9 0 L 31 0 L 40 150 L 19 150 Z" fill="${H.forearmShade}" opacity="0.30"/>
+    <path d="M -45 86 L 45 86 L 51 170 L -51 170 Z" fill="${H.sleeve}" stroke="#2c3644" stroke-width="1.2"/>
+    <rect x="-48" y="78" width="96" height="14" rx="7" fill="${H.sleeveShade}" stroke="#2c3644" stroke-width="1.2"/></g>`);
+
+  out.push(`<path d="M -66 24 C -70 -20 -62 -60 -40 -78 L 40 -72 C 52 -54 54 -10 44 22 C 36 44 10 56 -22 54 C -48 52 -62 42 -66 24 Z" fill="${H.skin}"/>
+    <path d="M 40 -68 C 52 -50 54 -10 44 22 C 38 40 24 50 8 54 L 4 42 C 26 34 40 6 36 -64 Z" fill="${H.shade}" opacity="0.28"/>`);
+
+  const rows = [
+    { y:-56, w:17.5, ext:21 },
+    { y:-32, w:18.5, ext:23 },
+    { y:-9,  w:17.5, ext:19 },
+    { y: 13, w:15,   ext:14 },
+  ];
+  const tilt = Math.tan(rad(9));
+  rows.forEach(f => {
+    const w = f.w*fw, tx = R + f.ext, ty = f.y - f.ext*tilt;
+    out.push(cap(R-26, f.y+26*tilt, tx+1.5, ty+3, w*0.9, '#05070A', 'stroke-opacity="0.0"'));
+    out.push(cap(R-26, f.y+26*tilt, tx, ty, w+3, H.shade));
+    out.push(cap(R-26, f.y+26*tilt, tx, ty, w, H.skin));
+    const cx = tx - w*0.62;
+    out.push(`<path d="M ${n(cx)} ${n(ty-w*0.30)} Q ${n(cx-2)} ${n(ty)} ${n(cx)} ${n(ty+w*0.30)}" fill="none" stroke="${H.shade}" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>`);
+  });
+
+  out.push(`<g><rect x="${PH.x}" y="${PH.y}" width="${PH.w}" height="${PH.h}" rx="14" fill="#0b0d11" stroke="#39414D" stroke-width="2.5"/>
+    <rect x="${PH.x+4.5}" y="${PH.y+5}" width="${PH.w-9}" height="${PH.h-10}" rx="10" fill="#223243"/>
+    <rect x="${PH.x+4.5}" y="${PH.y+5}" width="${PH.w-9}" height="${(PH.h-10)*0.42}" rx="10" fill="#2b4258" opacity="0.5"/>
+    <path d="M -17 ${PH.y+5} h 34 v 3 q 0 5 -5 5 h -24 q -5 0 -5 -5 Z" fill="#0b0d11"/></g>`);
+
+  const th = [{x:-60,y:12,w:30*fw},{x:-56,y:-34,w:26*fw},{x:-51,y:-80,w:21*fw}];
+  out.push(`<ellipse cx="-56" cy="26" rx="${n(24*fw)}" ry="${n(30*fw)}" transform="rotate(-10 -56 26)" fill="${H.skin}"/>`);
+  out.push(cap(th[1].x+3, th[1].y+4, th[2].x+3, th[2].y+4, th[2].w, '#05070A', 'stroke-opacity="0.25"'));
+  for (let i=0;i<2;i++) out.push(cap(th[i].x, th[i].y, th[i+1].x, th[i+1].y, th[i+1].w+3, H.shade));
+  for (let i=0;i<2;i++) out.push(cap(th[i].x, th[i].y, th[i+1].x, th[i+1].y, th[i+1].w, H.skin));
+  out.push(`<path d="M ${n(th[1].x-th[1].w*0.34)} ${th[1].y} Q ${n(th[1].x)} ${th[1].y-3} ${n(th[1].x+th[1].w*0.34)} ${th[1].y}" fill="none" stroke="${H.shade}" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>`);
+  out.push(`<path d="M ${n(th[1].x+th[1].w*0.5)} ${th[1].y} L ${n(th[2].x+th[2].w*0.4)} ${th[2].y+4}" stroke="${H.shade}" stroke-width="4" stroke-linecap="round" opacity="0.22"/>`);
+
+  return `<svg viewBox="-130 -178 260 336" xmlns="http://www.w3.org/2000/svg"><g>${out.join('')}</g></svg>`;
+}
+
+function wheelGripSVG(o = {}) {
+  const sh = SHAPES[o.shape || 'average'] || SHAPES.average;
+  const fw = sh.fw;
+  const cap = (x1,y1,x2,y2,w,fill,extra='') => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${fill}" stroke-width="${n(w)}" stroke-linecap="round" ${extra}/>`;
+
+  const CX = 0, CY = 66, RX = 150, RY = 140;
+  const th = rad(16);
+  const PX = RX*Math.cos(th), PY = CY - RY*Math.sin(th);
+  const tilt = 12, HS = 0.88;
+
+  const hand = () => {
+    const out = [];
+    [-34,-12,10,31].forEach((y,i) => {
+      const h = [22,22,21,18][i]*fw, x2 = [-57,-59,-58,-54][i], yy = y + [-1,0,1,2][i];
+      out.push(cap(-30+2, y+3, x2+2, yy+4, h, '#05070A', 'stroke-opacity="0.28"'));
+      out.push(cap(-30, y, x2, yy, h+3, H.shade));
+      out.push(cap(-30, y, x2, yy, h, H.skin));
+      out.push(`<path d="M ${x2+13} ${n(y-h*0.32)} Q ${x2+10} ${yy} ${x2+13} ${n(y+h*0.32)}" fill="none" stroke="${H.shade}" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>`);
+      out.push(cap(x2+3, yy-h*0.18, x2+3, yy+h*0.18, 3, H.shade, 'stroke-opacity="0.22"'));
+    });
+
+    const t0 = {x:18,y:-22,w:34*fw}, t1 = {x:23,y:-62,w:30*fw}, t2 = {x:26,y:-98,w:25*fw};
+    out.push(cap(t1.x+4, t1.y+6, t2.x+4, t2.y+6, t2.w, '#05070A', 'stroke-opacity="0.32"'));
+    out.push(cap(t0.x, t0.y, t1.x, t1.y, t1.w+3, H.shade));
+    out.push(cap(t1.x, t1.y, t2.x, t2.y, t2.w+3, H.shade));
+    out.push(cap(t0.x, t0.y, t1.x, t1.y, t1.w, H.skin));
+    out.push(cap(t1.x, t1.y, t2.x, t2.y, t2.w, H.skin));
+    out.push(`<path d="M ${n(t1.x-t1.w*0.30)} ${t1.y-10} Q ${n(t1.x)} ${t1.y-14} ${n(t1.x+t1.w*0.30)} ${t1.y-10}" fill="none" stroke="${H.shade}" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>`);
+    out.push(`<ellipse cx="${t2.x-1.5}" cy="${t2.y+1}" rx="${n(t2.w*0.27)}" ry="${n(t2.w*0.42)}" transform="rotate(-4 ${t2.x} ${t2.y})" fill="${H.nail}" stroke="${H.nailShade}" stroke-width="0.9" stroke-opacity="0.5"/>`);
+
+    const body = `M -44 -48
+      C -26 -62 10 -58 24 -44
+      C 38 -28 42 -4 40 20
+      C 38 44 28 60 22 78
+      C 20 120 22 170 26 225
+      L -54 225
+      C -50 170 -46 120 -42 80
+      C -44 62 -52 48 -52 26
+      C -52 -4 -52 -30 -44 -48 Z`;
+    out.push(`<path d="${body}" fill="${H.skin}" stroke="${H.shade}" stroke-width="2" stroke-linejoin="round"/>`);
+    out.push(`<path d="M 40 20 C 38 44 28 60 22 78 C 20 120 22 170 26 225 L 6 225 C 6 170 4 120 6 84 C 18 66 30 44 32 16 Z" fill="${H.shade}" opacity="0.20"/>`);
+    [[-34,-34],[-30,-12],[-30,10],[-30,30]].forEach(([x,y]) => {
+      out.push(`<path d="M ${x} ${y} L ${n(x*0.35+10)} ${n(y*0.35+56)}" stroke="${H.shade}" stroke-width="2" opacity="0.2" stroke-linecap="round"/>`);
+      out.push(`<ellipse cx="${x+2}" cy="${y}" rx="${n(9*fw)}" ry="${n(9.5*fw)}" fill="${H.shade}" opacity="0.14"/>`);
+    });
+    out.push(`<path d="M -2 -38 Q 10 -34 20 -26" fill="none" stroke="${H.shade}" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>`);
+    out.push(`<path d="M -40 80 Q -8 90 22 80" fill="none" stroke="${H.shade}" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>`);
+
+    out.push(`<path d="M -78 192 L 46 192 L 52 320 L -84 320 Z" fill="${H.sleeve}" stroke="#2c3644" stroke-width="1.3"/>
+      <rect x="-82" y="184" width="130" height="15" rx="7.5" fill="${H.sleeveShade}" stroke="#2c3644" stroke-width="1.2"/>`);
+    return out.join('');
+  };
+
+  const rimPath = `M ${-RX-9} ${CY} A ${RX+9} ${RY+9} 0 0 1 ${RX+9} ${CY}`;
+  return `<svg viewBox="-270 -140 540 400" xmlns="http://www.w3.org/2000/svg">
+    <path d="M -64 92 L ${-RX+12} ${CY+46}" stroke="#2c3644" stroke-width="46" stroke-linecap="round"/>
+    <path d="M 64 92 L ${RX-12} ${CY+46}" stroke="#2c3644" stroke-width="46" stroke-linecap="round"/>
+    <path d="M -64 92 L ${-RX+12} ${CY+46}" stroke="#1f242c" stroke-width="42" stroke-linecap="round"/>
+    <path d="M 64 92 L ${RX-12} ${CY+46}" stroke="#1f242c" stroke-width="42" stroke-linecap="round"/>
+    <ellipse cx="${CX}" cy="${CY-2}" rx="88" ry="80" fill="#252a33" stroke="#39414D" stroke-width="2"/>
+    <ellipse cx="${CX}" cy="${CY-6}" rx="64" ry="56" fill="#2b313b" stroke="#39414D" stroke-width="1.2"/>
+    <circle cx="${CX}" cy="${CY-6}" r="21" fill="#12151b" stroke="#626b77" stroke-width="2.4"/>
+    <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#080a0e" stroke-width="34"/>
+    <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#303640" stroke-width="26"/>
+    <path d="${rimPath}" fill="none" stroke="#626b77" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    <g transform="translate(${n(-PX)} ${n(PY)}) rotate(${tilt}) scale(${HS})">${hand()}</g>
+    <g transform="translate(${n(PX)} ${n(PY)}) scale(-1 1) rotate(${tilt}) scale(${HS})">${hand()}</g>
+  </svg>`;
+}
+
+function handSVG(o = {}) {
+  if (o.prop === 'wheel') return wheelGripSVG(o);
+  if (o.prop === 'phone') return phoneGripSVG(o);
+  const sh = SHAPES[o.shape || 'average'] || SHAPES.average;
+  const view = o.view || 'palm';
+  const curls = o.curls || [0,0,0,0];
+  const thumbCurl = o.thumbCurl ?? 0.05;
+  const thumbAngle = o.thumbAngle ?? -34;
+  const rotate = o.rotate ?? 0;
+  const spreadBoost = o.spreadBoost || [0,0,0,0];
+  const skeleton = !!o.skeleton;
+
+  const V = {
+    palm:{ yaw:0, side:1 }, back:{ yaw:0, side:-1 }, threequarter:{ yaw:rad(34), side:1 },
+    side:{ yaw:rad(90), side:1 }, top:{ yaw:0, side:1, pitch:1 }, close:{ yaw:0, side:1 },
+    low:{ yaw:rad(-18), side:1 }, foreshorten:{ yaw:0, side:1, pitch:1 }
+  }[view] || { yaw:0, side:1 };
+  const v = { yaw:V.yaw };
+  const side = V.side;
+  const mirror = view === 'back';
+  const wS = sh.w, W = 50*wS;
+  const mx = mirror ? -1 : 1;
+  const layers = [];
+
+  const aw = 33*wS;
+  const cosY = Math.max(0.1, Math.abs(Math.cos(v.yaw)));
+  const edgeOn = Math.abs(Math.sin(v.yaw));
+  const sc = (inner, flip=1) => `<g transform="scale(${n(flip*cosY)} 1)">${inner}</g>`;
+  const thick = (t, y0, y1, fill, op=1) => edgeOn > 0.12
+    ? `<rect x="${n(-t*edgeOn/2)}" y="${y0}" width="${n(t*edgeOn)}" height="${y1-y0}" rx="${n(Math.min(12, t*edgeOn/2))}" fill="${fill}" opacity="${op}"/>` : '';
+  const armPlane = `<path d="M ${n(-aw)} 56 L ${n(aw)} 56 L ${n(aw+9)} 190 L ${n(-aw-9)} 190 Z" fill="${H.forearm}"/>
+       <path d="M ${n(aw*0.3)} 56 L ${n(aw)} 56 L ${n(aw+9)} 190 L ${n(aw*0.6)} 190 Z" fill="${H.forearmShade}" opacity="0.30"/>`;
+  const cuffPlane = `<path d="M ${n(-aw-14)} 112 L ${n(aw+14)} 112 L ${n(aw+19)} 196 L ${n(-aw-19)} 196 Z" fill="${H.sleeve}" stroke="#2c3644" stroke-width="1.2"/>
+    <rect x="${n(-aw-16)}" y="104" width="${n((aw+16)*2)}" height="14" rx="7" fill="${H.sleeveShade}" stroke="#2c3644" stroke-width="1.2"/>`;
+  layers.push({ z:-1000, svg: sc(armPlane) + thick(38*wS, 56, 190, H.forearm)
+    + sc(cuffPlane) + thick(38*wS+26, 112, 196, H.sleeve) + thick(38*wS+30, 104, 118, H.sleeveShade) });
+
+  let palmInner = `<path d="${palmPath(W, 120*sh.palmL, sh.knuckle)}" fill="${H.skin}"/>`;
+  palmInner += `<path d="M ${n(W*0.55)} -50 C ${n(W+2)} -30 ${n(W*0.8)} 40 ${n(W*0.52)} 70 L ${n(W*0.72)} 70 C ${n(W*0.9)} 36 ${n(W+4)} -28 ${n(W-2)} -48 Z" fill="${H.shade}" opacity="0.20"/>`;
+  if (side>0) {
+    palmInner += `<path d="M ${n(-W*0.78)} -8 C ${n(-W*0.4)} 4 ${n(W*0.1)} -24 ${n(W*0.85)} -30" fill="none" stroke="${H.shade}" stroke-width="2" opacity="0.38" stroke-linecap="round"/>
+      <path d="M ${n(-W*0.55)} -34 C ${n(-W*0.2)} -8 ${n(-W*0.45)} 28 ${n(-W*0.2)} 52" fill="none" stroke="${H.shade}" stroke-width="2" opacity="0.38" stroke-linecap="round"/>
+      <path d="M ${n(-W*0.82)} 22 C ${n(-W*0.5)} 30 ${n(-W*0.2)} 20 ${n(W*0.2)} 6" fill="none" stroke="${H.shade}" stroke-width="1.6" opacity="0.25" stroke-linecap="round"/>`;
+  } else {
+    FING.forEach(f => { palmInner += `<path d="M ${n(f.x*wS)} ${f.rootY-4} L ${n(f.x*wS*0.55)} 40" stroke="${H.shade}" stroke-width="2" opacity="0.2" stroke-linecap="round"/>`; });
+    FING.forEach(f => { palmInner += `<ellipse cx="${n(f.x*wS)}" cy="${f.rootY+3}" rx="${n(f.w*0.45*sh.knuckle*0.9)}" ry="${n(5.5+2*sh.knuckle)}" fill="${H.shade}" opacity="0.18"/>`; });
+  }
+  layers.push({ z:0, svg: sc(palmInner, mx) + thick(44*wS, -56, 66, H.skin) + thick(44*wS, -56, 66, H.shade, 0.18) });
+
+  const ext = (view==='top'?0.52 : view==='foreshorten'?0.40 : 1);
+  FING.forEach((f, i) => {
+    const root = { x:f.x*wS*mx, y:f.rootY, z:0 };
+    const fan = (f.fan*mx + spreadBoost[i]*mx) * (curls[i] > 0.5 ? 0.4 : 1);
+    const lens = f.seg.map(s => s*f.L*sh.len*ext);
+    const F = buildFinger(root, fan, lens, f.w*sh.fw, curls[i], v, side);
+    const nailVis = nailVisibility(F.phis[2], side);
+    const zs = F.proj.reduce((a,p)=>a+p.z,0)/F.proj.length;
+    layers.push({ z: zs + (curls[i]>0.2 ? 0 : 0.5) - Math.abs(i-1.5)*0.01, svg:fingerSVG(F, H, o, nailVis), tag:'f'+i });
+  });
+
+  {
+    const tc = Math.max(0, Math.min(1, thumbCurl));
+    const base = { x:(-W*0.36)*mx, y:40, z:0 };
+    const spreadDeg = thumbAngle * mx;
+    const tl = (o.thumbLen ?? 1);
+    const lens = [48*sh.len*tl, 34*sh.len*tl, 28*sh.len*tl].map(l=>l*ext);
+    const pts=[base], phis=[];
+    let dirA = rad(spreadDeg);
+    const bendIn = [20, 50, 40];
+    const lift   = [20, 28, 22];
+    for (let i=0;i<3;i++) {
+      dirA += rad(bendIn[i]*tc) * (-Math.sign(spreadDeg||-1));
+      const lf = rad(lift[i]*tc)*side;
+      const last = pts[pts.length-1];
+      const L = lens[i];
+      const dx = Math.sin(dirA)*Math.cos(lf), dy = -Math.cos(dirA)*Math.cos(lf), dz = Math.sin(lf);
+      pts.push({ x:last.x+L*dx, y:last.y+L*dy, z:last.z+L*dz });
+      phis.push(lf);
+    }
+    const wid = [31*sh.fw, 27*sh.fw, 23*sh.fw, 20*sh.fw];
+    const T = { pts, phis, wid, proj: pts.map(p=>proj(p,v)) };
+    const nailVis = side>0 ? 0.0 + Math.max(0, 0.9 - tc*0.9) : 0.95;
+    const root = T.proj[0];
+    const thenar = `<ellipse cx="${n(root.x - 4*mx)}" cy="${n(root.y-8)}" rx="${n(24*sh.fw*Math.max(0.35,cosY))}" ry="${n(33*sh.fw)}" transform="rotate(${n(-18*mx)} ${n(root.x)} ${n(root.y)})" fill="${H.skin}"/>`;
+    const zt = T.proj.reduce((a,p)=>a+p.z,0)/4;
+    layers.push({ z: zt + 0.3 + (tc>0.6?60:0), svg: (edgeOn>0.8?'':thenar) + fingerSVG(T, H, {...o}, nailVis), tag:'thumb' });
+  }
+
+  // Núm xoay đặt tại z = 3 (nằm trên lòng bàn tay, nhưng dưới đầu ngón cái & ngón trỏ)
+  if (o.prop) layers.push({ z: o.prop === 'dial' ? 3 : (side>0 ? 9 : -9), svg: propSVG(o.prop, o) });
+
+  layers.sort((a,b)=>a.z-b.z);
+  let body = layers.map(l=>l.svg).join('');
+
+  if (skeleton) {
+    body += `<path d="M 0 66 L 0 -56" stroke="#7fe8ff" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.6"/>
+      <text x="8" y="40" font-size="10" fill="#7fe8ff">lòng bàn tay</text>
+      <text x="-98" y="52" font-size="10" fill="#f2b33d">gò ngón cái</text>
+      <text x="${n(W+6)}" y="-4" font-size="10" fill="#8b96a6">cạnh út</text>`;
+  }
+
+  let tx = `rotate(${rotate})`;
+  if (view==='low') tx = `skewX(5) ` + tx;
+  const AR = 336/260;
+  const box = (cx, cy, w) => `${n(cx-w/2)} ${n(cy-w*AR/2)} ${n(w)} ${n(w*AR)}`;
+  let vb = box(0, -10, 260);
+  if (view==='close') vb = box(0, -55, 150);
+  if (view==='top' || view==='foreshorten') vb = box(0, -20, 230);
+  if (rotate && Math.abs(rotate)>=60) vb = box(0, 10, 400);
+  else if (rotate) vb = box(0, -10, 300);
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><g transform="${tx}">${body}</g></svg>`;
+}
+
+function propSVG(prop, o = {}) {
+  switch (prop) {
+    case 'dial': { const p = o.propAt || {x:0,y:-40}, r = o.propR || 21; return `<g transform="translate(${p.x} ${p.y})">
+      <ellipse cx="2" cy="4" rx="${r+2}" ry="${r}" fill="#05070A" opacity="0.28"/>
+      <circle r="${r}" fill="#262b32" stroke="#0b0d11" stroke-width="2.5"/>
+      ${Array.from({length:16},(_,i)=>{ const a=rad(i*22.5), x1=Math.sin(a)*(r-1), y1=-Math.cos(a)*(r-1), x2=Math.sin(a)*(r-6), y2=-Math.cos(a)*(r-6);
+        return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="#9aa0a8" stroke-width="1.5" opacity="0.65"/>`; }).join('')}
+      <circle r="${r*0.68}" fill="#cfd3d8" stroke="#14181f" stroke-width="2.5"/>
+      <circle cx="-2" cy="-2" r="${r*0.5}" fill="#e3e6ea" opacity="0.55"/>
+      <line x1="0" y1="${-r*0.58}" x2="0" y2="${-r*0.28}" stroke="#14181f" stroke-width="2.6" stroke-linecap="round"/></g>`; }
+    case 'wheel': return `<g>
+      <path d="M -132 -20 Q 0 -4 132 -20" fill="none" stroke="#080a0e" stroke-width="30" stroke-linecap="round"/>
+      <path d="M -132 -20 Q 0 -4 132 -20" fill="none" stroke="#303640" stroke-width="23" stroke-linecap="round"/>
+      <path d="M -129 -25 Q 0 -9 129 -25" fill="none" stroke="#626b77" stroke-width="2.2" stroke-linecap="round" opacity=".72"/>
+    </g>`;
+    case 'phone': return `<g transform="rotate(-6 0 -34)"><rect x="-32" y="-98" width="64" height="118" rx="10" fill="#12151B" stroke="#39414D" stroke-width="3"/>
+      <rect x="-27" y="-91" width="54" height="104" rx="6" fill="#223243"/><path d="M -12 -86 h 24" stroke="#39414D" stroke-width="3" stroke-linecap="round"/></g>`;
+    case 'pen': return `<g transform="rotate(-24 0 -30)"><rect x="-6" y="-150" width="12" height="186" rx="5" fill="#2C6E8F"/>
+      <rect x="-6" y="-150" width="12" height="30" rx="5" fill="#B8C4CC"/><path d="M -6 36 L 0 58 L 6 36 Z" fill="#D8C08A"/></g>`;
+    case 'cup': return `<g><path d="M -40 -96 L 40 -96 L 33 -2 Q 0 14 -33 -2 Z" fill="#E8E2D4"/>
+      <ellipse cx="0" cy="-96" rx="40" ry="10" fill="#F6F1E6" stroke="#C9C0AC" stroke-width="3"/>
+      <path d="M 40 -80 q 28 6 22 32 q -5 18 -24 14" fill="none" stroke="#E8E2D4" stroke-width="9"/></g>`;
+    case 'bar': return `<g><rect x="-110" y="-44" width="220" height="22" rx="11" fill="#2A2E35"/>
+      <rect x="-110" y="-44" width="220" height="6" rx="3" fill="#4A515C"/></g>`;
+    case 'knob': return `<g><circle cx="0" cy="-38" r="40" fill="#2A2E35"/><circle cx="0" cy="-38" r="30" fill="#3E454F"/>
+      <circle cx="-10" cy="-48" r="8" fill="#565E6A" opacity="0.7"/></g>`;
+    default: return '';
+  }
+}
+
+const card = (label, svg, sub) => `<div class="card">${svg}<div class="cap"><b>${label}</b>${sub?`<br><small>${sub}</small>`:''}</div></div>`;
+
+document.getElementById('palette').innerHTML = Object.entries(H).map(([k,v]) =>
+  `<div class="swatch"><span class="dot" style="background:${v}"></span>${k} <code>${v}</code></div>`).join('');
+
+document.getElementById('anatomy').innerHTML = handSVG({skeleton:true, curls:[0.12,0.12,0.12,0.12], thumbCurl:0.1}) +
+  `<div class="txt"><b>MỘT XƯƠNG, MỌI TƯ THẾ</b>
+   Mỗi ngón là <b style="display:inline;font-size:inherit">3 đốt</b> (gần · giữa · móng) nối bằng 3 khớp MCP · PIP · DIP. <code>curl</code> được chia ra góc gập từng khớp
+   (MCP gập sớm, DIP gập cuối) rồi chiếu 3D → 2D, nên ngón gập thật sự đi <i>vào</i> lòng bàn tay thay vì chỉ ngắn lại.
+   Tỉ lệ theo tay người: rộng bàn tay = 100, dài lòng bàn tay ≈ 1.2×, ngón giữa ≈ 0.9×, út ngắn hơn giữa ~25%.
+   Ngón cái mọc từ gò cơ (thenar) ở cạnh dưới-trái lòng bàn tay, 3 đốt, khép + nhấc lên khi <code>thumbCurl</code> tăng.</div>`;
+
+document.getElementById('shapes').innerHTML = Object.entries(SHAPES).map(([k,sh]) =>
+  card(sh.label, handSVG({shape:k, curls:[0.08,0.06,0.06,0.08], thumbCurl:0.12}), `shape: ${k}`)).join('');
+
+const VIEWS = [
+  ['LÒNG BÀN TAY','palm'], ['MẶT SAU','back'], ['3/4','threequarter'], ['NGANG','side'],
+  ['NHÌN TỪ TRÊN','top'], ['CẬN KHỚP','close'], ['GÓC THẤP','low'], ['ĐẤM THẲNG VÀO ỐNG KÍNH','foreshorten']
+];
+document.getElementById('views').innerHTML = VIEWS.map(([l,v])=>card(l, handSVG({view:v, curls:v==='foreshorten'?[1,1,1,1]:(v==='side'||v==='threequarter')?[0.22,0.25,0.25,0.22]:[0.45,0.5,0.5,0.45], thumbCurl:v==='foreshorten'?0.9:0.3}), `view: ${v}`)).join('');
+
+const A = [
+  ['MỞ · OPEN',{curls:[0.04,0.04,0.04,0.04],thumbCurl:0.1}],
+  ['CHỈ · POINT',{curls:[0,1,1,1],thumbCurl:0.7,thumbAngle:-30}],
+  ['CHỈ XUỐNG',{curls:[0,1,1,1],rotate:180,thumbCurl:0.7,thumbAngle:-30}],
+  ['KHEO · PEACE',{curls:[0,0,1,1],spreadBoost:[-12,12,0,0],thumbCurl:0.8,thumbAngle:-36}],
+  ['OK',{curls:[0.82,0.05,0.05,0.05],thumbCurl:0.9,thumbAngle:-10}],
+  ['CHỤP · PINCH',{curls:[0.55,0.45,0.62,0.68],thumbCurl:0.85,thumbAngle:-20}],
+  ['NẮM · FIST',{curls:[1,1,1,1],thumbCurl:1,thumbAngle:-20}],
+  ['KHOM · CLAW',{curls:[0.65,0.7,0.7,0.65],thumbCurl:0.4}],
+  ['ĐỠ · CUP',{curls:[0.38,0.42,0.42,0.38],thumbCurl:0.25,thumbAngle:-38}],
+  ['VÔ LĂNG · GRIP',{prop:'wheel',curls:[0.50,0.55,0.55,0.50],thumbCurl:0.30,thumbAngle:-38}],
+  ['ĐIỆN THOẠI',{prop:'phone'}],
+  ['GÕ · KNOCK',{curls:[0.5,1,1,1],thumbCurl:0.8,thumbAngle:-30}],
+  ['VẶN · TWIST',{curls:[0.16,0.16,0.18,0.18],rotate:-22,thumbCurl:0.2}],
+  ['VẶN NÚM · DIAL',{prop:'dial',propAt:{x:-72,y:-90},propR:22,curls:[0.30,0.88,0.90,0.92],spreadBoost:[-8,0,0,0],thumbCurl:0.14,thumbAngle:-40,thumbLen:1.08,rotate:-24}],
+  ['BÓP · SQUEEZE',{curls:[0.92,0.92,0.92,0.92],thumbCurl:1,thumbAngle:-16}],
+  ['VẪY · WAVE',{curls:[0.06,0.06,0.08,0.08],rotate:14,thumbCurl:0.1,view:'threequarter'}],
+  ['TỐC KẾ · THUMBS UP',{curls:[1,1,1,1],thumbCurl:0,thumbAngle:-8,thumbLen:1.35}],
+  ['VỚI · REACH',{curls:[0.3,0.32,0.34,0.3],rotate:-35,thumbCurl:0.2}],
+  ['ĐẨY · PUSH',{curls:[0.1,0.1,0.1,0.1],rotate:90,thumbCurl:0.15}],
+  ['CẦM BÚT · PEN',{curls:[0.62,0.66,0.72,0.74],thumbCurl:0.85,thumbAngle:-26,rotate:-12}],
+  ['BÚNG · SNAP',{curls:[0.3,0.3,0.8,0.8],thumbCurl:0.8,thumbAngle:-24}],
+];
+const RAMP = [
+  ['DUỖI · 0.00',[0,0,0,0]],
+  ['GẬP NHẸ · 0.25',[0.25,0.25,0.25,0.25]],
+  ['NỬA · 0.50',[0.5,0.5,0.5,0.5]],
+  ['GẬP SÂU · 0.75',[0.75,0.75,0.75,0.75]],
+  ['NẮM · 1.00',[1,1,1,1]],
+  ['NẮM · 3/4',[1,1,1,1]],
+];
+document.getElementById('ramp').innerHTML = RAMP.map(([l,curls],k)=>{
+  const cv = curls[0];
+  return card(l, handSVG({curls, thumbCurl:cv, thumbAngle:-36+cv*14,
+    ...(k===5?{view:'threequarter'}:{})}), `curl ${cv}`);
+}).join('');
+
+document.getElementById('actions').innerHTML = A.map(([l,o])=>card(l, handSVG(o), (o.prop === 'dial' ? `grip: dial · curls ${o.curls.join(',')}` : o.curls ? `curls ${o.curls.join(',')}` : `grip: ${o.prop}`))).join('');
+
+const PR = [
+  ['VÔ LĂNG','wheel',{curls:[0.50,0.55,0.55,0.50],thumbCurl:0.30,thumbAngle:-38}],
+  ['ĐIỆN THOẠI','phone',{curls:[0.55,0.6,0.6,0.58],thumbCurl:0.7,thumbAngle:-34}],
+  ['CÂY BÚT','pen',{curls:[0.62,0.66,0.72,0.74],thumbCurl:0.85,thumbAngle:-26,rotate:-12}],
+  ['CỐC NƯỚC','cup',{curls:[0.5,0.55,0.55,0.5],thumbCurl:0.3,thumbAngle:-38}],
+  ['TAY LÁI XE','bar',{curls:[0.92,0.94,0.94,0.92],thumbCurl:0.98,thumbAngle:-24}],
+  ['NÚM CỬA','knob',{curls:[0.62,0.66,0.66,0.64],thumbCurl:0.8,thumbAngle:-30}],
+];
+document.getElementById('props').innerHTML = PR.map(([l,p,o])=>card(l, handSVG({...o,prop:p}), `grip: ${p}`)).join('');
+</script>
+</body>
+</html>

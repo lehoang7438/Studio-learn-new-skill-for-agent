@@ -1,7 +1,7 @@
 // The second half of the character contract: WHAT a renderer understands.
 //
-// `metrics.ts` locks the skeleton; this file locks the costume vocabulary. `Hero` (rig.tsx) and
-// `FlatHero` (flat.tsx) both accept the same `Look`, but each only ever read part of it. A scene could
+// `metrics.ts` locks the skeleton; this file locks the costume vocabulary. The single renderer
+// (BodyHero) accepts a `Look`, but only reads part of it. A scene could
 // set `sleeve: 0.46, eyes: 'round'` on a flat character and the fields were silently ignored — the
 // character looked different from the sheet and nothing warned. Keep the support table here and show
 // the gaps on the reference sheet (and in `unsupportedLookFields`) instead of guessing at render time.
@@ -23,7 +23,7 @@ export const LOOK_SUPPORT: Record<keyof Look, Renderer | 'both' | 'partial'> = {
   line: 'both',
   shoe: 'both',
   hair: 'both',
-  face: 'rig', // FlatHero draws the face with `line`, not a separate `face` ink
+  face: 'rig', // face.tsx takes skin/hair/line from Look, not a separate `face` ink
   arm: 'both',
   leg: 'both',
   // costume: only one body draws these

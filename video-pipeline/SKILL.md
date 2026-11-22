@@ -38,6 +38,7 @@ Không bỏ qua tầng 4: **luôn render stills và xem contact sheet** trước
 | **G4** Contract + review | Field không ăn, metrics trùng, caption/audio lỗi | `python video.py contract <slug>` → `review` |
 | **G5** Audio / mix | Timeline thiếu audio, mix lệch | `reference/qa.md` D/E — audio trước timeline |
 | **G6** Render / pack | Sai khung hình, thiếu attribution | `reference/qa.md` E, `pack` |
+| **G7** Silhouette / pixel QA | Khuỷu teo, mấu vai, cổ dài, tóc "mũ bơi", đỏ lọt vùng | `reference/character-anatomy.md` + `python scripts/qa-pixels.py gate …` |
 
 ## Bắt đầu nhanh
 
@@ -111,6 +112,9 @@ cần giây thì dùng `totalSeconds`.
 - Buồng lái chỉ đọc ra “xe” khi có **trần võng + gương treo từ trần + trụ A mỏng + gạt mưa nằm ngang**.
   Set dọc dựng riêng (`engine/taxi.tsx` → `CabinV`), không cắt từ set ngang ra.
 - Chi tiết: `reference/style.md`. Set xe đêm & nhân vật kinh dị: `reference/set-xe-va-ma.md`.
+- **Giải phẫu vẽ bằng code** (tay/vai/cổ/tóc, đỏ, cổng pixel QA): `reference/character-anatomy.md`.
+  Một bộ phận = một khối liền + fill và viền chung một path; tóc nam không clip vào `headPath`;
+  màu đỏ chỉ ở máu đã được phê duyệt. Sửa theo công thức ở doc đó, không dạy lại từng dòng.
 
 ## Nhân vật & ảnh tham chiếu
 
@@ -121,11 +125,10 @@ Khi nhân vật phải **trông như ảnh**: ảnh là hợp đồng, không ph
    `renderer` là field bắt buộc, không đổi giữa các cảnh.
 3. Dựng `<CharacterSheet spec={...} refImage={...} />` — 4 góc nhìn + bảng màu + ảnh gốc cạnh bên.
 4. So sheet với ảnh; khớp mắt/tóc/áo/quần/tỉ lệ mới dựng shot.
-5. Mọi shot dùng `CHARACTERS.<id>.look` với đúng renderer đã khoá (`<FlatHero>` hoặc `<Hero>`);
+5. Mọi shot dùng `CHARACTERS.<id>.look` với renderer đã khoá: `<BodyHero>`;
    không viết màu tay hay toạ độ đạo cụ trong shot.
 
-`FlatHero` (`src/engine/flat.tsx`) là rig thứ hai: cùng `Pose`, nhưng vẽ kiểu phẳng — khối tô kín,
-không viền, tay áo ngắn, mắt tròn, tóc rối. `Hero` cũ vẫn dùng cho phim chalkboard.
+`BodyHero` (`src/engine/body-hero.tsx`) là renderer duy nhất: thân v2 (`body.tsx`) + mặt v2 (`face.tsx`, 15 shape × 8 tuổi × 12 biểu cảm × 5 góc × 26 kiểu tóc 2 lớp) + tay v2 (`hand3d.tsx`). Cùng API `Pose`, không còn rig phẳng hay rig chalkboard cũ.
 
 - Quy trình đầy đủ + bảng lỗi: `reference/character-ref.md`.
 - Ví dụ chạy được: `ref-nhan-vat` (sheet + 4 cảnh) và `chuyen-pha-sau` (nhân vật đó bước vào
@@ -134,12 +137,12 @@ không viền, tay áo ngắn, mắt tròn, tóc rối. `Hero` cũ vẫn dùng c
 
 ### Khoá toàn bộ cơ thể
 
-`Hero` và `FlatHero` **không cùng hình học**: đùi 72/88, chân 140/172, vai 42/68, hông 17/24, và mỗi
-rig chỉ nghe một tập field `Look`. Khoá `renderer` trong spec cho toàn phim; số đo chỉ có một nguồn ở
-`src/engine/metrics.ts` (`BODY_METRICS`, `jointsFor`, `handAnchors`, `FLAT_LEG_LEN`…), còn field được hỗ
-trợ nằm ở `src/engine/look.ts` (`LOOK_SUPPORT`, `unsupportedLookFields`). Tay lấy màu từ `look`,
-đạo cụ đặt từ `handAnchors` (mẫu: `DriverAtWheel`) — cấm hex/tọa độ cứng trong shot. Chạy
-`python video.py contract <slug>` rồi so dải 4 ngữ cảnh. Chi tiết: `reference/continuity.md`.
+`BodyHero` dùng một hình học duy nhất từ `body.tsx`; `metrics.ts` giữ `BODY_METRICS`, `jointsFor`, `handAnchors`, `FLAT_*` cho đạo cụ/đối chiếu. Khoá `renderer` trong spec cho toàn phim; field được hỗ trợ nằm ở `src/engine/look.ts` (`LOOK_SUPPORT`, `unsupportedLookFields`). Tay lấy màu từ `look` qua `handSpecFor(look)`, đạo cụ đặt từ `handAnchors` (mẫu: `DriverAtWheel`) — cấm hex/tọa độ cứng trong shot. Chạy `python video.py contract <slug>` rồi so dải 4 ngữ cảnh. Chi tiết: `reference/continuity.md`.
+
+Khi chỉnh hình tay/đỉnh vai/cổ/tóc (những chỗ dễ "dạy từng dòng"): đọc `reference/character-anatomy.md`
+trước, dùng đúng công thức/`scale` ở đó, rồi chạy `python scripts/qa-pixels.py gate <trước> <sau> --other <khác-trước> <khác-sau>`.
+Cổng bắt: đỏ chỉ 2 bucket đã duyệt, da lòi dải vai = 0, khung không-target = 0 px đổi.
+Có wrapper một lệnh: `powershell -ExecutionPolicy Bypass -File scripts/qa-t06.ps1 -Prev v15 -Next v16`.
 
 ## Cổng review
 
@@ -200,10 +203,10 @@ New-Item -ItemType Junction -Path .opencode\skills\video-pipeline -Target D:\too
 | `pipeline/score.py` | nhạc/SFX procedural + mix remote |
 | `pipeline/review.py` | cổng test lỗi |
 | `src/engine/firstPerson.tsx` | style pack: Cabin, NightSea, Hud, Caption, EyesInDark, ChoiceCard… |
-| `src/engine/metrics.ts` | một nguồn số đo cơ thể: `BODY_METRICS.rig/flat`, `jointsFor`, `handAnchors`, `toWorld`, `handL/handR`, `HEAD`, `FLAT_LEG_LEN`… |
-| `src/engine/look.ts` | `LOOK_SUPPORT`: field của `Look` được `rig`/`flat` tôn trọng + `unsupportedLookFields` |
-| `src/engine/rig.tsx` | rig stick-figure (`Hero`): cast `LOOKS`, pose, walk, prop gắn tay (import metrics từ `metrics.ts`) |
-| `src/engine/flat.tsx` | rig phẳng (`FlatHero`): cùng `Pose`, khối tô kín, tay áo, mắt tròn (metrics riêng, không giống `Hero`) |
+| `src/engine/metrics.ts` | một nguồn số đo: `BODY_METRICS`, `jointsFor`, `handAnchors`, `toWorld`, `handL/handR`, `HEAD`, `FLAT_*` (đối chiếu) |
+| `src/engine/look.ts` | `LOOK_SUPPORT`: field của `Look` được renderer tôn trọng + `unsupportedLookFields` |
+| `src/engine/rig.tsx` | dữ liệu dùng chung: `LOOKS`, `Pose`, `basePose`, `poseAt`, `walkPose` (không còn vẽ nhân vật) |
+| `src/engine/body.tsx`, `body-hero.tsx`, `face.tsx`, `hand3d.tsx` | renderer duy nhất: thân v2 + mặt v2 + tay v2 |
 | `src/engine/character.tsx` | `CHARACTERS` (spec khoá theo ảnh) + `CharacterSheet` 4 góc nhìn |
 | `src/engine/taxi.tsx` | set xe đêm dọc: `CabinV` (trần + gương treo + trụ A mỏng), `RoadV`, `Mirror`/`BigMirror`, `WomanInGlass`, `GripHand`, `Clock` |
 | `src/episodes/chuyen-xe/` | phim 9 phút, 33 cảnh, 9:16 (1080x1920) — ví dụ dài nhất |
@@ -213,7 +216,10 @@ New-Item -ItemType Junction -Path .opencode\skills\video-pipeline -Target D:\too
 | `src/episodes/chuyen-pha-sau/` | epilogue nối vào chuyen-pha, dùng nhân vật của sheet (19s) |
 | `QUY-TRINH.md` | quy trình tiếng Việt, từng bước |
 | `reference/style.md` | visual DNA + thông số |
-| `reference/character-ref.md` | khoá nhân vật theo ảnh: palette, spec, sheet, checklist, prompt, hai rig |
+| `reference/character-ref.md` | khoá nhân vật theo ảnh: palette, spec, sheet, checklist, prompt, renderer v2 |
+| `reference/character-anatomy.md` | tay/vai/cổ/tóc vẽ bằng code: công thức đã duyệt, số đo T06, cổng QA pixel |
+| `scripts/qa-pixels.py` | so ảnh pixel: `diff` / `red` / `skin` / `gate` (four-gate PASS/FAIL) |
+| `scripts/qa-t06.ps1` | một lệnh: typecheck + 3 still T06/đối chứng + `qa-pixels.py gate` |
 | `reference/continuity.md` | Body Lock, HandSpec/PropAnchor, SceneLock, ContinuitySheet, cổng G0..G4 |
 | `reference/set-xe-va-ma.md` | set xe đêm dọc + nhân vật kinh dị: trần/gương/trụ A, mắt đỏ, máu loang, tay cầm vô lăng, bẫy kỹ thuật |
 | `reference/qa.md` | checklist review |
@@ -228,3 +234,8 @@ New-Item -ItemType Junction -Path .opencode\skills\video-pipeline -Target D:\too
 - Không gõ hex cho tay hay toạ độ cứng cho đạo cụ trong `shots.tsx` — dùng `look`/`handAnchors`.
 - Không dùng pitch/volume trong edge-tts request (dịch vụ trả `NoAudioReceived`).
 - Không copy `node_modules` khi pack/clone.
+- Không chồng 2 path cho cùng một cánh tay / để nét viền cắt ngang khớp vai–khuỷu; không clip tóc vào
+  `headPath` hay thêm vòng cung sáng bên trong khối tóc — xem `reference/character-anatomy.md`.
+- Không thêm màu đỏ ngoài vết máu đã phê duyệt; `qa-pixels.py gate` phải in `GATE PASS`.
+- Sau mỗi vòng người dùng phải dạy sửa từng dòng geometry: **cập nhật ngay** `reference/character-anatomy.md`
+  với số đo/công thức mới rồi chạy lại cổng — mục đích là vòng sau không còn phải dạy lại.

@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Body · Tay chân · Dáng người · Quần áo · Mặt sau &amp; Động tác</title>
+<style>
+  :root {
+    --bg:#0b0f15; --panel:#141b24; --panel2:#18212c; --line:#2a3543;
+    --ink:#ece8df; --muted:#98a4b3; --amber:#f2b33d; --cyan:#7fe8ff;
+    --blood:#9d2b24; --radius:14px;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); font:14px/1.5 system-ui,"Segoe UI",sans-serif;
+    background:radial-gradient(ellipse at 50% -15%, #1c2734 0, var(--bg) 58%);
+  }
+  header {
+    padding:24px clamp(16px,3vw,42px) 18px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#151e29e8,#0b0f15d9);
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+  }
+  h1 { margin:0; font-size:clamp(21px,2.3vw,29px); letter-spacing:.8px; line-height:1.2; }
+  .sub { color:var(--muted); margin-top:6px; max-width:940px; }
+  .view-toggle {
+    display:inline-flex; gap:6px; padding:5px; border-radius:12px;
+    background:#0e141c; border:1px solid var(--line);
+  }
+  .view-toggle button {
+    border:0; background:transparent; color:var(--muted); font:600 12px/1.2 inherit;
+    padding:8px 14px; border-radius:8px; cursor:pointer; transition:all .15s;
+  }
+  .view-toggle button.active { background:var(--amber); color:#11161e; }
+  main { width:min(1760px,100%); margin:0 auto; padding:18px clamp(14px,2.5vw,34px) 64px; }
+  h2 {
+    display:flex; align-items:center; gap:12px; margin:30px 0 13px;
+    padding-bottom:9px; border-bottom:1px solid var(--line);
+    color:var(--amber); font-size:12px; letter-spacing:2.2px; font-weight:700;
+  }
+  h2::before { content:""; width:4px; height:17px; border-radius:4px; background:var(--amber); }
+  .palette { display:flex; gap:9px; flex-wrap:wrap; }
+  .swatch {
+    display:flex; align-items:center; gap:8px; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:11px;
+  }
+  .dot { flex:0 0 18px; width:18px; height:18px; border-radius:6px; border:1px solid #0006; }
+  .grid { display:grid; gap:12px; align-items:stretch; }
+  .g8 { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .g6 { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .g5 { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .card {
+    min-width:0; background:linear-gradient(155deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:var(--radius); padding:9px 8px 7px;
+    text-align:center; overflow:hidden; box-shadow:0 5px 18px #00000018;
+    transition:border-color .18s ease, transform .18s ease, background .18s ease;
+  }
+  .card:hover { border-color:#a77d36; transform:translateY(-2px); background:#1b2531; }
+  .card svg { width:100%; height:260px; display:block; overflow:visible; }
+  .cap { min-height:37px; font-size:11px; color:var(--muted); padding:4px 2px 1px; letter-spacing:.25px; }
+  .cap b { color:var(--ink); font-weight:650; }
+  .cap small { color:#8491a1; font-size:10px; }
+  .hero { grid-column:span 3; display:flex; align-items:center; gap:18px; text-align:left; min-height:290px; padding:12px 18px; }
+  .hero svg { width:44%; height:320px; flex:0 0 44%; }
+  .hero .txt { font-size:13px; color:var(--muted); line-height:1.65; }
+  .hero .txt b { color:var(--ink); display:block; margin-bottom:8px; font-size:15px; }
+  .hero-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .note { color:#8491a1; font-size:12px; line-height:1.7; margin-top:14px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#111821; }
+  code { color:var(--cyan); background:#7fe8ff0d; padding:1px 4px; border-radius:4px; }
+  @media (max-width:1450px) {
+    .g8 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .g6 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width:960px) {
+    .g8,.g6,.g5,.g4,.hero-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .hero-pair { grid-template-columns:1fr; }
+    .hero { grid-column:span 2; }
+  }
+  @media (max-width:560px) {
+    header { padding:20px 16px 16px; }
+    main { padding:12px 12px 40px; }
+    .g8,.g6,.g5,.g4 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .card { padding:6px 5px; }
+    .card svg { height:220px; }
+    .hero { display:block; grid-column:span 2; }
+    .hero svg { width:100%; height:240px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>BODY · DÁNG · QUẦN ÁO · MẶT SAU &amp; ĐỘNG TÁC SHEET</h1>
+    <div class="sub">Bộ dựng nhân vật toàn thân theo tỷ lệ giải phẫu: hỗ trợ cả <b>mặt trước (<code>front</code>)</b> và <b>nhìn từ đằng sau (<code>back</code>)</b>, 12 thể hình, 12 trang phục, 8 tình trạng và 16 động tác người.</div>
+  </div>
+  <div class="view-toggle" id="viewToggle">
+    <button type="button" data-v="front" class="active">Mặt trước (front)</button>
+    <button type="button" data-v="back">Đằng sau (back)</button>
+  </div>
+</header>
+<main>
+  <h2>BẢNG MÀU</h2>
+  <div class="palette" id="palette"></div>
+
+  <h2>CẤU TRÚC &amp; TỈ LỆ — MẶT TRƯỚC &amp; ĐẰNG SAU</h2>
+  <div class="hero-pair">
+    <div class="card hero" id="anatomy"></div>
+    <div class="card hero" id="anatomyBack"></div>
+  </div>
+
+  <h2>GÓC NHÌN TỪ ĐẰNG SAU — view: back (12)</h2>
+  <div class="grid g6" id="backViews"></div>
+
+  <h2>DÁNG NGƯỜI — body (12)</h2>
+  <div class="grid g6" id="bodies"></div>
+
+  <h2>CHIỀU CAO — stature</h2>
+  <div class="grid g5" id="statures"></div>
+
+  <h2>TAY &amp; CHÂN — chi / đốt / tư thế</h2>
+  <div class="grid g4" id="limbs"></div>
+
+  <h2>QUẦN ÁO — outfit (12)</h2>
+  <div class="grid g6" id="outfits"></div>
+
+  <h2>TÌNH TRẠNG — wear (8)</h2>
+  <div class="grid g4" id="wear"></div>
+
+  <h2>ĐỘNG TÁC &amp; HÀNH ĐỘNG — pose (16)</h2>
+  <div class="grid g4" id="poses"></div>
+
+  <h2>TỔ HỢP HÀNH ĐỘNG — dáng × đồ × tình trạng × động tác</h2>
+  <div class="grid g4" id="combos"></div>
+
+  <div class="note">
+    Quy ước: truyền <code>view: 'back'</code> vào <code>bodySVG(o)</code>, <code>outfitSVG(o)</code> hoặc <code>figureSVG(o)</code> để dựng góc nhìn từ phía sau:
+    hiện gáy/tóc sau, cột sống, xương bả vai, nhượng gối, gân Achilles, gót chân, mũ hoodie rủ sau lưng, đường cầu vai sơ mi, xẻ tà vest/áo choàng và túi quần sau.
+    Dùng nút <b>Đằng sau (back)</b> ở góc trên phải để kiểm tra toàn bộ thẻ ở mặt sau.
+  </div>
+</main>
+
+<script>
+const rad = d => d * Math.PI / 180;
+const n = v => Math.round(v * 10) / 10;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function shade(hex, amt) {
+  const h = hex.replace('#', '');
+  const num = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  const ch = v => Math.max(0, Math.min(255, Math.round(v + amt)));
+  return '#' + ((1 << 24) | (ch((num >> 16) & 255) << 16) | (ch((num >> 8) & 255) << 8) | ch(num & 255)).toString(16).slice(1);
+}
+function rnd(i, s = 1) { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
+let _uid = 0;
+let GLOBAL_VIEW = 'front';
+
+const GROUND_Y = 440;
+const BASE_HEAD_H = 52;
+
+const SKIN = [
+  { label:'sáng',       v:'#F6EFE3', sh:'#DECBB3' },
+  { label:'trung bình', v:'#E8B48C', sh:'#C78A63' },
+  { label:'nâu',        v:'#C08A63', sh:'#9E6A48' },
+  { label:'đậm',        v:'#8A5A3C', sh:'#69412A' },
+];
+const CLOTH = [
+  { label:'đen',        v:'#19202A', sh:'#0C1017' },
+  { label:'than',       v:'#2A3342', sh:'#181E28' },
+  { label:'xám',        v:'#69727E', sh:'#49505A' },
+  { label:'xanh dương', v:'#2E6089', sh:'#1C3F5C' },
+  { label:'xanh lá',    v:'#4D6848', sh:'#324530' },
+  { label:'nâu',        v:'#6E533A', sh:'#4A3726' },
+  { label:'đỏ',         v:'#91322A', sh:'#62201A' },
+  { label:'be',         v:'#B8AA90', sh:'#8C806A' },
+];
+const WEAR_COLOR = { blood:'#9D2B24', bloodDark:'#641A16', mud:'#6B5334', dirt:'#7A7468' };
+
+const BODIES = {
+  slender:  { label:'GẦY DÀI',       sh:33, ch:20, hp:25, arm:0.78, thigh:0.80, head:0.97, heads:7.9, legRatio:1.05 },
+  slim:     { label:'THON GỌN',      sh:35, ch:21, hp:26, arm:0.86, thigh:0.88, head:0.99, heads:7.6, legRatio:1.02 },
+  average:  { label:'TRUNG BÌNH',    sh:38, ch:24, hp:29, arm:1.00, thigh:1.00, head:1.00, heads:7.5, legRatio:1.00 },
+  athletic: { label:'THỂ THAO',      sh:43, ch:24, hp:30, arm:1.15, thigh:1.12, head:0.99, heads:7.6, legRatio:1.01 },
+  muscular: { label:'LỰC LƯỢNG',     sh:48, ch:29, hp:34, arm:1.36, thigh:1.28, head:0.99, heads:7.6, legRatio:1.00 },
+  broad:    { label:'VAI RỘNG',      sh:50, ch:33, hp:35, arm:1.22, thigh:1.14, head:1.00, heads:7.5, legRatio:0.98 },
+  stocky:   { label:'LÙN / VẪM',     sh:42, ch:33, hp:35, arm:1.16, thigh:1.18, head:0.99, heads:6.7, legRatio:0.90 },
+  heavy:    { label:'MẬP',           sh:45, ch:42, hp:44, arm:1.26, thigh:1.34, head:1.01, heads:7.3, legRatio:0.96 },
+  obese:    { label:'BÉO',           sh:49, ch:53, hp:53, arm:1.38, thigh:1.52, head:1.02, heads:7.2, legRatio:0.94 },
+  child:    { label:'TRẺ NHỎ',       sh:26, ch:19, hp:21, arm:0.72, thigh:0.76, head:0.84, heads:5.2, legRatio:0.82 },
+  teen:     { label:'VỊ THÀNH NIÊN', sh:34, ch:21, hp:26, arm:0.86, thigh:0.88, head:0.94, heads:7.2, legRatio:1.00 },
+  elderly:  { label:'NGƯỜI GIÀ',     sh:35, ch:27, hp:29, arm:0.88, thigh:0.88, head:0.98, heads:7.1, legRatio:0.96 },
+};
+
+const STATURES = {
+  child: { label:'TRẺ EM · ~5.2 đầu',     body:'child',   heads:5.2, head:0.84, torso:0.94, legs:0.82 },
+  short: { label:'THẤP · ~6.5 đầu',       body:'stocky',  heads:6.5, head:0.98, torso:0.98, legs:0.88 },
+  avg:   { label:'TRUNG BÌNH · ~7.5 đầu', body:'average', heads:7.5, head:1.00, torso:1.00, legs:1.00 },
+  tall:  { label:'CAO · ~8.0 đầu',        body:'slender', heads:8.0, head:1.00, torso:0.98, legs:1.08 },
+  giant: { label:'RẤT CAO · ~8.5 đầu',    body:'slender', heads:8.5, head:1.02, torso:1.00, legs:1.12 },
+};
+
+const OUTFITS = {
+  tee:      { label:'ÁO THUN',      sleeve:'short', top:'hip',   bottom:'pants', neck:'round' },
+  shirt:    { label:'ÁO SƠ MI',     sleeve:'long',  top:'hip',   bottom:'pants', neck:'collar', buttons:true },
+  hoodie:   { label:'HOODIE',       sleeve:'long',  top:'hip',   bottom:'pants', neck:'hood', pocket:true },
+  jacket:   { label:'ÁO KHOÁC',     sleeve:'long',  top:'hip',   bottom:'pants', neck:'open', open:true },
+  coat:     { label:'ÁO CHOÀNG',    sleeve:'long',  top:'knee',  bottom:'pants', neck:'open', open:true },
+  suit:     { label:'BỘ VEST',      sleeve:'long',  top:'hip',   bottom:'pants', neck:'open', open:true, tie:true },
+  uniform:  { label:'ĐỒNG PHỤC',    sleeve:'long',  top:'waist', bottom:'pants', neck:'collar', belt:true, buttons:true },
+  tank:     { label:'ÁO BA LỖ',     sleeve:'none',  top:'hip',   bottom:'pants', neck:'tank' },
+  dress:    { label:'VÁY',          sleeve:'short', top:'waist', bottom:'dress', neck:'round' },
+  raincoat: { label:'ÁO MƯA',       sleeve:'long',  top:'knee',  bottom:'pants', neck:'hood', open:true, wet:true },
+  workwear: { label:'ĐỒ LÀM VIỆC',  sleeve:'long',  top:'hip',   bottom:'pants', neck:'collar', pocket:true, belt:true },
+  rags:     { label:'QUẦN ÁO RÁCH', sleeve:'short', top:'hip',   bottom:'rags',  neck:'round', torn:true },
+};
+
+const WEARS = [
+  ['SẠCH', 'clean'], ['NHĂN', 'wrinkled'], ['RÁCH', 'torn'], ['LẤM BẨN', 'dirty'],
+  ['DÍNH MÁU', 'blood'], ['BÙN ĐẤT', 'mud'], ['ƯỚT', 'wet'], ['MỒ HÔI', 'sweaty'],
+];
+
+const POSES = {
+  walk:      { label:'ĐI BỘ',           sub:'sải chân · đánh tay đối xứng',   spine1:6,   spine2:8,   neck:6,   head:4,   fLeg:[24,14,92],   bLeg:[-20,-34,64], fArm:[-22,10],  bArm:[26,48],   expr:'neutral' },
+  run:       { label:'CHẠY NHANH',      sub:'người đổ 24° · gối nâng cao',   spine1:22,  spine2:28,  neck:20,  head:8,   fLeg:[62,-16,76],  bLeg:[-36,-86,20], fArm:[-48,38],  bArm:[52,128],  expr:'focus', fx:'speed' },
+  jump:      { label:'NHẢY CAO',        sub:'rời mặt đất · thu gối vươn tay', spine1:10,  spine2:6,   neck:4,   head:-8,  fLeg:[76,-18,62],  bLeg:[14,-72,22],  fArm:[145,162], bArm:[122,148], airY:58, expr:'happy', fx:'jump' },
+  sit:       { label:'NGỒI GHẾ',        sub:'hông & gối gập ~90°',           spine1:-4,  spine2:2,   neck:4,   head:2,   fLeg:[86,4,88],    bLeg:[80,-4,82],   fArm:[24,72],   bArm:[30,82],   prop:'seat', expr:'neutral' },
+  squat:     { label:'NGỒI XỔM',        sub:'hạ trọng tâm · gập sâu gối',     spine1:26,  spine2:32,  neck:14,  head:4,   fLeg:[98,-28,86],  bLeg:[86,-34,82],  fArm:[42,62],   bArm:[54,84],   expr:'focus' },
+  bend:      { label:'CÚI GẬP NGƯỜI',   sub:'gập hông 68° · tay với xuống',   spine1:58,  spine2:74,  neck:58,  head:40,  fLeg:[8,-6,88],    bLeg:[-8,-12,82],  fArm:[24,34],   bArm:[14,24],   expr:'focus' },
+  kneel:     { label:'QUỲ MỘT GỐI',     sub:'gối sau chạm đất · gối trước 90°',spine1:6,  spine2:8,   neck:6,   head:2,   fLeg:[84,2,90],    bLeg:[-10,-88,18], fArm:[18,52],   bArm:[-14,18],  groundKnee:true, expr:'neutral' },
+  lie:       { label:'NẰM NGỬA / NGẤT', sub:'duỗi ngang sát đất',             spine1:-88, spine2:-84, neck:-74, head:-66, fLeg:[82,68,120],  bLeg:[90,86,132],  fArm:[-64,-78], bArm:[-112,-130], wide:true, lieGround:true, expr:'closed' },
+  prone:     { label:'NẰM SẤP / TRƯỜN', sub:'chống khuỷu · ngẩng đầu',        spine1:84,  spine2:72,  neck:38,  head:10,  fLeg:[96,88,30],   bLeg:[88,80,22],   fArm:[52,102],  bArm:[64,114],  wide:true, lieGround:true, expr:'focus' },
+  punch:     { label:'ĐẤM THẲNG',       sub:'tấn rộng · tay trước phóng thẳng',spine1:18, spine2:24,  neck:14,  head:4,   fLeg:[36,16,94],   bLeg:[-34,-44,68], fArm:[88,92],   bArm:[24,136],  expr:'fierce', fx:'impact' },
+  kick:      { label:'ĐÁ CAO',          sub:'trụ 1 chân · ngả lưng vung đá',  spine1:-24, spine2:-30, neck:-18, head:-4,  fLeg:[102,100,126],bLeg:[-4,-10,84],  fArm:[42,122],  bArm:[-36,56],  wide:true, expr:'fierce', fx:'impact' },
+  panic:     { label:'HOẢNG SỢ',        sub:'giật lùi · giơ tay che mặt',     spine1:-16, spine2:-8,  neck:-4,  head:-10, fLeg:[28,-8,86],   bLeg:[-14,-26,78], fArm:[46,148],  bArm:[64,158],  expr:'panic', fx:'panic' },
+  fall:      { label:'VẤP NGÃ',         sub:'mất thăng bằng · hẫng chân',     spine1:-38, spine2:-46, neck:-32, head:-18, fLeg:[54,12,102],  bLeg:[14,-18,72],  fArm:[-32,-54], bArm:[96,124],  airY:24, expr:'panic', fx:'panic' },
+  sneak:     { label:'RÓN RÉN',         sub:'khom vai · bước nhón nhẹ',       spine1:30,  spine2:42,  neck:22,  head:4,   fLeg:[46,-14,72],  bLeg:[-18,-42,56], fArm:[34,108],  bArm:[-24,52],  expr:'focus' },
+  cheer:     { label:'ĂN MỪNG / VẪY',   sub:'ưỡn ngực · giơ cao hai tay',     spine1:-6,  spine2:-10, neck:-8,  head:-12, fLeg:[22,14,92],   bLeg:[-16,-24,76], fArm:[152,168], bArm:[138,158], expr:'happy' },
+  exhausted: { label:'KIỆT SỨC / GỤC',  sub:'quỳ sụp · gục đầu nặng nề',      spine1:42,  spine2:64,  neck:88,  head:112, fLeg:[82,-26,40],  bLeg:[44,-84,14],  fArm:[18,4],    bArm:[28,12],   groundKnee:true, expr:'closed' },
+};
+
+function geom(o) {
+  const base = BODIES[o.body || 'average'] || BODIES.average;
+  const hs = (o.stature && STATURES[o.stature]) || null;
+  const female = (o.sex || 'M') === 'F';
+  const isChild = (o.body || 'average') === 'child' || o.stature === 'child';
+
+  const b = {
+    ...base,
+    sh: base.sh * (female && !isChild ? 0.89 : 1),
+    ch: base.ch * (female && !isChild ? 0.90 : 1),
+    hp: base.hp * (female && !isChild ? 1.08 : 1),
+    arm: base.arm * (female && !isChild ? 0.88 : 1),
+    thigh: base.thigh * (female && !isChild ? 1.00 : 1),
+  };
+
+  const heads = hs?.heads ?? base.heads;
+  const headScale = hs?.head ?? base.head;
+  const headH = BASE_HEAD_H * headScale;
+  const totalH = headH * heads;
+  const topY = GROUND_Y - totalH;
+
+  const headRy = headH * 0.50;
+  const headRx = headH * (isChild ? 0.40 : female ? 0.345 : 0.36);
+  const headCy = topY + headRy;
+  const chinY = topY + headH;
+
+  const postChinH = totalH - headH;
+  const legBias = hs?.legs ?? base.legRatio ?? 1.0;
+  const torsoBias = hs?.torso ?? 1.0;
+  const rawTorsoW = 0.453 * torsoBias;
+  const rawLegW = 0.547 * legBias;
+  const torsoShare = rawTorsoW / (rawTorsoW + rawLegW);
+
+  const torsoH = postChinH * torsoShare;
+  const legTotalH = postChinH * (1 - torsoShare);
+
+  const neckLen = headH * (isChild ? 0.24 : 0.38);
+  const neckW = headRx * (isChild ? 0.36 : female ? 0.35 : 0.42) * (0.92 + Math.max(0, b.arm - 1) * 0.35);
+  const neckBaseY = chinY + neckLen * 0.42;
+  const shoulderY = chinY + neckLen;
+  const trunkH = torsoH - neckLen;
+
+  const chestY = shoulderY + trunkH * 0.23;
+  const waistY = shoulderY + trunkH * 0.60;
+  const hipY = shoulderY + trunkH * 0.84;
+  const crotchY = chinY + torsoH;
+
+  const footH = clamp(legTotalH * 0.092, 10, 19);
+  const ankleY = GROUND_Y - footH;
+  const kneeY = crotchY + (ankleY - crotchY) * 0.495;
+  const footY = GROUND_Y;
+
+  const fat = clamp((b.ch / b.sh - 0.66) * 2.25, 0, 1);
+  const musc = clamp((b.arm - 0.98) * 1.9, 0, 0.85) * (1 - fat);
+
+  return {
+    b, o, female, isChild,
+    heads, headH, totalH, topY,
+    headRx, headRy, headCy, chinY,
+    neckLen, neckW, neckBaseY, shoulderY, chestY, waistY, hipY, crotchY,
+    kneeY, ankleY, footY, footH,
+    fat, musc, trunkH
+  };
+}
+
+function armGeom(g, side) {
+  const { b, shoulderY: S, waistY: W, crotchY: C, trunkH } = g;
+  const upperR = (g.isChild ? 5.2 : 7.0) * b.arm;
+  const elbowR = upperR * 0.78;
+  const foreR = upperR * 0.86;
+  const wristR = upperR * 0.56;
+
+  const shX = b.sh * side;
+  const shY = S + 7;
+  const elbowX = Math.max(b.sh + 3, b.ch + upperR + 5.5) * side;
+  const elbowY = W + 2;
+  const wristX = Math.max(b.sh + 4, b.hp + upperR + 4.5) * side;
+  const wristY = C + trunkH * 0.06;
+
+  return { shX, shY, elbowX, elbowY, wristX, wristY, upperR, elbowR, foreR, wristR };
+}
+
+function armShapePath(g, side) {
+  const a = armGeom(g, side);
+  const { shX, shY, elbowX, elbowY, wristX, wristY, upperR, elbowR, foreR, wristR } = a;
+  const armpitY = shY + upperR * 2.15;
+  const innerShX = (g.b.sh - upperR * 0.75) * side;
+
+  return `M ${n(shX)} ${n(shY - upperR * 0.65)}
+    C ${n(shX + side * upperR * 1.25)} ${n(shY)} ${n(elbowX + side * upperR * 1.15)} ${n((shY + elbowY) * 0.48)} ${n(elbowX + side * elbowR)} ${n(elbowY)}
+    C ${n(elbowX + side * foreR * 1.12)} ${n(elbowY + (wristY - elbowY) * 0.28)} ${n(wristX + side * wristR * 1.15)} ${n(wristY - 12)} ${n(wristX + side * wristR)} ${n(wristY)}
+    L ${n(wristX - side * wristR)} ${n(wristY)}
+    C ${n(wristX - side * wristR * 1.05)} ${n(wristY - 12)} ${n(elbowX - side * foreR * 0.92)} ${n(elbowY + (wristY - elbowY) * 0.28)} ${n(elbowX - side * elbowR * 0.92)} ${n(elbowY)}
+    C ${n(elbowX - side * upperR * 0.85)} ${n((shY + elbowY) * 0.52)} ${n(innerShX)} ${n(armpitY + 6)} ${n(innerShX)} ${n(armpitY - 6)} Z`;
+}
+
+function legGeom(g, side) {
+  const { b, crotchY: C, kneeY: K, ankleY: A, fat, musc } = g;
+  const ankleX = Math.max(g.isChild ? 8.5 : 10.5, b.hp * 0.44) * side;
+  const kneeX = ankleX + side * 1.4;
+
+  const outerHipX = b.hp * 0.98 * side;
+  const innerCrotchX = (1.5 + (1 - fat) * 1.5) * side;
+
+  const midThighY = C + (K - C) * 0.42;
+  const outerMidThighX = (b.hp * 0.96 + musc * 2.4) * side;
+  const innerMidThighX = (Math.abs(innerCrotchX) + 3.2 - fat * 2.2) * side;
+
+  const kneeHalfW = 7.4 + 2.6 * b.thigh + 2.4 * fat;
+  const outerKneeX = kneeX + side * kneeHalfW;
+  const innerKneeX = Math.max(2.6 - fat * 1.2, Math.abs(kneeX) - kneeHalfW * 0.90) * side;
+
+  const calfY = K + (A - K) * 0.34;
+  const outerCalfX = kneeX + side * kneeHalfW * (1.08 + musc * 0.14 + fat * 0.08);
+  const innerCalfX = Math.max(2.6, Math.abs(kneeX) - kneeHalfW * (0.98 + musc * 0.16 + fat * 0.10)) * side;
+
+  const ankleHalfW = 4.6 + 1.15 * b.thigh + 2.1 * fat;
+  const outerAnkleX = ankleX + side * ankleHalfW;
+  const innerAnkleX = (Math.abs(ankleX) - ankleHalfW * 0.92) * side;
+
+  return {
+    ankleX: Math.abs(ankleX), kneeX: Math.abs(kneeX),
+    outerHipX, innerCrotchX, midThighY, outerMidThighX, innerMidThighX,
+    kneeHalfW, outerKneeX, innerKneeX,
+    calfY, outerCalfX, innerCalfX,
+    ankleHalfW, outerAnkleX, innerAnkleX
+  };
+}
+
+function legShapePath(g, side, ease = 0) {
+  const { crotchY: C, hipY: H, kneeY: K, ankleY: A } = g;
+  const l = legGeom(g, side);
+  const s = side;
+  const topY = H + (C - H) * 0.25;
+  const outHip = l.outerHipX + s * ease, outMid = l.outerMidThighX + s * ease;
+  const outKnee = l.outerKneeX + s * ease * 0.95, outCalf = l.outerCalfX + s * ease * 0.95;
+  const outAnk = l.outerAnkleX + s * ease * 0.9;
+  const inAnk = l.innerAnkleX - s * ease * 0.85, inCalf = l.innerCalfX - s * ease * 0.85;
+  const inKnee = l.innerKneeX - s * ease * 0.85, inMid = l.innerMidThighX - s * ease * 0.4;
+  const inCrotch = l.innerCrotchX;
+
+  return `M ${n(outHip)} ${n(topY)}
+    C ${n(outHip + s * 2.5)} ${n(C + 8)} ${n(outMid)} ${n(l.midThighY - 10)} ${n(outMid)} ${n(l.midThighY)}
+    C ${n(outMid)} ${n(l.midThighY + 20)} ${n(outKnee + s * 1)} ${n(K - 18)} ${n(outKnee)} ${n(K)}
+    C ${n(outCalf + s * 1)} ${n(K + (l.calfY - K) * 0.6)} ${n(outCalf)} ${n(l.calfY)} ${n(outCalf)} ${n(l.calfY)}
+    C ${n(outCalf)} ${n(l.calfY + (A - l.calfY) * 0.48)} ${n(outAnk + s * 0.8)} ${n(A - 16)} ${n(outAnk)} ${n(A)}
+    Q ${n((outAnk + inAnk) * 0.5)} ${n(A + 4)} ${n(inAnk)} ${n(A)}
+    C ${n(inAnk - s * 0.8)} ${n(A - 16)} ${n(inCalf)} ${n(l.calfY + (A - l.calfY) * 0.48)} ${n(inCalf)} ${n(l.calfY)}
+    C ${n(inCalf)} ${n(K + (l.calfY - K) * 0.5)} ${n(inKnee)} ${n(K + 14)} ${n(inKnee)} ${n(K)}
+    C ${n(inKnee)} ${n(K - 18)} ${n(inMid)} ${n(l.midThighY + 18)} ${n(inMid)} ${n(l.midThighY)}
+    C ${n(inMid)} ${n(l.midThighY - 14)} ${n(inCrotch)} ${n(C + 8)} ${n(inCrotch)} ${n(C)}
+    L ${n(s * 0.5)} ${n(C)} L ${n(s * 0.5)} ${n(topY)} Z`;
+}
+
+function torsoPath(g) {
+  const { b, neckW: nw, neckBaseY: NB, shoulderY: S, chestY: Ch, waistY: W, hipY: H, crotchY: C, fat } = g;
+  const sh = b.sh, ch = b.ch, hp = b.hp;
+  const ribW = ch * (1.14 - fat * 0.08);
+  const armpitY = S + (Ch - S) * 1.1;
+
+  return `M ${n(-nw)} ${n(NB - 6)}
+    L ${n(-nw * 1.05)} ${n(NB + 2)}
+    C ${n(-nw * 1.6)} ${n(NB + 6)} ${n(-sh * 0.66)} ${n(S - 2)} ${n(-sh)} ${n(S + 5)}
+    C ${n(-sh * 0.96)} ${n(S + 16)} ${n(-sh * 0.84)} ${n(armpitY)} ${n(-sh * 0.82)} ${n(armpitY + 4)}
+    C ${n(-ribW * 1.04)} ${n(Ch + 8)} ${n(-ch * 1.04)} ${n(W - 14)} ${n(-ch)} ${n(W)}
+    C ${n(-ch * 0.98)} ${n(W + (H - W) * 0.42)} ${n(-hp * 0.98)} ${n(H - 12)} ${n(-hp)} ${n(H)}
+    C ${n(-hp * 0.98)} ${n(H + (C - H) * 0.55)} ${n(-hp * 0.72)} ${n(C - 4)} ${n(-hp * 0.36)} ${n(C)}
+    Q 0 ${n(C + 5)} ${n(hp * 0.36)} ${n(C)}
+    C ${n(hp * 0.72)} ${n(C - 4)} ${n(hp * 0.98)} ${n(H + (C - H) * 0.55)} ${n(hp)} ${n(H)}
+    C ${n(hp * 0.98)} ${n(H - 12)} ${n(ch * 0.98)} ${n(W + (H - W) * 0.42)} ${n(ch)} ${n(W)}
+    C ${n(ch * 1.04)} ${n(W - 14)} ${n(ribW * 1.04)} ${n(Ch + 8)} ${n(sh * 0.82)} ${n(armpitY + 4)}
+    C ${n(sh * 0.84)} ${n(armpitY)} ${n(sh * 0.96)} ${n(S + 16)} ${n(sh)} ${n(S + 5)}
+    C ${n(sh * 0.66)} ${n(S - 2)} ${n(nw * 1.6)} ${n(NB + 6)} ${n(nw * 1.05)} ${n(NB + 2)}
+    L ${n(nw)} ${n(NB - 6)} Q 0 ${n(NB - 2)} ${n(-nw)} ${n(NB - 6)} Z`;
+}
+
+function line(x1, y1, x2, y2, w, fill, extra = '') {
+  return `<path d="M ${n(x1)} ${n(y1)} L ${n(x2)} ${n(y2)}" fill="none" stroke="${fill}" stroke-width="${n(w)}" stroke-linecap="round" ${extra}/>`;
+}
+
+/** Vẽ cơ thể giải phẫu — hỗ trợ cả mặt trước ('front') và đằng sau ('back') */
+function bodySVG(o) {
+  const g = geom(o), b = g.b;
+  const isBack = o.view === 'back';
+  const skin = SKIN[o.skin ?? 1], s = skin.v, sh = skin.sh;
+  const sex = o.sex || 'M', longHair = sex === 'F' && !g.isChild;
+  const hairCol = longHair ? '#261A16' : '#231915', hairSh = shade(hairCol, -12), hairLite = shade(hairCol, 22);
+  const E = '#0B1017';
+  const out = [];
+
+  // Tóc dài phía sau cho mặt trước (nữ)
+  if (!isBack && longHair) {
+    out.push(`<path d="M ${n(-g.headRx * 1.12)} ${n(g.headCy - 2)}
+      Q ${n(-g.headRx * 1.25)} ${n(g.headCy - g.headRy - 9)} 0 ${n(g.headCy - g.headRy - 11)}
+      Q ${n(g.headRx * 1.25)} ${n(g.headCy - g.headRy - 9)} ${n(g.headRx * 1.12)} ${n(g.headCy - 2)}
+      L ${n(g.headRx * 1.26)} ${n(g.headCy + g.headRy + 26)}
+      Q ${n(g.headRx * 0.88)} ${n(g.headCy + g.headRy + 16)} ${n(g.headRx * 0.80)} ${n(g.headCy + 4)}
+      L ${n(-g.headRx * 0.80)} ${n(g.headCy + 4)}
+      Q ${n(-g.headRx * 0.88)} ${n(g.headCy + g.headRy + 16)} ${n(-g.headRx * 1.26)} ${n(g.headCy + g.headRy + 26)} Z"
+      fill="${hairCol}" stroke="${E}" stroke-width="1.6"/>`);
+  }
+
+  // Tay & Chân
+  [-1, 1].forEach(side => {
+    const a = armGeom(g, side);
+    out.push(`<path d="${armShapePath(g, side)}" fill="${s}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+    out.push(`<path d="M ${n(a.elbowX - side * a.elbowR * 0.45)} ${n(a.elbowY + 1)}
+      Q ${n(a.elbowX)} ${n(a.elbowY + (isBack ? -2 : 4))} ${n(a.elbowX + side * a.elbowR * 0.45)} ${n(a.elbowY + 1)}"
+      fill="none" stroke="${sh}" stroke-width="1.2" opacity=".45" stroke-linecap="round"/>`);
+
+    const wx = a.wristX, wy = a.wristY, wr = a.wristR;
+    const handLen = g.headH * 0.41;
+    out.push(`<path d="M ${n(wx - side * wr * 0.95)} ${n(wy - 1)}
+      C ${n(wx - side * wr * 1.85)} ${n(wy + handLen * 0.25)} ${n(wx - side * wr * 1.95)} ${n(wy + handLen * 0.56)} ${n(wx - side * wr * 1.35)} ${n(wy + handLen * 0.62)}
+      C ${n(wx - side * wr * 1.05)} ${n(wy + handLen * 0.60)} ${n(wx - side * wr * 0.95)} ${n(wy + handLen * 0.42)} ${n(wx - side * wr * 0.85)} ${n(wy + handLen * 0.48)}
+      L ${n(wx - side * wr * 0.72)} ${n(wy + handLen * 0.92)}
+      Q ${n(wx)} ${n(wy + handLen * 1.08)} ${n(wx + side * wr * 0.72)} ${n(wy + handLen * 0.88)}
+      C ${n(wx + side * wr * 1.25)} ${n(wy + handLen * 0.48)} ${n(wx + side * wr * 1.18)} ${n(wy + handLen * 0.18)} ${n(wx + side * wr * 0.95)} ${n(wy - 1)} Z"
+      fill="${s}" stroke="${E}" stroke-width="1.7" stroke-linejoin="round"/>`);
+
+    const l = legGeom(g, side);
+    out.push(`<path d="${legShapePath(g, side)}" fill="${s}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+
+    if (isBack) {
+      // Nếp nhượng gối sau + đường khối bắp chân & gân Achilles
+      out.push(`<path d="M ${n(side * l.kneeX - side * l.kneeHalfW * 0.55)} ${n(g.kneeY)}
+        Q ${n(side * l.kneeX)} ${n(g.kneeY + 3)} ${n(side * l.kneeX + side * l.kneeHalfW * 0.55)} ${n(g.kneeY)}"
+        fill="none" stroke="${sh}" stroke-width="1.3" opacity=".42" stroke-linecap="round"/>`);
+      out.push(`<path d="M ${n(side * l.kneeX)} ${n(g.kneeY + (g.ankleY - g.kneeY) * 0.34)}
+        Q ${n(side * l.ankleX)} ${n(g.ankleY - 22)} ${n(side * l.ankleX)} ${n(g.ankleY - 2)}"
+        fill="none" stroke="${sh}" stroke-width="1.6" opacity=".32" stroke-linecap="round"/>`);
+
+      // Gót chân nhìn từ đằng sau đặt phẳng trên GROUND_Y
+      const ay = g.ankleY, fy = g.footY;
+      const inA = l.innerAnkleX, outA = l.outerAnkleX;
+      const midA = (inA + outA) * 0.5;
+      out.push(`<path d="M ${n(inA)} ${n(ay - 1)}
+        C ${n(inA - side * 1.2)} ${n(ay + g.footH * 0.55)} ${n(inA - side * 1.5)} ${n(fy - 3)} ${n(inA - side * 0.5)} ${n(fy - 1)}
+        Q ${n(midA)} ${n(fy + 2)} ${n(outA + side * 2.2)} ${n(fy - 1.5)}
+        C ${n(outA + side * 2.5)} ${n(fy - 4)} ${n(outA + side * 1.2)} ${n(ay + g.footH * 0.50)} ${n(outA)} ${n(ay - 1)} Z"
+        fill="${s}" stroke="${E}" stroke-width="1.7" stroke-linejoin="round"/>`);
+      out.push(`<ellipse cx="${n(midA)}" cy="${n(fy - 5)}" rx="${n(l.ankleHalfW * 0.72)}" ry="${n(g.footH * 0.28)}"
+        fill="${sh}" opacity=".28"/>`);
+    } else {
+      // Mặt trước: xương bánh chè + mu bàn chân
+      out.push(`<path d="M ${n(side * l.kneeX - side * l.kneeHalfW * 0.42)} ${n(g.kneeY + 3)}
+        Q ${n(side * l.kneeX)} ${n(g.kneeY + 6.5)} ${n(side * l.kneeX + side * l.kneeHalfW * 0.42)} ${n(g.kneeY + 3)}"
+        fill="none" stroke="${sh}" stroke-width="1.2" opacity=".35" stroke-linecap="round"/>`);
+      const ay = g.ankleY, fy = g.footY;
+      const inA = l.innerAnkleX, outA = l.outerAnkleX;
+      const inF = inA - side * 1.4, outF = outA + side * (g.isChild ? 3.5 : 5.2);
+      out.push(`<path d="M ${n(inA)} ${n(ay - 1)}
+        C ${n(inA - side * 0.8)} ${n(ay + g.footH * 0.42)} ${n(inF - side * 1.2)} ${n(fy - g.footH * 0.25)} ${n(inF)} ${n(fy - 1.5)}
+        Q ${n((inF + outF) * 0.5)} ${n(fy + 2.2)} ${n(outF)} ${n(fy - 1.8)}
+        C ${n(outF + side * 0.8)} ${n(fy - g.footH * 0.35)} ${n(outA + side * 1.8)} ${n(ay + g.footH * 0.40)} ${n(outA)} ${n(ay - 1)} Z"
+        fill="${s}" stroke="${E}" stroke-width="1.7" stroke-linejoin="round"/>`);
+    }
+  });
+
+  // Thân người
+  out.push(`<path d="${torsoPath(g)}" fill="${s}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+
+  if (isBack) {
+    // Rãnh cột sống + đốt C7 + 2 xương bả vai + đường cong hông/mông
+    out.push(`<path d="M 0 ${n(g.neckBaseY + 3)} L 0 ${n(g.hipY - 4)}"
+      fill="none" stroke="${sh}" stroke-width="2" opacity=".36" stroke-linecap="round"/>`);
+    out.push(`<path d="M ${n(-b.sh * 0.60)} ${n(g.shoulderY + 12)}
+      C ${n(-b.sh * 0.55)} ${n(g.chestY + 14)} ${n(-b.sh * 0.30)} ${n(g.chestY + 20)} ${n(-b.sh * 0.16)} ${n(g.chestY + 6)}
+      M ${n(b.sh * 0.60)} ${n(g.shoulderY + 12)}
+      C ${n(b.sh * 0.55)} ${n(g.chestY + 14)} ${n(b.sh * 0.30)} ${n(g.chestY + 20)} ${n(b.sh * 0.16)} ${n(g.chestY + 6)}"
+      fill="none" stroke="${sh}" stroke-width="1.7" opacity=".36" stroke-linecap="round"/>`);
+    out.push(`<path d="M ${n(-b.hp * 0.78)} ${n(g.hipY + 8)}
+      Q ${n(-b.hp * 0.44)} ${n(g.crotchY + 3)} 0 ${n(g.crotchY - 6)}
+      Q ${n(b.hp * 0.44)} ${n(g.crotchY + 3)} ${n(b.hp * 0.78)} ${n(g.hipY + 8)}"
+      fill="none" stroke="${sh}" stroke-width="1.9" opacity=".40" stroke-linecap="round"/>`);
+    out.push(`<path d="M 0 ${n(g.hipY + 8)} L 0 ${n(g.crotchY - 5)}"
+      fill="none" stroke="${sh}" stroke-width="1.8" opacity=".35" stroke-linecap="round"/>`);
+  } else {
+    out.push(`<path d="M ${n(-g.neckW * 1.1)} ${n(g.shoulderY - 1)} Q ${n(-b.sh * 0.36)} ${n(g.shoulderY + 5)} ${n(-b.sh * 0.72)} ${n(g.shoulderY + 2)}
+      M ${n(g.neckW * 1.1)} ${n(g.shoulderY - 1)} Q ${n(b.sh * 0.36)} ${n(g.shoulderY + 5)} ${n(b.sh * 0.72)} ${n(g.shoulderY + 2)}"
+      fill="none" stroke="${sh}" stroke-width="1.5" opacity=".52" stroke-linecap="round"/>`);
+    if (!g.isChild) {
+      const pecW = b.sh * 0.64, pecY = g.chestY + 3;
+      out.push(`<path d="M ${n(-pecW)} ${n(pecY - 3)} Q ${n(-pecW * 0.48)} ${n(pecY + 5)} -3 ${n(pecY)}
+        M ${n(pecW)} ${n(pecY - 3)} Q ${n(pecW * 0.48)} ${n(pecY + 5)} 3 ${n(pecY)}"
+        fill="none" stroke="${sh}" stroke-width="1.6" opacity="${g.female ? '.46' : '.34'}" stroke-linecap="round"/>`);
+      out.push(`<circle cx="0" cy="${n(g.waistY + 3)}" r="1.4" fill="${sh}" opacity=".5"/>`);
+    }
+  }
+
+  // Cổ & Tai
+  out.push(`<path d="M ${n(-g.neckW)} ${n(g.chinY - 8)} L ${n(-g.neckW)} ${n(g.neckBaseY + 2)}
+    Q 0 ${n(g.neckBaseY + 7)} ${n(g.neckW)} ${n(g.neckBaseY + 2)} L ${n(g.neckW)} ${n(g.chinY - 8)} Z"
+    fill="${s}" stroke="${E}" stroke-width="1.9"/>`);
+  [-1, 1].forEach(side => {
+    out.push(`<ellipse cx="${n(side * g.headRx * 0.98)}" cy="${n(g.headCy + g.headRy * 0.08)}"
+      rx="${n(g.headRx * 0.14)}" ry="${n(g.headRy * 0.24)}" fill="${s}" stroke="${E}" stroke-width="1.6"/>`);
+  });
+
+  const rx = g.headRx, ry = g.headRy, cy = g.headCy;
+  const jawW = rx * (g.isChild ? 0.66 : g.female ? 0.62 : 0.70);
+  const chinW = rx * (g.isChild ? 0.28 : g.female ? 0.24 : 0.30);
+
+  if (isBack) {
+    // Sau đầu: lộ 1 chút phần cổ/gáy dưới chân tóc, tóc phủ kín hộp sọ (hoặc xõa dài cho nữ)
+    if (longHair) {
+      out.push(`<path d="M ${n(-rx * 1.06)} ${n(cy)}
+        C ${n(-rx * 1.12)} ${n(cy - ry * 0.84)} ${n(-rx * 0.62)} ${n(cy - ry * 1.08)} 0 ${n(cy - ry * 1.08)}
+        C ${n(rx * 0.62)} ${n(cy - ry * 1.08)} ${n(rx * 1.12)} ${n(cy - ry * 0.84)} ${n(rx * 1.06)} ${n(cy)}
+        C ${n(rx * 1.24)} ${n(g.shoulderY + 14)} ${n(rx * 1.28)} ${n(g.chestY + 18)} ${n(rx * 1.12)} ${n(g.chestY + 34)}
+        Q ${n(rx * 0.55)} ${n(g.chestY + 46)} 0 ${n(g.chestY + 42)}
+        Q ${n(-rx * 0.55)} ${n(g.chestY + 46)} ${n(-rx * 1.12)} ${n(g.chestY + 34)}
+        C ${n(-rx * 1.28)} ${n(g.chestY + 18)} ${n(-rx * 1.24)} ${n(g.shoulderY + 14)} ${n(-rx * 1.06)} ${n(cy)} Z"
+        fill="${hairCol}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+      out.push(`<path d="M ${n(-rx * 0.65)} ${n(cy - ry * 0.35)} Q 0 ${n(cy - ry * 0.52)} ${n(rx * 0.65)} ${n(cy - ry * 0.35)}"
+        fill="none" stroke="${hairLite}" stroke-width="3" opacity=".32" stroke-linecap="round"/>`);
+      out.push(`<path d="M ${n(-rx * 0.45)} ${n(g.shoulderY + 18)} Q ${n(-rx * 0.55)} ${n(g.chestY + 16)} ${n(-rx * 0.42)} ${n(g.chestY + 34)}
+        M ${n(rx * 0.45)} ${n(g.shoulderY + 18)} Q ${n(rx * 0.55)} ${n(g.chestY + 16)} ${n(rx * 0.42)} ${n(g.chestY + 34)}"
+        fill="none" stroke="${hairSh}" stroke-width="2" opacity=".48" stroke-linecap="round"/>`);
+    } else {
+      out.push(`<path d="M ${n(-rx * 1.02)} ${n(cy + ry * 0.14)}
+        C ${n(-rx * 1.06)} ${n(cy - ry * 0.78)} ${n(-rx * 0.60)} ${n(cy - ry * 1.08)} 0 ${n(cy - ry * 1.08)}
+        C ${n(rx * 0.60)} ${n(cy - ry * 1.08)} ${n(rx * 1.06)} ${n(cy - ry * 0.78)} ${n(rx * 1.02)} ${n(cy + ry * 0.14)}
+        Q ${n(rx * 0.84)} ${n(cy + ry * 0.56)} ${n(g.neckW * 0.92)} ${n(g.chinY + 1)}
+        L ${n(g.neckW * 0.65)} ${n(g.chinY + 4)}
+        Q 0 ${n(g.chinY)} ${n(-g.neckW * 0.65)} ${n(g.chinY + 4)}
+        L ${n(-g.neckW * 0.92)} ${n(g.chinY + 1)}
+        Q ${n(-rx * 0.84)} ${n(cy + ry * 0.56)} ${n(-rx * 1.02)} ${n(cy + ry * 0.14)} Z"
+        fill="${hairCol}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+      out.push(`<path d="M ${n(-rx * 0.60)} ${n(cy - ry * 0.35)} Q 0 ${n(cy - ry * 0.52)} ${n(rx * 0.60)} ${n(cy - ry * 0.35)}"
+        fill="none" stroke="${hairLite}" stroke-width="2.8" opacity=".32" stroke-linecap="round"/>`);
+    }
+  } else {
+    out.push(`<path d="M 0 ${n(cy - ry)}
+      C ${n(rx * 0.78)} ${n(cy - ry)} ${n(rx * 1.04)} ${n(cy - ry * 0.42)} ${n(rx)} ${n(cy + ry * 0.04)}
+      C ${n(rx * 0.98)} ${n(cy + ry * 0.44)} ${n(jawW)} ${n(cy + ry * 0.74)} ${n(chinW)} ${n(cy + ry * 0.94)}
+      Q 0 ${n(cy + ry * 1.04)} ${n(-chinW)} ${n(cy + ry * 0.94)}
+      C ${n(-jawW)} ${n(cy + ry * 0.74)} ${n(-rx * 0.98)} ${n(cy + ry * 0.44)} ${n(-rx)} ${n(cy + ry * 0.04)}
+      C ${n(-rx * 1.04)} ${n(cy - ry * 0.42)} ${n(-rx * 0.78)} ${n(cy - ry)} 0 ${n(cy - ry)} Z"
+      fill="${s}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+    out.push(`<path d="M ${n(-rx * 1.02)} ${n(cy - ry * 0.14)}
+      C ${n(-rx * 1.06)} ${n(cy - ry * 0.78)} ${n(-rx * 0.56)} ${n(cy - ry * 1.12)} 0 ${n(cy - ry * 1.10)}
+      C ${n(rx * 0.56)} ${n(cy - ry * 1.12)} ${n(rx * 1.06)} ${n(cy - ry * 0.78)} ${n(rx * 1.02)} ${n(cy - ry * 0.14)}
+      Q ${n(rx * 0.86)} ${n(cy - ry * 0.46)} ${n(rx * 0.58)} ${n(cy - ry * 0.54)}
+      Q 0 ${n(cy - ry * 0.62)} ${n(-rx * 0.58)} ${n(cy - ry * 0.54)}
+      Q ${n(-rx * 0.86)} ${n(cy - ry * 0.46)} ${n(-rx * 1.02)} ${n(cy - ry * 0.14)} Z"
+      fill="${hairCol}" stroke="${E}" stroke-width="1.4" stroke-linejoin="round"/>`);
+    const eyeY = cy - ry * 0.02, eyeX = rx * 0.36;
+    out.push(`<path d="M ${n(-eyeX - rx * 0.18)} ${n(eyeY - ry * 0.14)} Q ${n(-eyeX)} ${n(eyeY - ry * 0.24)} ${n(-eyeX + rx * 0.18)} ${n(eyeY - ry * 0.14)}
+      M ${n(eyeX - rx * 0.18)} ${n(eyeY - ry * 0.14)} Q ${n(eyeX)} ${n(eyeY - ry * 0.24)} ${n(eyeX + rx * 0.18)} ${n(eyeY - ry * 0.14)}"
+      fill="none" stroke="${shade(s, -34)}" stroke-width="1.8" stroke-linecap="round"/>`);
+    out.push(`<ellipse cx="${n(-eyeX)}" cy="${n(eyeY)}" rx="2.2" ry="1.6" fill="${E}"/>
+      <ellipse cx="${n(eyeX)}" cy="${n(eyeY)}" rx="2.2" ry="1.6" fill="${E}"/>`);
+    out.push(`<path d="M 0 ${n(eyeY + 2)} L -1.8 ${n(cy + ry * 0.28)} Q 0 ${n(cy + ry * 0.34)} 2.2 ${n(cy + ry * 0.28)}"
+      fill="none" stroke="${sh}" stroke-width="1.5" stroke-linecap="round" opacity=".88"/>`);
+    out.push(`<path d="M ${n(-rx * 0.19)} ${n(cy + ry * 0.55)} Q 0 ${n(cy + ry * 0.63)} ${n(rx * 0.19)} ${n(cy + ry * 0.55)}"
+      fill="none" stroke="${shade(s, -28)}" stroke-width="1.7" stroke-linecap="round"/>`);
+  }
+
+  if (o.skeleton) {
+    const marks = isBack ? [
+      ['0H · sau đầu', g.topY], ['gáy / C7', g.neckBaseY], ['1.5H · vai', g.shoulderY],
+      ['bả vai', g.chestY + 8], ['3.0H · thắt lưng', g.waistY], ['3.6H · hông', g.hipY],
+      ['5.6H · nhượng gối', g.kneeY], ['7.1H · Achilles', g.ankleY], ['7.5H · gót chân', g.footY],
+    ] : [
+      ['0H · đỉnh', g.topY], ['1H · cằm', g.chinY], ['1.5H · vai', g.shoulderY],
+      ['3.0H · eo', g.waistY], ['3.6H · hông', g.hipY], ['4.0H · háng', g.crotchY],
+      ['5.6H · gối', g.kneeY], ['7.1H · cổ chân', g.ankleY], ['7.5H · đất', g.footY],
+    ];
+    out.push(`<g fill="none" stroke="#7FE8FF" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.72">
+      <path d="M 0 ${n(g.topY)} L 0 ${n(g.footY)}"/>
+      ${marks.map(([, y]) => `<path d="M -86 ${n(y)} L ${n(b.sh + 18)} ${n(y)}"/>`).join('')}
+    </g>`);
+    out.push(`<g font-size="9.5" fill="#7FE8FF" font-family="monospace">
+      ${marks.map(([lbl, y]) => `<text x="-156" y="${n(y + 3)}">${lbl}</text>`).join('')}
+      <text x="${n(b.sh + 22)}" y="${n(g.shoulderY + 3)}">sh=${n(b.sh)}</text>
+      <text x="${n(b.sh + 22)}" y="${n(g.waistY + 3)}">ch=${n(b.ch)}</text>
+      <text x="${n(b.sh + 22)}" y="${n(g.hipY + 3)}">hp=${n(b.hp)}</text>
+      <text x="${n(b.sh + 22)}" y="${n(g.footY + 3)}">${n(g.heads)}H</text>
+    </g>`);
+  }
+
+  return `<svg viewBox="${o.vb || '-135 -20 270 480'}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`;
+}
+
+function sleeveShapePath(g, side, type, ease) {
+  const a = armGeom(g, side);
+  const { shX, shY, elbowX, elbowY, wristX, wristY, upperR, elbowR, foreR, wristR } = a;
+  const s = side, armpitY = shY + upperR * 2.15, innerShX = (g.b.sh - upperR * 0.75) * s;
+
+  if (type === 'short') {
+    const midY = shY + (elbowY - shY) * 0.56, midX = shX + (elbowX - shX) * 0.56, r = upperR * 0.94 + ease;
+    return `M ${n(shX)} ${n(shY - upperR * 0.65 - ease * 0.4)}
+      C ${n(shX + s * (upperR * 1.25 + ease))} ${n(shY)} ${n(midX + s * (r + 1))} ${n(midY - 8)} ${n(midX + s * r)} ${n(midY)}
+      Q ${n(midX)} ${n(midY + 4)} ${n(midX - s * r * 0.9)} ${n(midY - 1)}
+      C ${n(innerShX - s * ease * 0.4)} ${n(armpitY + 5)} ${n(innerShX)} ${n(armpitY - 6)} ${n(shX)} ${n(shY - upperR * 0.65 - ease * 0.4)} Z`;
+  }
+  const cuffY = wristY - 5, t = (cuffY - elbowY) / (wristY - elbowY), cuffX = elbowX + (wristX - elbowX) * t;
+  const cuffR = wristR + ease * 0.85, uR = upperR + ease, eR = elbowR + ease * 0.95, fR = foreR + ease * 0.9;
+  return `M ${n(shX)} ${n(shY - upperR * 0.65 - ease * 0.4)}
+    C ${n(shX + s * (uR * 1.25))} ${n(shY)} ${n(elbowX + s * uR * 1.1)} ${n((shY + elbowY) * 0.48)} ${n(elbowX + s * eR)} ${n(elbowY)}
+    C ${n(elbowX + s * fR * 1.1)} ${n(elbowY + (cuffY - elbowY) * 0.30)} ${n(cuffX + s * cuffR * 1.1)} ${n(cuffY - 10)} ${n(cuffX + s * cuffR)} ${n(cuffY)}
+    Q ${n(cuffX)} ${n(cuffY + 4)} ${n(cuffX - s * cuffR)} ${n(cuffY)}
+    C ${n(cuffX - s * cuffR * 1.05)} ${n(cuffY - 10)} ${n(elbowX - s * fR * 0.95)} ${n(elbowY + (cuffY - elbowY) * 0.30)} ${n(elbowX - s * eR * 0.95)} ${n(elbowY)}
+    C ${n(elbowX - s * uR * 0.85)} ${n((shY + elbowY) * 0.52)} ${n(innerShX - s * ease * 0.3)} ${n(armpitY + 6)} ${n(innerShX)} ${n(armpitY - 6)} Z`;
+}
+
+/** Lớp quần áo — hỗ trợ cả mặt trước và nhìn từ đằng sau (mũ rủ lưng, cầu vai, xẻ tà, túi quần sau) */
+function outfitSVG(o) {
+  const g = geom(o), b = g.b, st = OUTFITS[o.outfit || 'tee'];
+  const isBack = o.view === 'back';
+  const c = CLOTH[o.cloth ?? 1], base = c.v, dark = c.sh, E = '#0B1017';
+  const { neckW: nw, neckBaseY: NB, shoulderY: S, chestY: Ch, waistY: W, hipY: H, crotchY: C, kneeY: K, ankleY: A, fat } = g;
+  const sh = b.sh, ch = b.ch, hp = b.hp;
+  const ease = (st.open || o.outfit === 'hoodie' || o.outfit === 'raincoat' || o.outfit === 'workwear') ? 3.2 : 1.8;
+  const pantEase = (o.outfit === 'suit' || o.outfit === 'uniform') ? 2.4 : 3.6;
+
+  const topY = st.top === 'waist' ? W + 3 : st.top === 'hip' ? H + (C - H) * 0.45 : K + 6;
+  const topWidthAtBottom = st.top === 'waist' ? ch + ease : st.top === 'hip' ? hp + ease * 1.15 : hp + ease * 2.2;
+  const out = [];
+
+  if (st.bottom === 'pants') {
+    const pantTopY = W - 2, cuffY = A - 4;
+    out.push(`<path d="M ${n(-ch - pantEase * 0.5)} ${n(pantTopY)}
+      C ${n(-ch - pantEase * 0.6)} ${n(pantTopY + (H - pantTopY) * 0.45)} ${n(-hp - pantEase)} ${n(H - 10)} ${n(-hp - pantEase)} ${n(H)}
+      L ${n(-hp - pantEase)} ${n(H + (C - H) * 0.35)} L ${n(hp + pantEase)} ${n(H + (C - H) * 0.35)} L ${n(hp + pantEase)} ${n(H)}
+      C ${n(hp + pantEase)} ${n(H - 10)} ${n(ch + pantEase * 0.6)} ${n(pantTopY + (H - pantTopY) * 0.45)} ${n(ch + pantEase * 0.5)} ${n(pantTopY)}
+      Q 0 ${n(pantTopY + 4)} ${n(-ch - pantEase * 0.5)} ${n(pantTopY)} Z"
+      fill="${base}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+
+    [-1, 1].forEach(side => {
+      const l = legGeom(g, side), s = side, topLegY = H + (C - H) * 0.25;
+      const outHip = l.outerHipX + s * pantEase, outMid = l.outerMidThighX + s * pantEase;
+      const outKnee = l.outerKneeX + s * pantEase * 0.95, outCalf = l.outerCalfX + s * pantEase * 0.95;
+      const outCuff = l.outerAnkleX + s * pantEase * 0.95, inCuff = l.innerAnkleX - s * pantEase * 0.90;
+      const inCalf = l.innerCalfX - s * pantEase * 0.85, inKnee = l.innerKneeX - s * pantEase * 0.85;
+      const inMid = l.innerMidThighX - s * pantEase * 0.45, inCrotch = l.innerCrotchX;
+
+      out.push(`<path d="M ${n(outHip)} ${n(topLegY)}
+        C ${n(outHip + s * 2)} ${n(C + 8)} ${n(outMid)} ${n(l.midThighY - 10)} ${n(outMid)} ${n(l.midThighY)}
+        C ${n(outMid)} ${n(l.midThighY + 20)} ${n(outKnee)} ${n(K - 18)} ${n(outKnee)} ${n(K)}
+        C ${n(outCalf)} ${n(K + (l.calfY - K) * 0.55)} ${n(outCalf)} ${n(l.calfY)} ${n(outCalf)} ${n(l.calfY)}
+        C ${n(outCalf)} ${n(l.calfY + (cuffY - l.calfY) * 0.5)} ${n(outCuff + s * 0.5)} ${n(cuffY - 14)} ${n(outCuff)} ${n(cuffY)}
+        Q ${n((outCuff + inCuff) * 0.5)} ${n(cuffY + 4)} ${n(inCuff)} ${n(cuffY)}
+        C ${n(inCuff - s * 0.5)} ${n(cuffY - 14)} ${n(inCalf)} ${n(l.calfY + (cuffY - l.calfY) * 0.5)} ${n(inCalf)} ${n(l.calfY)}
+        C ${n(inCalf)} ${n(K + (l.calfY - K) * 0.5)} ${n(inKnee)} ${n(K + 14)} ${n(inKnee)} ${n(K)}
+        C ${n(inKnee)} ${n(K - 18)} ${n(inMid)} ${n(l.midThighY + 18)} ${n(inMid)} ${n(l.midThighY)}
+        C ${n(inMid)} ${n(l.midThighY - 14)} ${n(inCrotch)} ${n(C + 8)} ${n(inCrotch)} ${n(C)}
+        L ${n(s * 0.4)} ${n(C)} L ${n(s * 0.4)} ${n(topLegY)} Z"
+        fill="${base}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+      out.push(`<path d="M ${n(outCuff - s * 1)} ${n(cuffY - 2)} Q ${n((outCuff + inCuff) * 0.5)} ${n(cuffY + 2)} ${n(inCuff + s * 1)} ${n(cuffY - 2)}"
+        fill="none" stroke="${dark}" stroke-width="1.8" opacity=".65" stroke-linecap="round"/>`);
+    });
+
+    if (isBack) {
+      // Đường cạp sau, đường may giữa mông & 2 túi quần sau
+      out.push(`<path d="M ${n(-ch - pantEase * 0.3)} ${n(pantTopY + 5)} Q 0 ${n(pantTopY + 9)} ${n(ch + pantEase * 0.3)} ${n(pantTopY + 5)}
+        M 0 ${n(pantTopY + 7)} L 0 ${n(C)}" fill="none" stroke="${dark}" stroke-width="1.6" opacity=".68" stroke-linecap="round"/>`);
+      [-1, 1].forEach(side => {
+        const px = side * hp * 0.44, pw = hp * 0.24, py = H - 10;
+        out.push(`<path d="M ${n(px - pw)} ${n(py)} L ${n(px + pw)} ${n(py)} L ${n(px + pw * 0.9)} ${n(py + 15)} Q ${n(px)} ${n(py + 21)} ${n(px - pw * 0.9)} ${n(py + 15)} Z"
+          fill="${dark}" opacity=".45" stroke="${E}" stroke-width="1.1"/>`);
+      });
+    } else {
+      out.push(`<path d="M 0 ${n(pantTopY + 5)} L 0 ${n(H + 10)} Q 3 ${n(H + 15)} 5 ${n(H + 17)}"
+        fill="none" stroke="${dark}" stroke-width="1.6" opacity=".65" stroke-linecap="round"/>`);
+    }
+  } else if (st.bottom === 'dress' || st.bottom === 'rags') {
+    const hemY = st.bottom === 'rags' ? K + 12 : K + 4;
+    const hemW = hp + (st.bottom === 'rags' ? 14 : 18);
+    out.push(`<path d="M ${n(-ch - ease)} ${n(W)}
+      C ${n(-ch - ease - 4)} ${n(W + 30)} ${n(-hemW + 8)} ${n(hemY - 24)} ${n(-hemW)} ${n(hemY)}
+      Q 0 ${n(hemY + 12)} ${n(hemW)} ${n(hemY)}
+      C ${n(hemW - 8)} ${n(hemY - 24)} ${n(ch + ease + 4)} ${n(W + 30)} ${n(ch + ease)} ${n(W)} Z"
+      fill="${base}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+    if (isBack && st.bottom === 'dress') {
+      out.push(`<path d="M 0 ${n(W + 2)} L 0 ${n(hemY)}" stroke="${dark}" stroke-width="1.4" opacity=".4"/>`);
+    }
+  }
+
+  [-1, 1].forEach(side => {
+    if (st.sleeve === 'none') return;
+    out.push(`<path d="${sleeveShapePath(g, side, st.sleeve, ease)}" fill="${base}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+  });
+
+  const neckHalf = nw * (st.neck === 'tank' ? 1.65 : 1.18);
+  const neckDrop = isBack
+    ? (st.neck === 'tank' ? 28 : 4)
+    : (st.neck === 'round' ? 12 : st.neck === 'tank' ? 22 : st.neck === 'open' ? 26 : 11);
+  const ribW = ch * (1.14 - fat * 0.08) + ease;
+  const armpitY = S + (Ch - S) * 1.1;
+
+  if (st.neck === 'tank') {
+    const strapOut = sh * (isBack ? 0.46 : 0.64), strapIn = neckHalf * (isBack ? 0.88 : 1);
+    const backNeckY = isBack ? Ch + 4 : S + neckDrop;
+    out.push(`<path d="M ${n(-strapOut)} ${n(NB + 6)} L ${n(-strapIn)} ${n(NB + 4)} Q 0 ${n(backNeckY)} ${n(strapIn)} ${n(NB + 4)} L ${n(strapOut)} ${n(NB + 6)}
+      C ${n(strapOut * 0.94)} ${n(S + 18)} ${n(sh * 0.84 + ease)} ${n(armpitY)} ${n(sh * 0.84 + ease)} ${n(armpitY + 4)}
+      C ${n(ribW)} ${n(Ch + 8)} ${n(ch + ease)} ${n(W - 14)} ${n(ch + ease)} ${n(W)}
+      C ${n(ch + ease)} ${n((W + topY) * 0.5)} ${n(topWidthAtBottom)} ${n(topY - 12)} ${n(topWidthAtBottom)} ${n(topY)}
+      Q 0 ${n(topY + 6)} ${n(-topWidthAtBottom)} ${n(topY)}
+      C ${n(-topWidthAtBottom)} ${n(topY - 12)} ${n(-ch - ease)} ${n((W + topY) * 0.5)} ${n(-ch - ease)} ${n(W)}
+      C ${n(-ch - ease)} ${n(W - 14)} ${n(-ribW)} ${n(Ch + 8)} ${n(-sh * 0.84 - ease)} ${n(armpitY + 4)}
+      C ${n(-sh * 0.84 - ease)} ${n(armpitY)} ${n(-strapOut * 0.94)} ${n(S + 18)} ${n(-strapOut)} ${n(NB + 6)} Z"
+      fill="${base}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+  } else {
+    const shTop = sh + ease * 0.4;
+    out.push(`<path d="M ${n(-neckHalf)} ${n(NB + 2)} Q 0 ${n(NB + neckDrop + (isBack ? 2 : S - NB))} ${n(neckHalf)} ${n(NB + 2)}
+      C ${n(sh * 0.65)} ${n(S - 2)} ${n(shTop)} ${n(S + 4)} ${n(shTop)} ${n(S + 6)}
+      C ${n(shTop * 0.96)} ${n(S + 16)} ${n(sh * 0.84 + ease)} ${n(armpitY)} ${n(sh * 0.84 + ease)} ${n(armpitY + 4)}
+      C ${n(ribW)} ${n(Ch + 8)} ${n(ch + ease)} ${n(W - 14)} ${n(ch + ease)} ${n(W)}
+      ${st.top === 'waist' ? `L ${n(ch + ease)} ${n(topY)}` : `C ${n(ch + ease)} ${n(W + (topY - W) * 0.42)} ${n(topWidthAtBottom)} ${n(topY - 14)} ${n(topWidthAtBottom)} ${n(topY)}`}
+      Q 0 ${n(topY + 7)} ${n(-topWidthAtBottom)} ${n(topY)}
+      ${st.top === 'waist' ? `L ${n(-ch - ease)} ${n(W)}` : `C ${n(-topWidthAtBottom)} ${n(topY - 14)} ${n(-ch - ease)} ${n(W + (topY - W) * 0.42)} ${n(-ch - ease)} ${n(W)}`}
+      C ${n(-ch - ease)} ${n(W - 14)} ${n(-ribW)} ${n(Ch + 8)} ${n(-sh * 0.84 - ease)} ${n(armpitY + 4)}
+      C ${n(-sh * 0.84 - ease)} ${n(armpitY)} ${n(-shTop * 0.96)} ${n(S + 16)} ${n(-shTop)} ${n(S + 6)}
+      C ${n(-shTop)} ${n(S + 4)} ${n(-sh * 0.65)} ${n(S - 2)} ${n(-neckHalf)} ${n(NB + 2)} Z"
+      fill="${base}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+  }
+
+  // Chi tiết mặt sau vs mặt trước
+  if (isBack) {
+    if (st.neck === 'hood') {
+      // Mũ hoodie / áo mưa rủ phủ sau gáy & lưng trên
+      out.push(`<path d="M ${n(-neckHalf * 1.48)} ${n(NB + 3)}
+        Q 0 ${n(NB - 6)} ${n(neckHalf * 1.48)} ${n(NB + 3)}
+        C ${n(sh * 0.62)} ${n(S + 14)} ${n(sh * 0.56)} ${n(Ch + 14)} 0 ${n(Ch + 18)}
+        C ${n(-sh * 0.56)} ${n(Ch + 14)} ${n(-sh * 0.62)} ${n(S + 14)} ${n(-neckHalf * 1.48)} ${n(NB + 3)} Z"
+        fill="${dark}" stroke="${E}" stroke-width="1.9" stroke-linejoin="round"/>`);
+      out.push(`<path d="M ${n(-sh * 0.34)} ${n(S + 12)} Q 0 ${n(Ch + 8)} ${n(sh * 0.34)} ${n(S + 12)}"
+        fill="none" stroke="${base}" stroke-width="1.8" opacity=".45" stroke-linecap="round"/>`);
+    }
+    if (st.neck === 'collar' || st.open) {
+      // Cổ áo vòng gáy + đường cầu vai ngang (yoke)
+      out.push(`<path d="M ${n(-neckHalf * 1.15)} ${n(NB + 1)} Q 0 ${n(NB + 9)} ${n(neckHalf * 1.15)} ${n(NB + 1)}
+        L ${n(neckHalf * 1.25)} ${n(NB + 11)} Q 0 ${n(NB + 17)} ${n(-neckHalf * 1.25)} ${n(NB + 11)} Z"
+        fill="${dark}" stroke="${E}" stroke-width="1.3" stroke-linejoin="round"/>`);
+      if (st.neck === 'collar') {
+        out.push(`<path d="M ${n(-sh * 0.88)} ${n(S + 18)} Q 0 ${n(S + 23)} ${n(sh * 0.88)} ${n(S + 18)}"
+          fill="none" stroke="${dark}" stroke-width="1.7" opacity=".65" stroke-linecap="round"/>`);
+      }
+    }
+    if (st.open) {
+      // Đường sống lưng giữa & xẻ tà sau của vest / coat / jacket
+      out.push(`<path d="M 0 ${n(NB + 15)} L 0 ${n(topY + 4)}" stroke="${dark}" stroke-width="1.8" opacity=".55"/>`);
+      out.push(`<path d="M 0 ${n(topY - 22)} L 0 ${n(topY + 6)}" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>`);
+    }
+    if (st.belt) {
+      out.push(`<rect x="${n(-ch - ease - 0.5)}" y="${n(W - 4)}" width="${n((ch + ease + 0.5) * 2)}" height="8" rx="1.5" fill="${dark}" stroke="${E}" stroke-width="1.4"/>`);
+    }
+    if (st.wet) {
+      out.push(`<path d="M ${n(-sh * 0.6)} ${n(Ch + 6)} Q ${n(-ch * 0.5)} ${n(W)} ${n(-hp * 0.65)} ${n(K - 14)}
+        M ${n(sh * 0.5)} ${n(Ch + 10)} Q ${n(ch * 0.55)} ${n(W + 6)} ${n(hp * 0.55)} ${n(K - 18)}"
+        fill="none" stroke="#CFE3FF" stroke-width="3" opacity=".30" stroke-linecap="round"/>`);
+    }
+  } else {
+    if (st.neck === 'hood') {
+      out.push(`<path d="M ${n(-neckHalf * 1.45)} ${n(NB + 4)} Q ${n(-neckHalf * 1.55)} ${n(NB - 12)} 0 ${n(NB - 15)}
+        Q ${n(neckHalf * 1.55)} ${n(NB - 12)} ${n(neckHalf * 1.45)} ${n(NB + 4)} Q 0 ${n(S + 14)} ${n(-neckHalf * 1.45)} ${n(NB + 4)} Z"
+        fill="${dark}" stroke="${E}" stroke-width="1.9" stroke-linejoin="round"/>`);
+      out.push(`<path d="M -4 ${n(S + 10)} L -5 ${n(Ch + 4)} M 4 ${n(S + 10)} L 5 ${n(Ch + 4)}"
+        stroke="#CFD6DF" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>`);
+    }
+    if (st.neck === 'collar') {
+      out.push(`<path d="M ${n(-neckHalf)} ${n(NB + 2)} L 0 ${n(S + neckDrop + 4)} L ${n(-neckHalf * 1.25)} ${n(S + 16)} Z
+        M ${n(neckHalf)} ${n(NB + 2)} L 0 ${n(S + neckDrop + 4)} L ${n(neckHalf * 1.25)} ${n(S + 16)} Z"
+        fill="${dark}" stroke="${E}" stroke-width="1.2" stroke-linejoin="round"/>`);
+    }
+    if (st.buttons) {
+      out.push(`<path d="M 0 ${n(S + neckDrop + 4)} L 0 ${n(topY + 2)}" stroke="${dark}" stroke-width="1.5" opacity=".75"/>`);
+      for (let y = S + neckDrop + 16; y < topY - 10; y += 18) out.push(`<circle cx="0" cy="${n(y)}" r="1.4" fill="${dark}"/>`);
+    }
+    if (st.open) {
+      const innerCol = o.outfit === 'suit' ? '#E4E8EE' : '#9AA4B2';
+      const vBottom = Math.min(W - 8, S + 56);
+      out.push(`<path d="M ${n(-neckHalf * 0.95)} ${n(NB + 3)} Q 0 ${n(S + 10)} ${n(neckHalf * 0.95)} ${n(NB + 3)} L 0 ${n(vBottom)} Z"
+        fill="${innerCol}" stroke="${E}" stroke-width="1.4" stroke-linejoin="round"/>`);
+      out.push(`<path d="M 0 ${n(vBottom)} L 0 ${n(topY + 5)}" stroke="${dark}" stroke-width="2.2"/>`);
+      out.push(`<path d="M ${n(-neckHalf)} ${n(NB + 3)} L ${n(-neckHalf * 1.55)} ${n(S + 24)} L -4 ${n(vBottom)}
+        M ${n(neckHalf)} ${n(NB + 3)} L ${n(neckHalf * 1.55)} ${n(S + 24)} L 4 ${n(vBottom)}"
+        fill="none" stroke="${dark}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+    if (st.tie) out.push(`<path d="M 0 ${n(S + 8)} L -3.5 ${n(S + 18)} L 0 ${n(Math.min(W - 10, S + 54))} L 3.5 ${n(S + 18)} Z" fill="#8A1E1A" stroke="${E}" stroke-width="0.9"/>`);
+    if (st.belt) out.push(`<rect x="${n(-ch - ease - 0.5)}" y="${n(W - 4)}" width="${n((ch + ease + 0.5) * 2)}" height="8" rx="1.5" fill="${dark}" stroke="${E}" stroke-width="1.4"/><rect x="-5.5" y="${n(W - 4.5)}" width="11" height="9" rx="1.5" fill="#A5AFBA" stroke="${E}" stroke-width="1.1"/>`);
+    if (st.pocket) out.push(`<path d="M ${n(-ch * 0.72)} ${n(W + 4)} L ${n(ch * 0.72)} ${n(W + 4)} L ${n(ch * 0.84)} ${n(W + 26)} L ${n(-ch * 0.84)} ${n(W + 26)} Z" fill="${dark}" opacity=".55" stroke="${E}" stroke-width="1.3" stroke-linejoin="round"/>`);
+    if (st.wet) out.push(`<path d="M ${n(-sh * 0.65)} ${n(S + 16)} Q ${n(-ch * 0.5)} ${n(W - 12)} ${n(-hp * 0.7)} ${n(H + 22)} M ${n(sh * 0.45)} ${n(Ch + 8)} Q ${n(ch * 0.65)} ${n(W + 10)} ${n(hp * 0.55)} ${n(K - 18)}" fill="none" stroke="#CFE3FF" stroke-width="3" opacity=".32" stroke-linecap="round"/>`);
+  }
+
+  return { svg: out.join(''), g, c, st };
+}
+
+function wearSVG(o, layer, uid) {
+  const g = geom(o), b = g.b, st = OUTFITS[o.outfit || 'tee'];
+  const w = o.wear || 'clean', out = [];
+  const { shoulderY: S, waistY: W, hipY: H, kneeY: K, ankleY: A } = g;
+
+  if (w === 'torn' || st.torn || o.outfit === 'rags') {
+    const maskId = `mask_${uid}`;
+    const holes = [
+      { x: -b.ch * 0.52, y: S + (W - S) * 0.42, r: 9 },
+      { x: b.ch * 0.58,  y: W - 12, r: 8 },
+      { x: -b.hp * 0.38, y: H + 26, r: 11 },
+      { x: b.hp * 0.44,  y: K - 18, r: 10 },
+    ];
+    const holeShapes = holes.map((h, i) => {
+      const pts = Array.from({ length: 9 }, (_, j) => {
+        const a = (j / 9) * Math.PI * 2;
+        const rr = h.r * (0.55 + rnd(j, i + 8) * 0.65);
+        return `${n(h.x + Math.cos(a) * rr)} ${n(h.y + Math.sin(a) * rr)}`;
+      }).join(' L ');
+      return `M ${pts} Z`;
+    });
+
+    const defs = `<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="-140" y="-30" width="280" height="500">
+      <rect x="-140" y="-30" width="280" height="500" fill="white"/>
+      ${holeShapes.map(d => `<path d="${d}" fill="black"/>`).join('')}
+    </mask></defs>`;
+    const fray = holeShapes.map(d => `<path d="${d}" fill="none" stroke="#0B1017" stroke-width="2.1" stroke-dasharray="3 2.5" opacity=".78"/>`).join('');
+    const threads = [];
+    for (let i = 0; i < 14; i++) {
+      const h = holes[i % holes.length], a = rnd(i, 11) * Math.PI * 2;
+      const x = h.x + Math.cos(a) * h.r * 0.85, y = h.y + Math.sin(a) * h.r * 0.85;
+      threads.push(line(x, y, x + Math.cos(a) * 5.5, y + Math.sin(a) * 5.5, 1.4, '#928A7C', 'opacity="0.72"'));
+    }
+    return { maskId, defs, overlay: fray + threads.join('') };
+  }
+
+  if (w === 'wrinkled') {
+    for (let i = 0; i < 8; i++) {
+      const y = S + 24 + i * ((W - S - 20) / 8), x = (rnd(i, 3) * 2 - 1) * b.ch * 0.65;
+      out.push(`<path d="M ${n(x - 9)} ${n(y)} Q ${n(x)} ${n(y + 4)} ${n(x + 9)} ${n(y - 1)}" fill="none" stroke="#05080C" stroke-width="1.7" opacity=".32" stroke-linecap="round"/>`);
+    }
+    out.push(`<path d="M ${n(-b.hp * 0.56)} ${n(K - 8)} q 6 5 12 -2 q 6 5 12 -2 M ${n(b.hp * 0.30)} ${n(K - 4)} q 6 5 12 -2" fill="none" stroke="#05080C" stroke-width="1.7" opacity=".30" stroke-linecap="round"/>`);
+  }
+
+  if (w === 'dirty' || w === 'mud' || w === 'blood' || w === 'sweaty') {
+    const cfg = {
+      dirty:  { col: WEAR_COLOR.dirt,  num: 24, a: 0.30, r: 6.5 },
+      mud:    { col: WEAR_COLOR.mud,   num: 22, a: 0.44, r: 9.5 },
+      blood:  { col: WEAR_COLOR.blood, num: 22, a: 0.78, r: 7.5 },
+      sweaty: { col: '#0A121C',        num: 9,  a: 0.24, r: 12 },
+    }[w];
+    const clipId = `clip_${uid}`;
+    const clipShape = `<defs><clipPath id="${clipId}"><path d="${torsoPath(g)}"/><path d="${legShapePath(g, -1, 4)}"/><path d="${legShapePath(g, 1, 4)}"/></clipPath></defs>`;
+    const spots = [];
+    for (let i = 0; i < cfg.num; i++) {
+      const yMin = w === 'mud' ? H : S + 22, yMax = w === 'mud' ? A - 10 : K + 30;
+      const y = yMin + rnd(i, 1) * (yMax - yMin), x = (rnd(i, 2) * 2 - 1) * b.hp * 0.92;
+      const r = cfg.r * (0.35 + rnd(i, 4) * 0.85);
+      spots.push(`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * (0.55 + rnd(i, 5) * 0.5))}" fill="${cfg.col}" opacity="${n(cfg.a * (0.55 + rnd(i, 6) * 0.45))}" transform="rotate(${n(rnd(i, 7) * 90)} ${n(x)} ${n(y)})"/>`);
+    }
+    if (w === 'blood') {
+      spots.push(`<path d="M ${n(-b.ch * 0.65)} ${n(S + 32)} Q ${n(-b.ch * 0.1)} ${n(S + 52)} ${n(b.ch * 0.32)} ${n(S + 40)}" fill="none" stroke="${WEAR_COLOR.bloodDark}" stroke-width="6.5" opacity="0.62" stroke-linecap="round"/>`);
+      for (let i = 0; i < 6; i++) {
+        const x = -b.ch * 0.3 + rnd(i, 9) * b.ch * 0.85, y = S + 54 + rnd(i, 10) * 44;
+        spots.push(`<path d="M ${n(x)} ${n(y)} L ${n(x + 1.5)} ${n(y + 10 + rnd(i, 12) * 14)}" stroke="${WEAR_COLOR.blood}" stroke-width="${n(1.8 + rnd(i, 13) * 1.8)}" opacity="0.78" stroke-linecap="round"/>`);
+      }
+    }
+    out.push(clipShape, `<g clip-path="url(#${clipId})">${spots.join('')}</g>`);
+  }
+
+  if (w === 'wet') {
+    out.push(`<path d="M ${n(-b.sh * 0.75)} ${n(S + 14)} Q 0 ${n(S + 4)} ${n(b.sh * 0.75)} ${n(S + 14)}" fill="none" stroke="#BBD8FF" stroke-width="2.5" opacity=".38" stroke-linecap="round"/>`);
+    for (let i = 0; i < 14; i++) {
+      const y = S + 24 + rnd(i, 14) * (K - S - 10), x = (rnd(i, 15) * 2 - 1) * b.ch * 0.85;
+      out.push(`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(1.8 + rnd(i, 16) * 3.5)}" ry="${n(4 + rnd(i, 17) * 9)}" fill="#BBD8FF" opacity="${n(0.10 + rnd(i, 18) * 0.16)}"/>`);
+    }
+  }
+  return { maskId: null, defs: '', overlay: out.join('') };
+}
+
+// ---- HỆ THỐNG KHỚP ĐỘNG CHO 16 ĐỘNG TÁC ----
+function stepDown(p, deg, len) { const a = rad(deg); return { x: p.x + Math.sin(a) * len, y: p.y + Math.cos(a) * len }; }
+function stepUp(p, deg, len)   { const a = rad(deg); return { x: p.x + Math.sin(a) * len, y: p.y - Math.cos(a) * len }; }
+function unitVec(a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+function lerpPt(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+
+function limbTubePath(p0, p1, p2, r0, rMid1, r1, rMid2, r2) {
+  const d01 = unitVec(p0, p1), n01 = { x: -d01.y, y: d01.x };
+  const d12 = unitVec(p1, p2), n12 = { x: -d12.y, y: d12.x };
+  let bx = n01.x + n12.x, by = n01.y + n12.y, bl = Math.hypot(bx, by);
+  const n1 = bl > 0.05 ? { x: bx / bl, y: by / bl } : n01;
+
+  const p0A = { x: p0.x + n01.x * r0, y: p0.y + n01.y * r0 }, p0B = { x: p0.x - n01.x * r0, y: p0.y - n01.y * r0 };
+  const p1A = { x: p1.x + n1.x * r1, y: p1.y + n1.y * r1 }, p1B = { x: p1.x - n1.x * r1, y: p1.y - n1.y * r1 };
+  const p2A = { x: p2.x + n12.x * r2, y: p2.y + n12.y * r2 }, p2B = { x: p2.x - n12.x * r2, y: p2.y - n12.y * r2 };
+
+  const m01 = lerpPt(p0, p1, 0.45), m01A = { x: m01.x + n01.x * rMid1, y: m01.y + n01.y * rMid1 }, m01B = { x: m01.x - n01.x * rMid1, y: m01.y - n01.y * rMid1 };
+  const m12 = lerpPt(p1, p2, 0.36), m12A = { x: m12.x + n12.x * rMid2, y: m12.y + n12.y * rMid2 }, m12B = { x: m12.x - n12.x * rMid2, y: m12.y - n12.y * rMid2 };
+  const cap0 = { x: p0.x - d01.x * r0 * 0.72, y: p0.y - d01.y * r0 * 0.72 }, cap2 = { x: p2.x + d12.x * r2 * 0.55, y: p2.y + d12.y * r2 * 0.55 };
+
+  return `M ${n(p0A.x)} ${n(p0A.y)} Q ${n(m01A.x)} ${n(m01A.y)} ${n(p1A.x)} ${n(p1A.y)} Q ${n(m12A.x)} ${n(m12A.y)} ${n(p2A.x)} ${n(p2A.y)}
+    Q ${n(cap2.x)} ${n(cap2.y)} ${n(p2B.x)} ${n(p2B.y)} Q ${n(m12B.x)} ${n(m12B.y)} ${n(p1B.x)} ${n(p1B.y)} Q ${n(m01B.x)} ${n(m01B.y)} ${n(p0B.x)} ${n(p0B.y)}
+    Q ${n(cap0.x)} ${n(cap0.y)} ${n(p0A.x)} ${n(p0A.y)} Z`;
+}
+
+function poseSleevePath(p0, p1, p2, r0, r1, r2, sleeveType, ease) {
+  if (sleeveType === 'short') {
+    const mid = lerpPt(p0, p1, 0.58), d01 = unitVec(p0, p1), n01 = { x: -d01.y, y: d01.x };
+    const rStart = r0 + ease, rEnd = (r0 * 0.5 + r1 * 0.5) + ease * 1.1;
+    const cap0 = { x: p0.x - d01.x * rStart * 0.72, y: p0.y - d01.y * rStart * 0.72 };
+    return `M ${n(p0.x + n01.x * rStart)} ${n(p0.y + n01.y * rStart)} L ${n(mid.x + n01.x * rEnd)} ${n(mid.y + n01.y * rEnd)}
+      L ${n(mid.x - n01.x * rEnd)} ${n(mid.y - n01.y * rEnd)} L ${n(p0.x - n01.x * rStart)} ${n(p0.y - n01.y * rStart)}
+      Q ${n(cap0.x)} ${n(cap0.y)} ${n(p0.x + n01.x * rStart)} ${n(p0.y + n01.y * rStart)} Z`;
+  }
+  const wrist = lerpPt(p1, p2, 0.92);
+  return limbTubePath(p0, p1, wrist, r0 + ease, (r0 + r1) * 0.5 + ease, r1 + ease * 0.95, (r1 + r2) * 0.52 + ease, r2 + ease * 0.85);
+}
+
+function poseFootPath(ankle, footDeg, footLen, ankleR) {
+  const a = rad(footDeg), dir = { x: Math.sin(a), y: Math.cos(a) }, up = { x: -dir.y, y: dir.x };
+  const heel = { x: ankle.x - dir.x * (ankleR * 0.9), y: ankle.y + up.y * 2 };
+  const toe = { x: ankle.x + dir.x * footLen, y: ankle.y + dir.y * footLen };
+  const soleHeel = { x: heel.x - up.x * (ankleR * 1.15), y: heel.y - up.y * (ankleR * 1.15) };
+  const soleToe = { x: toe.x - up.x * (ankleR * 0.85), y: toe.y - up.y * (ankleR * 0.85) };
+  const instep = { x: ankle.x + dir.x * (footLen * 0.42) + up.x * (ankleR * 0.65), y: ankle.y + dir.y * (footLen * 0.42) + up.y * (ankleR * 0.65) };
+  return `M ${n(heel.x)} ${n(heel.y)} Q ${n(ankle.x + up.x * ankleR * 0.7)} ${n(ankle.y + up.y * ankleR * 0.7)} ${n(instep.x)} ${n(instep.y)}
+    Q ${n(toe.x + up.x * 3)} ${n(toe.y + up.y * 3)} ${n(soleToe.x)} ${n(soleToe.y)} L ${n(soleHeel.x)} ${n(soleHeel.y)}
+    Q ${n(soleHeel.x - dir.x * 3)} ${n(soleHeel.y + up.y * 3)} ${n(heel.x)} ${n(heel.y)} Z`;
+}
+
+function poseFigureSVG(o) {
+  const uid = o.id || ('p' + (++_uid));
+  const g = geom(o), b = g.b;
+  const P = POSES[o.pose] || POSES.walk;
+  const skin = SKIN[o.skin ?? 1], s = skin.v, sBack = shade(s, -22);
+  const hasOutfit = o.outfit !== 'none';
+  const st = hasOutfit ? OUTFITS[o.outfit || 'tee'] : null;
+  const c = CLOTH[o.cloth ?? 1], cFront = c.v, cBack = c.sh;
+  const E = '#0B1017', fat = g.fat, musc = g.musc;
+
+  const hipJointY = g.hipY + (g.crotchY - g.hipY) * 0.42;
+  const lowerSpineLen = Math.max(24, hipJointY - g.waistY), upperSpineLen = Math.max(36, g.waistY - g.shoulderY);
+  const thighLen = Math.max(46, g.kneeY - hipJointY), calfLen = Math.max(42, g.ankleY - g.kneeY);
+  const upperArmLen = Math.max(34, g.waistY - g.shoulderY), foreArmLen = Math.max(28, g.crotchY - g.waistY + 6);
+  const footLen = clamp(g.headH * 0.44, 15, 25);
+
+  const upperArmR = (g.isChild ? 5.0 : 6.8) * b.arm, elbowR = upperArmR * 0.78, wristR = upperArmR * 0.56;
+  const thighR = (g.isChild ? 8.5 : 12.2) * b.thigh + fat * 4.5, kneeR = (g.isChild ? 6.2 : 8.8) * b.thigh + fat * 2.4;
+  const calfR = kneeR * (1.06 + musc * 0.14), ankleR = (g.isChild ? 4.2 : 5.4) * b.thigh + fat * 1.5;
+
+  const hip = { x: 0, y: 0 }, waist = stepUp(hip, P.spine1, lowerSpineLen), shoulder = stepUp(waist, P.spine2, upperSpineLen);
+  const neckTop = stepUp(shoulder, P.neck, g.headH * 0.34), headCenter = stepUp(neckTop, P.head, g.headRy * 0.84);
+  const spineDir = unitVec(hip, shoulder);
+  const shBack = { x: shoulder.x - spineDir.y * 4, y: shoulder.y - 3 }, shFront = { x: shoulder.x + spineDir.y * 3, y: shoulder.y + 3 };
+  const hipBack = { x: hip.x - 3, y: hip.y - 2 }, hipFront = { x: hip.x + 2, y: hip.y };
+
+  const fKnee = stepDown(hipFront, P.fLeg[0], thighLen), fAnkle = stepDown(fKnee, P.fLeg[1], calfLen);
+  const bKnee = stepDown(hipBack, P.bLeg[0], thighLen), bAnkle = stepDown(bKnee, P.bLeg[1], calfLen);
+  const fElbow = stepDown(shFront, P.fArm[0], upperArmLen), fWrist = stepDown(fElbow, P.fArm[1], foreArmLen);
+  const bElbow = stepDown(shBack, P.bArm[0], upperArmLen), bWrist = stepDown(bElbow, P.bArm[1], foreArmLen);
+
+  const contactYs = [
+    fAnkle.y + ankleR * 1.15, bAnkle.y + ankleR * 1.15,
+    fAnkle.y + Math.cos(rad(P.fLeg[2])) * footLen + ankleR, bAnkle.y + Math.cos(rad(P.bLeg[2])) * footLen + ankleR,
+  ];
+  if (P.groundKnee) contactYs.push(bKnee.y + kneeR, fKnee.y + kneeR);
+  if (P.prop === 'seat') contactYs.push(hip.y + b.hp * 0.7);
+  if (P.lieGround) contactYs.push(headCenter.y + g.headRx * 0.9, shoulder.y + b.sh * 0.55, hip.y + b.hp * 0.72, fElbow.y + elbowR, bElbow.y + elbowR);
+
+  const shiftY = GROUND_Y - (P.airY || 0) - Math.max(...contactYs);
+  const allXs = [headCenter.x, shoulder.x, fAnkle.x, bAnkle.x, fWrist.x, bWrist.x];
+  const shiftX = -(Math.min(...allXs) + Math.max(...allXs)) * 0.5;
+  const tr = p => ({ x: p.x + shiftX, y: p.y + shiftY });
+
+  const H = tr(hip), W = tr(waist), S = tr(shoulder), NK = tr(neckTop), HC = tr(headCenter);
+  const SHB = tr(shBack), SHF = tr(shFront), HB = tr(hipBack), HF = tr(hipFront);
+  const FK = tr(fKnee), FA = tr(fAnkle), BK = tr(bKnee), BA = tr(bAnkle);
+  const FE = tr(fElbow), FW = tr(fWrist), BE = tr(bElbow), BW = tr(bWrist);
+
+  const ease = st && (st.open || o.outfit === 'hoodie' || o.outfit === 'raincoat' || o.outfit === 'workwear') ? 3.2 : 1.8;
+  const pantEase = st && (o.outfit === 'suit' || o.outfit === 'uniform') ? 2.4 : 3.6;
+
+  const uHW = unitVec(H, W), nHW = { x: -uHW.y, y: uHW.x }, uWS = unitVec(W, S), nWS = { x: -uWS.y, y: uWS.x };
+  const hipR = b.hp * 0.72, waistBackR = b.ch * 0.68, waistFrontR = b.ch * (0.72 + fat * 0.24), shBackR = b.sh * 0.62, shFrontR = b.sh * (0.68 + musc * 0.08);
+  const torsoShape = `M ${n(H.x - nHW.x * hipR)} ${n(H.y - nHW.y * hipR)}
+    C ${n(W.x - nWS.x * waistFrontR)} ${n(W.y - nWS.y * waistFrontR)} ${n(S.x - nWS.x * shFrontR)} ${n(S.y - nWS.y * shFrontR + 10)} ${n(S.x - nWS.x * (shFrontR * 0.65))} ${n(S.y - nWS.y * (shFrontR * 0.65) - 6)}
+    Q ${n(S.x)} ${n(S.y - 10)} ${n(S.x + nWS.x * (shBackR * 0.75))} ${n(S.y + nWS.y * (shBackR * 0.75) - 4)}
+    C ${n(S.x + nWS.x * shBackR)} ${n(S.y + nWS.y * shBackR + 10)} ${n(W.x + nWS.x * waistBackR)} ${n(W.y + nWS.y * waistBackR)} ${n(H.x + nHW.x * hipR)} ${n(H.y + nHW.y * hipR)}
+    Q ${n(H.x)} ${n(H.y + hipR * 0.75)} ${n(H.x - nHW.x * hipR)} ${n(H.y - nHW.y * hipR)} Z`;
+
+  const out = [];
+  out.push(`<ellipse cx="0" cy="${GROUND_Y + 3}" rx="${P.lieGround ? 150 : P.wide ? 75 : 54}" ry="7" fill="#04070B" opacity="${P.airY ? 0.16 : 0.30}"/>`);
+
+  if (P.prop === 'seat') {
+    const seatTop = H.y + hipR * 0.55;
+    out.push(`<rect x="${n(H.x - 28)}" y="${n(seatTop)}" width="54" height="10" rx="3" fill="#2A3544" stroke="${E}" stroke-width="1.8"/>
+      <path d="M ${n(H.x - 20)} ${n(seatTop + 10)} L ${n(H.x - 22)} ${GROUND_Y} M ${n(H.x + 18)} ${n(seatTop + 10)} L ${n(H.x + 20)} ${GROUND_Y}
+        M ${n(H.x - 24)} ${n(seatTop)} L ${n(H.x - 28)} ${n(seatTop - 68)}" stroke="#2A3544" stroke-width="5" stroke-linecap="round"/>`);
+  }
+
+  const drawHand = (elb, wr, fillCol) => {
+    const d = unitVec(elb, wr), p = { x: -d.y, y: d.x }, tip = { x: wr.x + d.x * (g.headH * 0.34), y: wr.y + d.y * (g.headH * 0.34) }, r = wristR * 1.35;
+    return `<path d="M ${n(wr.x + p.x * wristR)} ${n(wr.y + p.y * wristR)} Q ${n(tip.x + p.x * r)} ${n(tip.y + p.y * r)} ${n(tip.x + d.x * 3)} ${n(tip.y + d.y * 3)}
+      Q ${n(tip.x - p.x * r)} ${n(tip.y - p.y * r)} ${n(wr.x - p.x * wristR)} ${n(wr.y - p.y * wristR)} Z" fill="${fillCol}" stroke="${E}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  };
+
+  out.push(`<path d="${limbTubePath(SHB, BE, BW, upperArmR, upperArmR * 0.96, elbowR, upperArmR * 0.86, wristR)}" fill="${sBack}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+  out.push(drawHand(BE, BW, sBack));
+  if (st && st.sleeve !== 'none') out.push(`<path d="${poseSleevePath(SHB, BE, BW, upperArmR, elbowR, wristR, st.sleeve, ease)}" fill="${cBack}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+
+  out.push(`<path d="${limbTubePath(HB, BK, BA, thighR, thighR * 0.94, kneeR, calfR, ankleR)}" fill="${sBack}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+  out.push(`<path d="${poseFootPath(BA, P.bLeg[2], footLen, ankleR)}" fill="${sBack}" stroke="${E}" stroke-width="1.8" stroke-linejoin="round"/>`);
+  if (st && st.bottom === 'pants') {
+    const cuff = lerpPt(BK, BA, 0.95);
+    out.push(`<path d="${limbTubePath(HB, BK, cuff, thighR + pantEase, thighR * 0.94 + pantEase, kneeR + pantEase, calfR + pantEase, ankleR + pantEase * 0.9)}" fill="${cBack}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+  }
+
+  out.push(`<path d="${torsoShape}" fill="${s}" stroke="${E}" stroke-width="2.2" stroke-linejoin="round"/>`);
+
+  const torsoGarment = [];
+  if (st) {
+    if (st.bottom === 'pants') {
+      const pHipR = hipR + pantEase * 0.8;
+      torsoGarment.push(`<path d="M ${n(H.x - nHW.x * pHipR)} ${n(H.y - nHW.y * pHipR)}
+        L ${n(W.x - nWS.x * (waistFrontR + pantEase * 0.4))} ${n(W.y - nWS.y * (waistFrontR + pantEase * 0.4))}
+        L ${n(W.x + nWS.x * (waistBackR + pantEase * 0.4))} ${n(W.y + nWS.y * (waistBackR + pantEase * 0.4))}
+        L ${n(H.x + nHW.x * pHipR)} ${n(H.y + nHW.y * pHipR)} Q ${n(H.x)} ${n(H.y + pHipR * 0.8)} ${n(H.x - nHW.x * pHipR)} ${n(H.y - nHW.y * pHipR)} Z"
+        fill="${cFront}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>`);
+    }
+    const hemExt = (st.top === 'knee' || st.bottom === 'dress' || st.bottom === 'rags') ? 42 : st.top === 'waist' ? -14 : 6;
+    const hemCenter = { x: H.x - spineDir.x * hemExt, y: H.y - spineDir.y * hemExt };
+    const hemR = hipR + ease + (st.bottom === 'dress' ? 16 : st.top === 'knee' ? 9 : 2);
+    torsoGarment.push(`<path d="M ${n(hemCenter.x - nHW.x * hemR)} ${n(hemCenter.y - nHW.y * hemR)}
+      C ${n(W.x - nWS.x * (waistFrontR + ease))} ${n(W.y - nWS.y * (waistFrontR + ease))} ${n(S.x - nWS.x * (shFrontR + ease))} ${n(S.y - nWS.y * (shFrontR + ease) + 10)} ${n(S.x - nWS.x * (shFrontR * 0.65))} ${n(S.y - nWS.y * (shFrontR * 0.65) - 6)}
+      Q ${n(S.x)} ${n(S.y - 11)} ${n(S.x + nWS.x * (shBackR * 0.75))} ${n(S.y + nWS.y * (shBackR * 0.75) - 4)}
+      C ${n(S.x + nWS.x * (shBackR + ease))} ${n(S.y + nWS.y * (shBackR + ease) + 10)} ${n(W.x + nWS.x * (waistBackR + ease))} ${n(W.y + nWS.y * (waistBackR + ease))} ${n(hemCenter.x + nHW.x * hemR)} ${n(hemCenter.y + nHW.y * hemR)}
+      Q ${n(hemCenter.x)} ${n(hemCenter.y + hemR * 0.35)} ${n(hemCenter.x - nHW.x * hemR)} ${n(hemCenter.y - nHW.y * hemR)} Z"
+      fill="${cFront}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+    if (st.belt) torsoGarment.push(`<path d="M ${n(W.x - nWS.x * (waistFrontR + ease))} ${n(W.y - nWS.y * (waistFrontR + ease))} L ${n(W.x + nWS.x * (waistBackR + ease))} ${n(W.y + nWS.y * (waistBackR + ease))}" stroke="${cBack}" stroke-width="7" stroke-linecap="round"/>`);
+    if (st.open) torsoGarment.push(`<path d="M ${n(S.x - nWS.x * 4)} ${n(S.y)} L ${n(hemCenter.x - nHW.x * 4)} ${n(hemCenter.y)}" stroke="${cBack}" stroke-width="2.4" stroke-linecap="round"/>`);
+  }
+
+  const w = o.wear || 'clean';
+  if (st && (w === 'torn' || st.torn || o.outfit === 'rags')) {
+    const maskId = `pmask_${uid}`;
+    const hole = `<circle cx="${n(W.x)}" cy="${n(W.y - 8)}" r="8" fill="black"/><circle cx="${n(H.x + 8)}" cy="${n(H.y + 12)}" r="7" fill="black"/>`;
+    out.push(`<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="-260" y="-60" width="520" height="560"><rect x="-260" y="-60" width="520" height="560" fill="white"/>${hole}</mask></defs>
+      <g mask="url(#${maskId})">${torsoGarment.join('')}</g><circle cx="${n(W.x)}" cy="${n(W.y - 8)}" r="8" fill="none" stroke="#0B1017" stroke-width="2" stroke-dasharray="3 2"/>`);
+  } else out.push(torsoGarment.join(''));
+
+  if (w === 'blood' || w === 'mud' || w === 'dirty') {
+    const col = w === 'blood' ? WEAR_COLOR.blood : w === 'mud' ? WEAR_COLOR.mud : WEAR_COLOR.dirt, op = w === 'blood' ? 0.78 : 0.45;
+    out.push(`<ellipse cx="${n(W.x - nWS.x * 6)}" cy="${n(W.y - 12)}" rx="9" ry="6" fill="${col}" opacity="${op}"/>
+      <ellipse cx="${n(FK.x)}" cy="${n(FK.y + 6)}" rx="8" ry="5" fill="${col}" opacity="${op}"/>
+      <ellipse cx="${n(S.x + 3)}" cy="${n(S.y + 16)}" rx="6" ry="5" fill="${col}" opacity="${op}"/>`);
+  }
+
+  const neckDir = unitVec(S, NK), headDeg = Math.atan2(HC.x - NK.x, -(HC.y - NK.y)) * 180 / Math.PI;
+  out.push(`<path d="M ${n(S.x - neckDir.y * g.neckW)} ${n(S.y + neckDir.x * g.neckW + 2)} L ${n(NK.x - neckDir.y * g.neckW * 0.9)} ${n(NK.y + neckDir.x * g.neckW * 0.9)}
+    L ${n(NK.x + neckDir.y * g.neckW * 0.9)} ${n(NK.y - neckDir.x * g.neckW * 0.9)} L ${n(S.x + neckDir.y * g.neckW)} ${n(S.y - neckDir.x * g.neckW + 2)} Z"
+    fill="${s}" stroke="${E}" stroke-width="1.8" stroke-linejoin="round"/>`);
+
+  const rx = g.headRx * 0.96, ry = g.headRy, hairCol = g.female ? '#3A2620' : '#241A16', expr = P.expr || 'neutral';
+  let faceDetails = '';
+  if (expr === 'panic') {
+    faceDetails = `<ellipse cx="${n(rx * 0.56)}" cy="${n(-ry * 0.04)}" rx="4.2" ry="4.8" fill="#FAF5EE" stroke="${E}" stroke-width="1.2"/>
+      <circle cx="${n(rx * 0.58)}" cy="${n(-ry * 0.04)}" r="1.8" fill="${E}"/><path d="M ${n(rx * 0.42)} ${n(-ry * 0.30)} Q ${n(rx * 0.58)} ${n(-ry * 0.38)} ${n(rx * 0.72)} ${n(-ry * 0.28)}" stroke="${E}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="${n(rx * 0.52)}" cy="${n(ry * 0.48)}" rx="4.5" ry="6.5" fill="${E}"/>`;
+  } else if (expr === 'fierce') {
+    faceDetails = `<ellipse cx="${n(rx * 0.56)}" cy="${n(-ry * 0.02)}" rx="3.4" ry="2.4" fill="#FAF5EE"/><circle cx="${n(rx * 0.58)}" cy="${n(-ry * 0.02)}" r="1.6" fill="${E}"/>
+      <path d="M ${n(rx * 0.42)} ${n(-ry * 0.24)} L ${n(rx * 0.74)} ${n(-ry * 0.14)}" stroke="${E}" stroke-width="2.4" stroke-linecap="round"/><path d="M ${n(rx * 0.36)} ${n(ry * 0.46)} L ${n(rx * 0.66)} ${n(ry * 0.44)}" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>`;
+  } else if (expr === 'closed') {
+    faceDetails = `<path d="M ${n(rx * 0.42)} ${n(-ry * 0.02)} Q ${n(rx * 0.58)} ${n(ry * 0.04)} ${n(rx * 0.72)} ${n(-ry * 0.02)}" stroke="${E}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M ${n(rx * 0.42)} ${n(ry * 0.48)} Q ${n(rx * 0.56)} ${n(ry * 0.50)} ${n(rx * 0.66)} ${n(ry * 0.48)}" stroke="${E}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  } else {
+    faceDetails = `<ellipse cx="${n(rx * 0.56)}" cy="${n(-ry * 0.02)}" rx="3.2" ry="2.6" fill="#FAF5EE"/><circle cx="${n(rx * 0.58)}" cy="${n(-ry * 0.02)}" r="1.6" fill="${E}"/>
+      <path d="M ${n(rx * 0.42)} ${n(-ry * 0.22)} Q ${n(rx * 0.58)} ${n(-ry * 0.28)} ${n(rx * 0.72)} ${n(-ry * 0.20)}" stroke="${E}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M ${n(rx * 0.40)} ${n(ry * 0.48)} Q ${n(rx * 0.54)} ${n(ry * (expr === 'happy' ? 0.58 : 0.50))} ${n(rx * 0.68)} ${n(ry * 0.46)}" stroke="${E}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
+  }
+
+  out.push(`<g transform="translate(${n(HC.x)} ${n(HC.y)}) rotate(${n(headDeg)})">
+    ${g.female && !g.isChild ? `<path d="M ${n(-rx * 0.9)} ${n(-ry * 0.2)} Q ${n(-rx * 1.25)} ${n(ry * 0.4)} ${n(-rx * 1.05)} ${n(ry * 1.15)} Q ${n(-rx * 0.5)} ${n(ry * 0.9)} ${n(-rx * 0.4)} ${n(ry * 0.3)} Z" fill="${hairCol}" stroke="${E}" stroke-width="1.5"/>` : ''}
+    <path d="M ${n(-rx * 0.96)} ${n(-ry * 0.16)} C ${n(-rx * 1.02)} ${n(-ry * 0.80)} ${n(-rx * 0.45)} ${n(-ry)} ${n(rx * 0.16)} ${n(-ry)}
+      C ${n(rx * 0.68)} ${n(-ry)} ${n(rx * 0.90)} ${n(-ry * 0.55)} ${n(rx * 0.86)} ${n(-ry * 0.08)} L ${n(rx * 1.02)} ${n(ry * 0.22)} Q ${n(rx * 0.90)} ${n(ry * 0.30)} ${n(rx * 0.82)} ${n(ry * 0.34)}
+      Q ${n(rx * 0.84)} ${n(ry * 0.74)} ${n(rx * 0.52)} ${n(ry * 0.94)} Q ${n(rx * 0.05)} ${n(ry * 1.04)} ${n(-rx * 0.46)} ${n(ry * 0.72)}
+      C ${n(-rx * 0.86)} ${n(ry * 0.48)} ${n(-rx * 0.96)} ${n(ry * 0.14)} ${n(-rx * 0.96)} ${n(-ry * 0.16)} Z" fill="${s}" stroke="${E}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M ${n(-rx * 0.98)} ${n(-ry * 0.06)} C ${n(-rx * 1.06)} ${n(-ry * 0.78)} ${n(-rx * 0.45)} ${n(-ry * 1.08)} ${n(rx * 0.20)} ${n(-ry * 1.06)}
+      C ${n(rx * 0.68)} ${n(-ry * 1.04)} ${n(rx * 0.94)} ${n(-ry * 0.68)} ${n(rx * 0.88)} ${n(-ry * 0.36)} Q ${n(rx * 0.46)} ${n(-ry * 0.54)} ${n(rx * 0.06)} ${n(-ry * 0.36)}
+      Q ${n(-rx * 0.10)} ${n(-ry * 0.10)} ${n(-rx * 0.26)} ${n(ry * 0.12)} Q ${n(-rx * 0.62)} ${n(ry * 0.18)} ${n(-rx * 0.98)} ${n(-ry * 0.06)} Z"
+      fill="${hairCol}" stroke="${E}" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="${n(-rx * 0.18)}" cy="${n(ry * 0.14)}" rx="5.5" ry="9" fill="${s}" stroke="${E}" stroke-width="1.4"/>${faceDetails}
+  </g>`);
+
+  out.push(`<path d="${limbTubePath(HF, FK, FA, thighR, thighR * 0.96, kneeR, calfR, ankleR)}" fill="${s}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+  out.push(`<path d="${poseFootPath(FA, P.fLeg[2], footLen, ankleR)}" fill="${s}" stroke="${E}" stroke-width="1.8" stroke-linejoin="round"/>`);
+  if (st && st.bottom === 'pants') {
+    const cuff = lerpPt(FK, FA, 0.95);
+    out.push(`<path d="${limbTubePath(HF, FK, cuff, thighR + pantEase, thighR * 0.96 + pantEase, kneeR + pantEase, calfR + pantEase, ankleR + pantEase * 0.9)}" fill="${cFront}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+  }
+
+  out.push(`<path d="${limbTubePath(SHF, FE, FW, upperArmR, upperArmR * 0.98, elbowR, upperArmR * 0.88, wristR)}" fill="${s}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+  out.push(drawHand(FE, FW, s));
+  if (st && st.sleeve !== 'none') out.push(`<path d="${poseSleevePath(SHF, FE, FW, upperArmR, elbowR, wristR, st.sleeve, ease)}" fill="${cFront}" stroke="${E}" stroke-width="2.1" stroke-linejoin="round"/>`);
+
+  if (P.fx === 'speed') out.push(`<g stroke="#7FE8FF" stroke-width="2" stroke-linecap="round" opacity="0.5"><path d="M ${n(S.x - 65)} ${n(S.y + 8)} L ${n(S.x - 102)} ${n(S.y + 8)}"/><path d="M ${n(H.x - 58)} ${n(H.y)} L ${n(H.x - 95)} ${n(H.y)}"/><path d="M ${n(BA.x - 24)} ${n(BA.y + 8)} L ${n(BA.x - 60)} ${n(BA.y + 8)}"/></g>`);
+  else if (P.fx === 'impact') { const hitPt = o.pose === 'kick' ? FA : FW; out.push(`<g stroke="#F2B33D" stroke-width="2.2" stroke-linecap="round" opacity="0.75"><path d="M ${n(hitPt.x + 14)} ${n(hitPt.y - 12)} L ${n(hitPt.x + 28)} ${n(hitPt.y - 22)}"/><path d="M ${n(hitPt.x + 18)} ${n(hitPt.y)} L ${n(hitPt.x + 36)} ${n(hitPt.y)}"/><path d="M ${n(hitPt.x + 14)} ${n(hitPt.y + 12)} L ${n(hitPt.x + 28)} ${n(hitPt.y + 22)}"/></g>`); }
+  else if (P.fx === 'panic') out.push(`<g stroke="#F2B33D" stroke-width="2.2" stroke-linecap="round" opacity="0.8"><path d="M ${n(HC.x + 26)} ${n(HC.y - 28)} L ${n(HC.x + 38)} ${n(HC.y - 42)}"/><path d="M ${n(HC.x + 34)} ${n(HC.y - 14)} L ${n(HC.x + 50)} ${n(HC.y - 18)}"/><path d="M ${n(HC.x - 26)} ${n(HC.y - 32)} L ${n(HC.x - 36)} ${n(HC.y - 46)}"/></g>`);
+  else if (P.fx === 'jump') out.push(`<path d="M -28 ${GROUND_Y - 4} Q 0 ${GROUND_Y - 12} 28 ${GROUND_Y - 4}" fill="none" stroke="#7FE8FF" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.55"/>`);
+
+  const vb = o.vb || (P.lieGround ? '-225 40 450 420' : P.wide ? '-195 -20 390 480' : '-175 -20 350 480');
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`;
+}
+
+/** GHÉP HOÀN CHỈNH: hỗ trợ pose, view ('front' | 'back'), body, outfit, wear */
+function figureSVG(o) {
+  if (o.pose && o.pose !== 'stand') return poseFigureSVG(o);
+  const uid = o.id || ('f' + (++_uid));
+  const bodyInner = bodySVG({ ...o, skeleton: false }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const clo = outfitSVG(o);
+  const w = wearSVG(o, clo.svg, uid);
+  const outfitLayer = w.maskId ? `${w.defs}<g mask="url(#${w.maskId})">${clo.svg}</g>` : clo.svg;
+  return `<svg viewBox="${o.vb || '-135 -20 270 480'}" xmlns="http://www.w3.org/2000/svg">${bodyInner}${outfitLayer}${w.overlay}</svg>`;
+}
+
+const card = (label, svg, sub) =>
+  `<div class="card">${svg}<div class="cap"><b>${label}</b>${sub ? `<br><small>${sub}</small>` : ''}</div></div>`;
+
+document.getElementById('palette').innerHTML =
+  SKIN.map(p => `<div class="swatch"><span class="dot" style="background:${p.v}"></span>da <code>${p.v}</code><span class="dot" style="background:${p.sh};margin-left:6px"></span>bóng <code>${p.sh}</code></div>`).join('') +
+  CLOTH.map(c => `<div class="swatch"><span class="dot" style="background:${c.v}"></span>${c.label} <code>${c.v}</code></div>`).join('') +
+  `<div class="swatch"><span class="dot" style="background:${WEAR_COLOR.blood}"></span>máu <code>${WEAR_COLOR.blood}</code></div>
+   <div class="swatch"><span class="dot" style="background:${WEAR_COLOR.mud}"></span>bùn <code>${WEAR_COLOR.mud}</code></div>`;
+
+document.getElementById('anatomy').innerHTML =
+  bodySVG({ id:'ana', body:'average', sex:'M', view:'front', skeleton:true, vb:'-162 -20 345 480' }) +
+  `<div class="txt"><b>MẶT TRƯỚC · GIẢI PHẪU 7.5 ĐẦU</b>
+   Người lớn cao <code>7.5H</code> (390px), trẻ nhỏ <code>~5.2H</code>, đặt chân trên mặt đất chuẩn <code>y = 440</code>.<br>
+   • Cơ thang nối từ cổ xuống vai, khuỷu tay ngang <code>eo (3.0H)</code>, cổ tay ngang <code>háng (4.0H)</code>.</div>`;
+
+document.getElementById('anatomyBack').innerHTML =
+  bodySVG({ id:'anaB', body:'average', sex:'M', view:'back', skeleton:true, vb:'-162 -20 345 480' }) +
+  `<div class="txt"><b>ĐẰNG SAU · GIẢI PHẪU LƯNG</b>
+   Cùng hệ mốc <code>7.5H</code> nhìn từ phía sau (<code>view: 'back'</code>):<br>
+   • Hiện chân tóc sau gáy, đốt cổ <code>C7</code>, rãnh cột sống, <b>2 xương bả vai</b>, đường mông, nếp <b>nhượng gối</b>, <b>gân Achilles</b> và <b>gót chân</b>.</div>`;
+
+// Mục chuyên biệt: 12 biến thể nhìn từ đằng sau
+const BACK_DEMOS = [
+  ['NAM · LƯNG TRẦN',      { body:'athletic', sex:'M', view:'back', isBare:true }],
+  ['NỮ · TÓC DÀI · THUN',  { body:'slim',     sex:'F', view:'back', outfit:'tee',      cloth:6 }],
+  ['HOODIE · MŨ RỦ LƯNG',  { body:'average',  sex:'M', view:'back', outfit:'hoodie',   cloth:2 }],
+  ['SƠ MI · ĐƯỜNG CẦU VAI',{ body:'average',  sex:'M', view:'back', outfit:'shirt',    cloth:7 }],
+  ['BA LỖ · LỘ BẢ VAI',    { body:'muscular', sex:'M', view:'back', outfit:'tank',     cloth:0 }],
+  ['ÁO CHOÀNG · XẺ TÀ',    { body:'slender',  sex:'M', view:'back', outfit:'coat',     cloth:1 }],
+  ['VEST · TÚI QUẦN SAU',  { body:'broad',    sex:'M', view:'back', outfit:'suit',     cloth:0 }],
+  ['ÁO MƯA · ƯỚT',         { body:'average',  sex:'F', view:'back', outfit:'raincoat', cloth:3, wear:'wet' }],
+  ['VÁY · NỮ TÍNH',        { body:'slim',     sex:'F', view:'back', outfit:'dress',    cloth:6 }],
+  ['ĐỒ LÀM VIỆC · BÙN',    { body:'stocky',   sex:'M', view:'back', outfit:'workwear', cloth:4, wear:'mud' }],
+  ['BÉO · ÁO THUN',        { body:'obese',    sex:'M', view:'back', outfit:'tee',      cloth:5 }],
+  ['RÁCH · DÍNH MÁU SAU',  { body:'average',  sex:'M', view:'back', outfit:'shirt',    cloth:7, wear:'blood', id:'bk_blood' }],
+];
+document.getElementById('backViews').innerHTML = BACK_DEMOS.map(([l, o], i) =>
+  card(l, o.isBare ? bodySVG({ ...o, id:'bv' + i }) : figureSVG({ ...o, id:o.id || ('bv' + i) }),
+    o.isBare ? `body: ${o.body} · view: back` : `back · ${o.outfit}${o.wear ? ' · ' + o.wear : ''}`)).join('');
+
+function limbSampleSVG(kind) {
+  const isArm = kind.startsWith('arm'), bent = kind.includes('Bent') || kind.includes('Step');
+  const thin = kind.includes('Thin'), muscle = kind.includes('Muscle');
+  const k = thin ? 0.76 : muscle ? 1.32 : 1.0, skin = '#E8B48C', shadeCol = '#C78A63', edge = '#0B1017';
+  let bodyPath = '', detail = '', terminal = '';
+  if (isArm) {
+    if (!bent) {
+      const r1 = 10 * k, r2 = 7.6 * k, r3 = 8.4 * k, r4 = 5.2 * k;
+      bodyPath = `M ${n(62 - r1 * 0.9)} 16 C ${n(62 - r1 * 1.1)} 36 ${n(63 - r2 * 1.05)} 60 ${n(63 - r2)} 80 C ${n(65 - r3 * 1.02)} 96 ${n(67 - r4)} 118 ${n(68 - r4)} 136 L ${n(68 + r4)} 136 C ${n(69 + r4)} 118 ${n(69 + r3 * 1.05)} 96 ${n(63 + r2)} 80 C ${n(64 + r1 * 1.05)} 56 ${n(66 + r1 * 1.25)} 30 ${n(62 + r1 * 0.9)} 16 Z`;
+      detail = `<path d="M ${n(63 - r2 * 0.5)} 80 Q 63 83 ${n(63 + r2 * 0.5)} 80" fill="none" stroke="${shadeCol}" stroke-width="1.5" stroke-linecap="round"/>`;
+      terminal = `<path d="M ${n(68 - r4)} 136 C ${n(68 - r4 * 1.8)} 143 ${n(68 - r4 * 1.7)} 152 ${n(68 - r4 * 1.1)} 152 L ${n(68 - r4 * 0.6)} 148 L ${n(68 - r4 * 0.4)} 162 Q 68 166 ${n(68 + r4 * 0.7)} 160 C ${n(68 + r4 * 1.3)} 150 ${n(68 + r4 * 1.2)} 142 ${n(68 + r4)} 136 Z" fill="${skin}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    } else {
+      bodyPath = `M 28 20 C 28 45 34 68 38 88 C 40 96 47 97 56 94 C 72 89 88 81 104 75 L 101 65 C 86 68 70 72 54 78 C 52 58 50 38 48 20 Z`;
+      detail = `<path d="M 42 82 Q 49 79 52 75" fill="none" stroke="${shadeCol}" stroke-width="1.6" stroke-linecap="round"/>`;
+      terminal = `<path d="M 101 65 C 107 60 114 60 116 64 L 111 66 L 124 63 Q 127 67 123 72 L 104 75 Z" fill="${skin}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }
+  } else {
+    if (!bent) {
+      const tW = 14.5 * k, kW = 9.5 * k, cW = 10.8 * k, aW = 5.6 * k;
+      bodyPath = `M ${n(58 - tW)} 10 C ${n(58 - tW * 1.05)} 36 ${n(61 - kW * 1.05)} 62 ${n(61 - kW)} 80 C ${n(62 - cW * 1.06)} 96 ${n(62 - cW)} 108 ${n(62 - cW * 0.9)} 118 C ${n(63 - aW * 1.1)} 132 ${n(63 - aW)} 142 ${n(63 - aW)} 148 L ${n(63 + aW)} 148 C ${n(63 + aW)} 142 ${n(64 + cW * 0.9)} 128 ${n(62 + cW * 1.05)} 108 C ${n(63 + cW * 1.08)} 96 ${n(61 + kW)} 86 ${n(61 + kW)} 80 C ${n(62 + kW * 1.1)} 60 ${n(60 + tW * 1.05)} 34 ${n(58 + tW)} 10 Z`;
+      detail = `<path d="M ${n(61 - kW * 0.5)} 81 Q 61 85 ${n(61 + kW * 0.5)} 81" fill="none" stroke="${shadeCol}" stroke-width="1.5" stroke-linecap="round"/>`;
+      terminal = `<path d="M ${n(63 - aW)} 148 C ${n(63 - aW * 1.2)} 155 ${n(63 - aW * 1.3)} 161 ${n(63 - aW * 1.2)} 163 Q 66 166 ${n(63 + aW * 2.2)} 162 C ${n(63 + aW * 2.4)} 157 ${n(63 + aW * 1.4)} 152 ${n(63 + aW)} 148 Z" fill="${skin}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    } else {
+      bodyPath = `M 31 14 C 38 40 52 64 64 82 C 60 104 56 128 57 148 L 69 148 C 74 128 84 108 86 84 C 87 76 84 66 78 54 C 70 38 64 24 58 12 Z`;
+      detail = `<path d="M 73 78 Q 79 81 80 86" fill="none" stroke="${shadeCol}" stroke-width="1.6" stroke-linecap="round"/>`;
+      terminal = `<path d="M 57 148 L 55 162 Q 70 165 88 161 C 88 156 76 151 69 148 Z" fill="${skin}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 150 175" xmlns="http://www.w3.org/2000/svg"><path d="${bodyPath}" fill="${skin}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>${detail}${terminal}</svg>`;
+}
+
+const LIMB_DEMOS = [
+  ['TAY · DUỖI',   'armStraight'], ['TAY · GẬP',  'armBent'], ['TAY · GẦY',  'armThin'], ['TAY · CƠ BẮP',  'armMuscle'],
+  ['CHÂN · ĐỨNG',  'legStraight'], ['CHÂN · BƯỚC','legStep'], ['CHÂN · GẦY', 'legThin'], ['CHÂN · CƠ BẮP', 'legMuscle'],
+];
+document.getElementById('limbs').innerHTML = LIMB_DEMOS.map(([label, key]) =>
+  card(label, limbSampleSVG(key), key.startsWith('arm') ? 'vai · khuỷu · cổ tay' : 'háng · gối · cổ chân')).join('');
+
+document.getElementById('poses').innerHTML = Object.entries(POSES).map(([k, p], i) =>
+  card(p.label, figureSVG({
+    id:'pose' + i, pose:k,
+    body:(k === 'punch' || k === 'kick') ? 'athletic' : 'average',
+    outfit:k === 'jump' ? 'tee' : k === 'sit' ? 'shirt' : k === 'panic' ? 'hoodie' : 'tee',
+    cloth:(i % 5) + 1, sex:['cheer', 'jump', 'sit'].includes(k) ? 'F' : 'M'
+  }), `pose: ${k} · ${p.sub}`)).join('');
+
+const COMBOS = [
+  ['LỰC LƯỢNG · ĐẤM · RÁCH MÁU',   { body:'muscular', outfit:'jacket',   wear:'blood',    pose:'punch', cloth:0, sex:'M', id:'c0' }],
+  ['NỮ · CHẠY · ÁO MƯA LẤM BẨN',  { body:'slim',     outfit:'raincoat', wear:'dirty',    pose:'run',   cloth:3, sex:'F', id:'c1' }],
+  ['HOẢNG SỢ · ĐỒ RÁCH MÁU',      { body:'average',  outfit:'shirt',    wear:'blood',    pose:'panic', cloth:7, sex:'M', id:'c2' }],
+  ['TRẺ NHỎ · NHẢY · THUN RÁCH',  { body:'child',    outfit:'tee',      wear:'torn',     pose:'jump',  cloth:6, sex:'F', id:'c3' }],
+  ['NGƯỜI GIÀ · CÚI · SƠ MI NHĂN',{ body:'elderly',  outfit:'shirt',    wear:'wrinkled', pose:'bend',  cloth:5, sex:'M', id:'c4' }],
+  ['QUỲ · ĐỒ LÀM VIỆC BÙN ĐẤT',   { body:'broad',    outfit:'workwear', wear:'mud',      pose:'kneel', cloth:4, sex:'M', id:'c5' }],
+  ['THỂ THAO · ĐÁ CAO · HOODIE',  { body:'athletic', outfit:'hoodie',   wear:'sweaty',   pose:'kick',  cloth:2, sex:'M', id:'c6' }],
+  ['NẰM GỤC · VEST DÍNH MÁU',     { body:'average',  outfit:'suit',     wear:'blood',    pose:'lie',   cloth:0, sex:'M', id:'c7' }],
+];
+
+function renderViewDependentGrids(view) {
+  document.getElementById('bodies').innerHTML = Object.entries(BODIES).map(([k, b], i) =>
+    card(b.label, figureSVG({
+      id:'b_' + view + '_' + i, body:k, view,
+      outfit:(k === 'child' || k === 'teen') ? 'tee' : 'shirt',
+      wear:'clean', cloth:k === 'muscular' ? 0 : 1, sex:['child', 'teen'].includes(k) ? 'F' : 'M'
+    }), `body: ${k} · ${b.heads}H · ${view}`)).join('');
+
+  document.getElementById('statures').innerHTML = Object.entries(STATURES).map(([k, s], i) =>
+    card(s.label, figureSVG({ id:'st_' + view + '_' + i, body:s.body, stature:k, view, outfit:'tee', wear:'clean', cloth:2, sex:'M' }),
+      `stature: ${k} · thân ${s.torso}× · chân ${s.legs}×`)).join('');
+
+  document.getElementById('outfits').innerHTML = Object.entries(OUTFITS).map(([k, st], i) =>
+    card(st.label, figureSVG({ id:'o_' + view + '_' + i, body:'average', outfit:k, view, wear:'clean', cloth:i % CLOTH.length, sex:['dress'].includes(k) ? 'F' : 'M' }),
+      `outfit: ${k} · tay ${st.sleeve} · ${view}`)).join('');
+
+  document.getElementById('wear').innerHTML = WEARS.map(([l, w], i) =>
+    card(l, figureSVG({ id:'wear_' + view + '_' + i, body:'average', outfit:'jacket', view, wear:w, cloth:1, sex:'M' }), `wear: ${w} · ${view}`)).join('');
+
+  document.getElementById('combos').innerHTML = COMBOS.map(([l, o], i) =>
+    card(l, figureSVG({ ...o, id:'c_' + view + '_' + i }), `${o.pose} · ${o.body} · ${o.outfit} · ${o.wear}`)).join('');
+}
+
+renderViewDependentGrids(GLOBAL_VIEW);
+
+document.getElementById('viewToggle').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-v]');
+  if (!btn) return;
+  GLOBAL_VIEW = btn.dataset.v;
+  document.querySelectorAll('#viewToggle button').forEach(b => b.classList.toggle('active', b === btn));
+  renderViewDependentGrids(GLOBAL_VIEW);
+});
+</script>
+</body>
+</html>

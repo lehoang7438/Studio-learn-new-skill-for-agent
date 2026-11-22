@@ -143,7 +143,7 @@ review). `--force` vẫn là legacy = **cả hai**. Không sửa file trong `out
 Static check không thấy được tay/chân đổi dáng. Ghép 4 khung (ngoài xe / trong xe / cận mặt / tay cầm
 đồ) rồi trả lời:
 
-- [ ] Cùng `renderer` trong mọi cảnh (không trộn `Hero` và `FlatHero`).
+- [ ] Cùng renderer trong mọi cảnh (chỉ dùng `BodyHero`).
 - [ ] Tay: cùng kiểu (mitten/5 ngón), cùng màu, không đổi ngầm giữa ngoài xe và trong xe.
 - [ ] Chân/giày: cùng dáng, cùng màu, chạm đất cùng một đường (metrics chung).
 - [ ] Silhouette: vai/hông/độ dài tay không đổi giữa các cảnh; đổi pose không đổi tỉ lệ.

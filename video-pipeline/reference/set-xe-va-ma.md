@@ -55,6 +55,11 @@ Không có prompt nào cứu được một cái ghế có người ngồi sai c
 
 ## 4. Bàn tay & cầm nắm
 
+> **Cập nhật T06:** cho cảnh lái có người ngồi (`DriverAtWheel`, `faceDread`) dùng **nắm tay một cục**
+> (`wheelWrapHandBody`) + cánh tay một silhouette (`armSilhouette`, `DriverArm cleanCollar`). Đoạn dưới
+> về `WheelHand` 4 ngón là của POV/góc cũ; đừng áp cho T06. Công thức và số đo mới:
+> `reference/character-anatomy.md`.
+
 **Cầm vô lăng (`WheelHand`)** — dựng quanh **điểm neo của rig** (`flatHandL/R(pose)`), không bao giờ đặt
 bằng số đoán: tay sẽ tự bám đúng đầu cánh tay ở mọi pose.
 

@@ -189,7 +189,7 @@ export const Mirror: React.FC<{ t: number; occupant?: 'none' | 'woman' | 'hung';
   h = 108,
 }) => (
   <g>
-    <rect x={x + w / 2 - 7} y={0} width={14} height={y + 6} fill="#060A10" />
+    <rect x={x + w / 2 - 7} y={Math.min(0, y + 6)} width={14} height={Math.abs(y + 6)} fill="#060A10" />
     <rect x={x - 8} y={y - 8} width={w + 16} height={h + 16} rx={14} fill="#0A121C" stroke="#1A2838" strokeWidth={3} />
     <rect x={x} y={y} width={w} height={h} rx={8} fill="#071018" />
     <g clipPath={`url(#mirClip${x})`}>

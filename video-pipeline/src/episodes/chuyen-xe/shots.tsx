@@ -1,6 +1,6 @@
 import React from 'react';
-import { basePose, CHARACTERS, FlatHero, flatHandL, flatHandR, Pose, ShotProps, push } from '../../engine';
-import { BackOfDriver, BigMirror, BikeLying, BloodDrop, CabinV, Clock, DashcamHud, DashcamRearEmpty, DriverAtWheel, Mirror, MirrorV, PhoneHeld, RadioPanel, RoadV, TaxiSide, TV, VideoNoise, Wheel, PovWheelHands, WomanInGlass } from '../../engine/taxi';
+import { basePose, CHARACTERS, Pose, ShotProps, push } from '../../engine';
+import { BackOfDriver, BigMirror, BikeLying, CabinV, CABIN_HAND_SCALE, CABIN_WHEEL, Clock, DashcamHud, DashcamRearEmpty, DriverAtWheel, MirrorV, PhoneGripHand, PhoneHeld, RoadV, TaxiSide, TV, VideoNoise, PovWheelHands, TwistDialHand, WomanInGlass } from '../../engine/taxi';
 
 
 // "CHUYẾN XE KHÔNG CÓ KHÁCH" — 33 shots, 540s, 1080x1920.
@@ -19,9 +19,11 @@ export const T03: React.FC<ShotProps> = ({ t, len }) => {
     <g transform={push(t, len, 1.0, 1.025)}>
       <RoadV t={t} rain={0.7} speed={0.35} lamps={3} />
       <CabinV t={t} speed={0.35} wheel={Math.sin(t / 38) * 2} />
-      <PovWheelHands look={CHARACTERS.hung.look} t={t} />
-      {/* the near rim passes in front of the palms */}
-      <path d="M 620 1280 A 340 150 0 0 1 1300 1280" stroke="#1B2838" strokeWidth={40} fill="none" strokeLinecap="round" />
+      {/* near rim sits BELOW the hands: the grip must read on top of the wheel, not behind it */}
+      <g transform={`translate(${CABIN_WHEEL.cx} ${CABIN_WHEEL.cy}) rotate(${Math.sin(t / 38) * 2})`}>
+        <path d={`M ${-CABIN_WHEEL.rx} 0 A ${CABIN_WHEEL.rx} ${CABIN_WHEEL.ry} 0 0 1 ${CABIN_WHEEL.rx} 0`} stroke="#1B2838" strokeWidth={40} fill="none" strokeLinecap="round" />
+      </g>
+      <PovWheelHands look={CHARACTERS.hung.look} t={t} wheel={Math.sin(t / 38) * 2} />
       <Clock text="23:34" x={1290} y={1178} />
       <MirrorV t={t} occupant="none" />
       {/* blood: a smear at the very front of the lens, out of focus, running down from the brow */}
@@ -62,31 +64,17 @@ export const T04: React.FC<ShotProps> = ({ t, len }) => {
       {/* tuning slot */}
       <rect x={470} y={170} width={620} height={12} rx={6} fill="#050A11" stroke="#16283A" strokeWidth={2} />
       <rect x={560} y={172} width={70} height={8} rx={4} fill="#3C5A78" />
-      {/* the knob: small enough to sit inside the pinch */}
-      <circle cx={1094} cy={566} r={78} fill="#0A1524" stroke="#3A5773" strokeWidth={5} />
-      <circle cx={1094} cy={566} r={56} fill="#0D1A28" stroke="#5C7A96" strokeWidth={2} />
-      <circle cx={1094} cy={566} r={56} fill="none" stroke="#8FB4D6" strokeWidth={1.5} opacity={0.35} />
-      <rect x={1088} y={524} width={12} height={26} rx={6} fill="#A8C4DC" opacity={0.75} transform={`rotate(${Math.min(40, t * 0.8)} 1094 566)`} />
-      {/* left hand: index and thumb bow into a C whose hole holds the knob; three fingers up */}
+      {/* VẶN NÚM · DIAL — action mới của sheet: 4 ngón gập sâu quanh núm, núm nằm dưới đầu ngón.
+          Bán kính/góc/xoay ngón lấy từ DIAL_TWIST_ACTION, màu từ HandSpec của Hùng. */}
       <g transform={`translate(0 ${Math.sin(t / 40) * 2})`}>
-        {/* forearm running out of the bottom-left frame edge, with a sleeve */}
-        <path d="M 900 700 Q 760 900 700 1080 L 640 1380 L 420 1420 L 420 1500 L 760 1480 Q 860 1200 960 1020 Z" fill="#10141B" />
-        <path d="M 700 1080 L 640 1380 L 420 1420 L 420 1340 L 660 1320 Q 780 1200 830 1060 Z" fill="#0B0F14" opacity={0.55} />
-        {/* wrist */}
-        <path d="M 872 640 L 796 840" stroke="#B47A55" strokeWidth={92} strokeLinecap="round" />
-        {/* back of the hand */}
-        <path d="M 878 468 q 74 -22 116 42 q 32 54 -2 102 q -44 44 -104 18 q -44 -32 -34 -96 q 8 -50 24 -66 Z" fill="#C98E68" />
-        {/* three fingers, raised and slightly curved */}
-        <path d="M 866 530 Q 890 440 874 356" stroke="#C98E68" strokeWidth={34} strokeLinecap="round" fill="none" />
-        <path d="M 900 526 Q 930 432 920 344" stroke="#C98E68" strokeWidth={34} strokeLinecap="round" fill="none" />
-        <path d="M 932 528 Q 972 452 960 366" stroke="#C98E68" strokeWidth={34} strokeLinecap="round" fill="none" />
-        <path d="M 860 350 q 14 -6 28 -2 M 906 338 q 14 -6 28 -2 M 946 360 q 12 -6 26 -2" stroke="#B47A55" strokeWidth={3} fill="none" opacity={0.3} />
-        {/* index: curves over, tip resting on the knob's top edge only */}
-        <path d="M 962 486 Q 1044 468 1096 512" stroke="#C98E68" strokeWidth={36} fill="none" strokeLinecap="round" />
-        {/* thumb: curves up, tip resting near the middle of the knob — it does not wrap it */}
-        <path d="M 946 638 Q 1022 642 1082 590" stroke="#B47A55" strokeWidth={38} fill="none" strokeLinecap="round" />
-        {/* knuckle creases */}
-        <path d="M 986 500 q -10 34 -6 60 M 940 560 q 22 -6 40 8" stroke="#A96E4A" strokeWidth={4} fill="none" opacity={0.45} />
+        <TwistDialHand
+          x={1094}
+          y={566}
+          look={CHARACTERS.hung.look}
+          s={1.5}
+          rot={12}
+          turn={Math.min(40, t * 0.8)}
+        />
       </g>
       {/* the rest of the dash below the unit */}
       <rect x={420} y={1140} width={1080} height={360} fill="#070C13" />
@@ -103,9 +91,11 @@ export const T05: React.FC<ShotProps> = ({ t, len }) => (
   <g transform={push(t, len, 1.0, 1.045)}>
     <RoadV t={t} rain={0.55} speed={0.3} lamps={2} />
     <CabinV t={t} speed={0.3} wheel={Math.sin(t / 40) * 1.5} />
-    <PovWheelHands look={CHARACTERS.hung.look} t={t} />
-    {/* the near rim passes in front of the palms */}
-    <path d="M 620 1280 A 340 150 0 0 1 1300 1280" stroke="#1B2838" strokeWidth={40} fill="none" strokeLinecap="round" />
+    {/* near rim sits BELOW the hands: the grip must read on top of the wheel, not behind it */}
+    <g transform={`translate(${CABIN_WHEEL.cx} ${CABIN_WHEEL.cy}) rotate(${Math.sin(t / 40) * 1.5})`}>
+      <path d={`M ${-CABIN_WHEEL.rx} 0 A ${CABIN_WHEEL.rx} ${CABIN_WHEEL.ry} 0 0 1 ${CABIN_WHEEL.rx} 0`} stroke="#1B2838" strokeWidth={40} fill="none" strokeLinecap="round" />
+    </g>
+    <PovWheelHands look={CHARACTERS.hung.look} t={t} wheel={Math.sin(t / 40) * 1.5} />
     <BigMirror t={t} occupant="woman" />
     <Clock text="23:34" x={1290} y={1178} />
   </g>
@@ -196,11 +186,11 @@ export const T06: React.FC<ShotProps> = ({ t, len }) => {
     ...basePose,
     x: 960,
     y: 800,
-    scale: 3.5,
+    scale: 5.0,
     facing: 1,
     yaw: -0.2 + turn * 0.4,
     look: -0.4,
-    expr: 'neutral',
+    expr: 'worried',
     armL: { a: 8, b: -18 },
     armR: { a: 6, b: -20 },
     legL: { a: 4, b: 2 },
@@ -228,10 +218,17 @@ export const T06: React.FC<ShotProps> = ({ t, len }) => {
           pose={pose}
           look={{ ...CHARACTERS.hung.look, browStraight: true }}
           light={{ x: 0.12, y: -0.3, rim: 0.28, shade: 0.26, warm: '#FFE7C2' }}
+          wheelFromBody
+          gripAngle={30}
+          thumbsInward
+          handS={CABIN_HAND_SCALE}
+          faceDread
+          faceAge="adult"
+          tornTone="#C24A3E"
+          quietBackLeft
         />
-        <path d="M 934 104 l 44 12" stroke="#B3261E" strokeWidth={8} strokeLinecap="round" />
       </g>
-      <rect x={420} y={1250} width={1080} height={700} fill="#070C13" />
+      <rect x={420} y={1380} width={1080} height={700} fill="#070C13" />
     </g>
   );
 };
@@ -244,7 +241,7 @@ export const T07: React.FC<ShotProps> = ({ t, len }) => (
     {/* the mirror, and his eyes in it: for once he is the one being looked back at */}
     <BigMirror t={t} occupant="hung" x={760} y={-220} w={560} h={250} />
     {/* his two hands on the rim, seen over his shoulder */}
-    <PovWheelHands look={CHARACTERS.hung.look} t={t} />
+    <PovWheelHands look={CHARACTERS.hung.look} t={t} wheel={Math.sin(t / 44) * 1.6} />
     {/* and him between us and the road: no face, only the back of the head and the shoulders */}
     <BackOfDriver x={980} y={1300} s={1.02} />
   </g>
@@ -293,48 +290,12 @@ export const T10: React.FC<ShotProps> = ({ t, len }) => {
         <text x={206} y={526} fontFamily="ui-monospace, Consolas, monospace" fontSize={16} fill="#E24B3B" opacity={0.85}>REC</text>
         <rect x={54} y={590} width={274} height={64} rx={32} fill={tap ? '#163048' : '#0C1A28'} stroke="#2A4A66" strokeWidth={2} />
         <text x={191} y={630} textAnchor="middle" fontFamily="ui-monospace, Consolas, monospace" fontSize={24} fill="#EAF4FF" opacity={0.95}>MỞ VIDEO</text>
-        {/* thumb reaching to tap */}
-        <g transform={`translate(${tap ? 210 : 250} ${tap ? 610 : 700}) rotate(-18)`} opacity={0.85}>
-          <ellipse cx={0} cy={0} rx={34} ry={22} fill="#9B7656" />
-        </g>
         <VideoNoise w={382} h={787} t={t} o={0.6} />
       </PhoneHeld>
 
-      {/* left hand holding the phone: 4 fingers along the left edge, thumb on the right side tapping */}
-      <g transform="translate(720 280) rotate(-6)" opacity={fade}>
-        {/* forearm and sleeve coming in from bottom-left */}
-        <path d="M -60 940 L 70 760 L 120 800 L 10 960 Z" fill="#181C24" />
-        <rect x={44} y={748} width={88} height={16} rx={8} fill="#0D1117" />
-        <path d="M 10 900 L 74 770 L 112 800 L 62 920 Z" fill="#C08A63" opacity={0.95} />
-
-        {/* palm behind/under the phone, left side */}
-        <path d="M 8 640 q 28 -40 70 -18 q 18 70 -8 150 q -44 24 -84 -8 q -10 -54 22 -124 Z" fill="#C08A63" />
-        <path d="M 18 650 q 20 -24 46 -8 q 10 54 -8 120 q -28 14 -52 -8 Z" fill="#A67150" opacity={0.18} />
-
-        {/* 4 fingers wrapped over the left edge of the phone (index at top) */}
-        {[0, 1, 2, 3].map((i) => {
-          const y = 320 + i * 92;
-          const len = 84 - Math.abs(i - 1.4) * 10;
-          const tip = 14 + i * 2;
-          return (
-            <g key={i} transform={`translate(6 ${y})`}>
-              <rect x={-34} y={-20} width={len} height={40} rx={20} fill="#C08A63" />
-              <rect x={-30} y={-14} width={Math.max(20, len - 34)} height={28} rx={14} fill="#D4A07A" opacity={0.16} />
-              <ellipse cx={-30} cy={0} rx={tip} ry={18} fill="#C08A63" />
-              {/* knuckles/torn red skin catching cold screen light */}
-              <path d={`M ${len - 56} -8 l 16 6 l -5 10 l -14 -5 Z`} fill="#B3261E" opacity={0.9} />
-              <path d={`M ${len - 38} 0 l 12 -2`} stroke="#7A1410" strokeWidth={2.2} strokeLinecap="round" opacity={0.75} />
-              <path d={`M ${len - 54} -10 l 14 5`} stroke="#E8F8FF" strokeWidth={1.6} strokeLinecap="round" opacity={0.2} />
-            </g>
-          );
-        })}
-
-        {/* thumb on the right side of the phone, reaching to tap */}
-        <g transform={`translate(${tap ? 392 : 418} ${tap ? 630 : 690}) rotate(${tap ? -18 : -8})`}>
-          <rect x={-20} y={-72} width={40} height={124} rx={20} fill="#C08A63" />
-          <rect x={-14} y={-58} width={14} height={72} rx={7} fill="#A67150" opacity={0.18} />
-          <ellipse cx={0} cy={-66} rx={18} ry={16} fill="#D4A07A" opacity={0.22} />
-        </g>
+      {/* one hand, one palette: the phone grip is part of the character contract, not shot-local hex */}
+      <g opacity={fade}>
+        <PhoneGripHand x={720} y={280} w={420} rot={-6} look={CHARACTERS.hung.look} tap={tap === 1} />
       </g>
     </g>
   );
@@ -495,14 +456,16 @@ export const T13: React.FC<ShotProps> = ({ t, len }) => {
           pose={{ ...hung, x: 980, y: 760, scale: 3.3, yaw: 0.05, look: 0.7, expr: 'neutral', armL: { a: 22, b: 55 }, armR: { a: 20, b: 55 } }}
           look={{ ...CHARACTERS.hung.look, browStraight: true }}
           light={{ x: -0.2, y: 0.6, rim: 0.18, shade: 0.3, warm: '#7FE8FF' }}
+          hands="none"
           torn
         />
-        {/* phone in his hands, blue-white light on his face/chest */}
+        {/* phone in HIS hands — same Look as the body, no floating rectangle */}
         <g transform="translate(910 980) rotate(-8)">
           <rect width={120} height={210} rx={14} fill="#0A0E14" stroke="#1A2636" strokeWidth={3} />
           <rect x={8} y={8} width={104} height={194} rx={10} fill="#7FE8FF" opacity={0.85} />
           <rect x={8} y={8} width={104} height={194} rx={10} fill="#0C2234" opacity={0.35} />
         </g>
+        <PhoneGripHand x={910} y={980} w={120} h={210} rot={-8} look={CHARACTERS.hung.look} />
         <ellipse cx={960} cy={900} rx={180} ry={140} fill="#7FE8FF" opacity={0.08} />
       </g>
       <rect x={420} y={1280} width={1080} height={700} fill="#060A10" />
@@ -681,7 +644,7 @@ export const T17: React.FC<ShotProps> = ({ t, len }) => (
 
     <CabinV t={t} speed={0.02} wheel={-2} wipers={0} />
     <MirrorV t={t} occupant="woman" />
-    <PovWheelHands look={CHARACTERS.hung.look} rimTilt={10} />
+    <PovWheelHands look={CHARACTERS.hung.look} rimTilt={10} wheel={-2} />
   </g>
 );
 

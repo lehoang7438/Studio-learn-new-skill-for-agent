@@ -59,7 +59,7 @@ export const CHARACTERS = {
   nam: {
     id: 'nam',
     name: 'NAM',
-    renderer: 'flat',      // bắt buộc — khoá cho toàn phim, không đổi giữa cảnh
+    renderer: 'rig',       // bắt buộc — khoá cho toàn phim, không đổi giữa cảnh
     note: '17 tuổi · tóc rối · mắt tròn · áo thun cam · quần bò',
     look: {
       skin: '#DFAE83', skinShade: '#C68F63', hand: '#DFAE83', arm: '#DFAE83',
@@ -67,8 +67,8 @@ export const CHARACTERS = {
       limb: '#33414F', leg: '#33414F',
       line: '#2A1C1A', shoe: '#DDD2B8', face: '#2B1D1B', hair: '#3A2520',
       extra: 'messy',        // kiểu tóc
-      armLen: 1.15,          // FlatHero: dài tay hơn một chút
-      // eyes/sleeve/brow/noHandR là field của Hero — đưa vào đây cũng bị FlatHero bỏ qua
+      armLen: 1.15,          // chỉ còn đối chiếu tay cầm vô lăng (hand3d)
+      // face/hair/extra do face.tsx đọc; eyes/sleeve/brow là field lịch sử
     },
     palette: [
       { hex: '#DFAE83', use: 'da' },
@@ -82,25 +82,18 @@ export const CHARACTERS = {
 } satisfies Record<string, CharSpec>;
 ```
 
-`Look` là hợp đồng màu + hình. **Không phải field nào cũng được cả hai rig nghe** — cột Renderer ở bảng
-dưới là nơi duy nhất cần tin (nguồn sự thật: `src/engine/look.ts` → `LOOK_SUPPORT` /
-`unsupportedLookFields(look, renderer)`).
+`Look` là hợp đồng màu + hình. Bảng dưới là nơi cần tin (nguồn sự thật: `src/engine/look.ts` → `LOOK_SUPPORT` / `unsupportedLookFields(look, renderer)`).
 
-| Khoá | Giá trị | Tác dụng | Renderer |
-|---|---|---|---|
-| `eyes` | `'dot' \| 'round'` | mắt chấm hay mắt tròn có lòng trắng | Hero |
-| `sleeve` | 0–0.9 | tay áo ngắn của áo thun | Hero |
-| `brow` | 0–1 | lông mày cho biểu cảm trung tính | Hero |
-| `noHandR` | bool | cụt tay phải (không vẽ mitten) | Hero |
-| `armLen` | số (1 = mặc định) | dài tay cầm vô lăng (~1.3) | FlatHero |
-| `armW` | số (1 = mặc định) | độ dày cánh tay | FlatHero |
-| `headR`, `longFace` | số / bool | đầu tròn hay mặt dài (người già) | FlatHero |
-| `browStraight` | bool | lông mày thẳng (tài xế mệt) | FlatHero |
-| `arm` / `leg` | hex | tay trần + quần bò khác màu (mặc định dùng `limb`) | cả hai |
-| `glassesStyle` | `'shade' \| 'clear'` | kính râm, hay gọng mảnh | cả hai |
-| `extra` | `'messy' \| 'slick' \| …` | kiểu tóc (tên kiểu khác nhau giữa hai rig) | cả hai |
+| Khoá | Giá trị | Tác dụng |
+|---|---|---|
+| `skin`, `skinShade`, `hair`, `line` | hex | da/tóc/viền — `body.tsx` + `face.tsx` |
+| `jacket`, `jacketShade` | hex | áo — `body.tsx` |
+| `hand` | hex | màu tay — `handSpecFor(look)` |
+| `extra` | `'messy' \| 'slick' \| …` | kiểu tóc (26 kiểu trong `face.tsx`) |
+| `glassesStyle` | `'shade' \| 'clear'` | gọng kính |
+| `armLen`, `armW`, `headR`, `longFace`, `browStraight`, `eyes`, `sleeve`, `brow`, `noHandR` | — | field lịch sử, renderer v2 bỏ qua |
 
-Gõ field sai renderer → field bị bỏ qua mà không báo lỗi ảnh; chạy `python video.py contract <slug>`
+Gõ field không được hỗ trợ → field bị bỏ qua mà không báo lỗi ảnh; chạy `python video.py contract <slug>`
 trước `review` để bắt sớm.
 
 ---
@@ -124,28 +117,13 @@ hỏi "nhân vật này là ai?", spec chưa xong.
 
 ---
 
-## 5. Hai rig, một `Pose` — nhưng KHÔNG cùng hình học
+## 5. Một renderer, một `Pose`
 
-| Rig | Dùng cho | Metrics (nguồn: `metrics.ts`) | Nét |
-|---|---|---|---|
-| `Hero` (`rig.tsx`) | phim chalkboard, kinh dị, silhouette | đùi **72**, chân **140**, vai **42**, hông **17**, `HEAD.r` 62 | đầu tròn, tay chân nét, viền đen |
-| `FlatHero` (`flat.tsx`) | nhân vật tham chiếu kiểu phẳng | đùi **88**, chân **172**, vai **68**, hông **24**, `headR` 58 | khối tô kín, không viền, tay áo, mắt tròn |
+`BodyHero` là renderer duy nhất: thân v2 (`body.tsx`), mặt v2 (`face.tsx`) và tay v2 (`hand3d.tsx`).
+Mọi nhân vật nhận cùng một `Pose`; khác nhau ở `look` (palette) + `shape/age/expr/hairStyle` của mặt.
+`renderer` vẫn là field bắt buộc trong spec và phải khoá cho **toàn bộ phim** — một nhân vật không được đổi renderer giữa các cảnh.
 
-| Field của `Look` | Hero | FlatHero |
-|---|---|---|
-| `sleeve`, `eyes`, `brow`, `noHandR` | có | bỏ qua |
-| `armLen`, `armW`, `headR`, `longFace`, `browStraight` | bỏ qua | có |
-
-Cả hai nhận **cùng một `Pose`** (`walkPose`, prop gắn tay vẫn dùng được), nhưng cùng một spec mà đổi
-renderer thì đổi **silhouette, độ dài tay/chân, độ rộng vai/hông** và cả tập field được nghe. Vì vậy
-`renderer` là field bắt buộc trong spec và phải khoá cho **toàn bộ phim**: một nhân vật không được dùng
-hai renderer ở hai cảnh. Nhân vật phẳng **không** dùng `Hero` — sẽ ra "stick figure" và lệch ảnh.
-
-Số đo giờ chỉ có **một nguồn**: `src/engine/metrics.ts` (`BODY_METRICS.rig`, `BODY_METRICS.flat`,
-`jointsFor`, `handAnchors`, `toWorld`, `handL`/`handR`, `HEAD`, `turnWidth`, `limbSpread`,
-`FLAT_LEG_LEN`, `FLAT_METRICS`). `rig.tsx` và `flat.tsx` import lại, không tự định nghĩa hằng số nữa.
-Field nào thuộc renderer nào nằm ở `src/engine/look.ts`. Chạy `python video.py contract <slug>`
-trước review để bắt metrics định nghĩa lại / field không được hỗ trợ / tay gõ hex cứng.
+Số đo nằm ở **một nguồn**: `src/engine/metrics.ts` (`BODY_METRICS`, `jointsFor`, `handAnchors`, `toWorld`, `handL`/`handR`, `HEAD`, `turnWidth`, `limbSpread`, `FLAT_*` để đối chiếu). `rig.tsx` và `body.tsx` import lại, không tự định nghĩa hằng số nữa. Field được hỗ trợ nằm ở `src/engine/look.ts`. Chạy `python video.py contract <slug>` trước review để bắt metrics định nghĩa lại / field không được hỗ trợ / tay gõ hex cứng.
 Chi tiết hợp đồng cơ thể: `reference/continuity.md`.
 
 ---
@@ -191,49 +169,16 @@ type PropAnchor = {
 
 ---
 
-## 6B. Ánh sáng trên khối phẳng
+## 6B. Ánh sáng
 
-Mỗi cảnh truyền **một hướng sáng** cho `FlatHero`; rig tự vẽ viền sáng ở phía được chiếu và
-mảng bóng mờ ở phía khuất — không cần gradient thủ công trong shot. Đây cũng là ánh sáng của
-**SceneLock**: cùng một object light cho set + nhân vật + prop, không để set tự gradient riêng
-(`reference/continuity.md` §3).
+`BodyHero` giữ prop `light` để shot cũ không phải sửa, nhưng prop này là **no-op**: renderer v2 tự vẽ mặt/tóc bằng gradient riêng. Ánh sáng của cảnh do `SceneLock` và set (overlay, LightPool, rim filter) quyết định — không gõ gradient thủ công vào shot.
 
-```tsx
-<FlatHero
-  pose={pose}
-  look={LOOK}
-  light={{ x: -0.8, y: -0.35, rim: 0.75, shade: 0.5, warm: '#D7E8DE' }}
-/>
-```
-
-| Khoá | Ý nghĩa |
+| Cảnh | Cách làm |
 |---|---|
-| `x`, `y` | hướng nguồn sáng, −1..1 (âm = trái/trên). `0,0` = phẳng hoàn toàn |
-| `rim` | độ mạnh viền sáng trên mép được chiếu (0..1) |
-| `shade` | độ đậm mảng bóng ở phía khuất (0..1) |
-| `warm` | màu ánh sáng (đèn hành lang xanh nhạt, cabin xanh lạnh, trăng xanh nhạt) |
+| Hành lang / cabin / boong | set vẽ light pool + overlay; nhân vật dùng `rimId` nếu cần viền |
+| Bảng nhân vật | nền studio trung tính, không rim |
 
-Nguyên tắc để không thành "hình dán" (sticker):
-
-1. **Một hướng cho cả cảnh.** Đèn ở đâu thì viền sáng ở đó; mặt, tóc, áo, quần cùng một phía.
-2. **Viền mỏng hơn bóng.** Rim chỉ 3–7 px (theo scale), opacity ~0.5–0.8; bóng là mảng mờ rộng,
-   không phải đường kẻ.
-3. **Terminator mềm.** Bóng đi từ 0 → 0.5 → 0.7 qua 3 stop; không cắt nửa mặt bằng một đường cứng.
-4. **Tóc cũng bắt sáng**, nhưng mảnh hơn da (3.5 px, opacity 0.55), nếu không sẽ thành viền đen.
-5. **Đừng nhân đôi bóng**: cảnh đã có overlay tối thì hạ `shade` hoặc hạ overlay, tránh nhân vật
-   tối hơn cả nền.
-6. **Chân đế**: bóng đổ dưới chân vẫn là ellipse mờ ở đáy, không phụ thuộc hướng sáng.
-
-Bảng hướng sáng dùng trong repo:
-
-| Cảnh | `x,y` | `warm` | Ghi chú |
-|---|---|---|---|
-| Hành lang (S2, S3) | `-0.8,-0.35` | `#D7E8DE` | cửa sổ bên trái |
-| Cabin tàu, ông khách | `0.75,-0.4` | `#BFD9FF` | cửa sổ bên phải |
-| Boong phà đêm | `0.65,-0.55` | `#DCE8FF` | trăng bên phải |
-| Bảng nhân vật | `-0.55,-0.5` | `#FFF4E0` | studio trung tính |
-
----
+Nguyên tắc: **một hướng cho cả cảnh**, rim mỏng hơn bóng, terminator mềm, tóc bắt sáng mảnh hơn da, không nhân đôi bóng, bóng đổ dưới chân vẫn là ellipse mờ ở đáy.
 
 ## 7. Prompt ảnh tham chiếu (image-to-image)
 
@@ -262,10 +207,10 @@ Luật: **mỗi lần đổi seed là một lần đổi mặt.** Ghi seed vào 
 | Mỗi cảnh một sắc áo | màu viết tay trong shot | đưa hết vào `look` |
 | Mắt to nhỏ khác nhau | đổi `scale` nhưng giữ `headR` | `headR` là của spec, không sửa theo cảnh |
 | Tóc dài ra ở cảnh nghiêng | chỉ vẽ tóc ở mặt trước | kiểm tra góc nghiêng trên sheet |
-| Nhân vật "AI" hoá 3D | render ảnh thật thay vì vẽ | dùng `FlatHero`, ảnh chỉ để tham chiếu |
-| Cổ dài/ngắn khác nhau | sửa `HEAD` trong rig | sửa `longFace`/`headR` trong spec |
+| Nhân vật "AI" hoá 3D | render ảnh thật thay vì vẽ | dùng `BodyHero`, ảnh chỉ để tham chiếu |
+| Cổ dài/ngắn khác nhau | sửa `HEAD` trong rig | chỉnh `body`/`stature` trong spec |
 | Tay mitten ngoài xe / tay 5 ngón trong xe | mỗi shot vẽ tay riêng, không có `HandSpec` | một `HandSpec` trong Body Lock; cấm hex; so G3 continuity strip |
-| Cùng phim dùng 2 renderer | copy shot từ episode khác | khoá `renderer` trong spec; `contract` + so G0/G4 |
+| Shot lẫn renderer cũ | copy shot từ episode khác | chỉ dùng `BodyHero`; `contract` + so G0/G4 |
 
 ---
 

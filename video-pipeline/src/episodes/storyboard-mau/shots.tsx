@@ -3,8 +3,8 @@ import {
   Cabin,
   ChoiceCard,
   Crowd,
+  BodyHero,
   EyesInDark,
-  Hero,
   Hud,
   LightPool,
   LightSwitch,
@@ -87,7 +87,7 @@ export const S2: React.FC<ShotProps> = ({ t, len }) => {
       <NightSea id="b2" t={t} rain={0.7} fog={0.55} moon={false} />
       <LightPool x={960} y={700} r={620} o={0.14} />
       <Deck y={1160} />
-      <Hero pose={pose} look={CAPTAIN} rimId="rimBlue" />
+      <BodyHero pose={pose} look={CAPTAIN} rimId="rimBlue" />
       <Hud t={t} boot={1} clock="21:41" fuel={38} km={61} seats={7} lights={false} />
       <Scanlines o={0.05} />
     </g>
@@ -117,7 +117,7 @@ export const S3: React.FC<ShotProps> = ({ t, len }) => {
       <NightSea id="b3" t={t} rain={0.9} fog={0.75} moon={false} harbour={false} />
       <LightPool x={960} y={520} r={580} o={0.18} />
       <rect x={420} y={-420} width={1080} height={1920} fill="#03060B" opacity={0.18} />
-      <Hero pose={pose} look={CAPTAIN} rimId="rimBlue" />
+      <BodyHero pose={pose} look={CAPTAIN} rimId="rimBlue" />
       <Scanlines o={0.07} />
     </g>
   );

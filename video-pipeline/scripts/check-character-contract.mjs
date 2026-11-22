@@ -24,7 +24,6 @@ const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
 const metricsPath = path.join(ENGINE, 'metrics.ts');
 const lookPath = path.join(ENGINE, 'look.ts');
 const rigPath = path.join(ENGINE, 'rig.tsx');
-const flatPath = path.join(ENGINE, 'flat.tsx');
 const characterPath = path.join(ENGINE, 'character.tsx');
 const taxiPath = path.join(ENGINE, 'taxi.tsx');
 
@@ -40,7 +39,7 @@ if (!/export\s+const\s+handSpecFor/.test(look)) fail('contract.hand_palette_sour
 
 // 2. no duplicated body constants in the renderers ------------------------------------------------
 const OWNED = ['UPPER_ARM', 'FORE_ARM', 'THIGH', 'SHIN', 'SHOULDER', 'HIP', 'HEAD', 'LEG_LEN', 'FLAT_LEG_LEN'];
-for (const [name, p] of [['rig.tsx', rigPath], ['flat.tsx', flatPath]]) {
+for (const [name, p] of [['rig.tsx', rigPath], ['body.tsx', path.join(ENGINE, 'body.tsx')]]) {
   const src = read(p) ?? '';
   for (const c of OWNED) {
     if (new RegExp(`const\\s+(export\\s+)?${c}\\b`).test(src)) {
@@ -91,7 +90,7 @@ for (const p of shotFiles) {
   const src = read(p);
   const lines = src.split(/\r?\n/);
   lines.forEach((line, i) => {
-    if (!/(WheelHand|GripHand|PovArm|FlatHero|Hero)\b/.test(line)) return;
+    if (!/(WheelHand|GripHand|PovArm|TwistDialHand|BodyHero|FaceFigure)\b/.test(line)) return;
     if (/fill="#|stroke="#/.test(line)) warn('contract.raw_hex_in_shots', `${rel(p)}:${i + 1} tô màu trực tiếp trong shot`, 'Đưa màu vào Look/HandSpec.');
     if (/<WheelHand[^>]*\bx=\{\d{3,}\}\s+y=\{\d{3,}\}/.test(line)) {
       warn('contract.hand_anchor', `${rel(p)}:${i + 1} đặt tay bằng x/y cứng`, 'Dùng handAnchors(pose)/flatHandR(pose).');

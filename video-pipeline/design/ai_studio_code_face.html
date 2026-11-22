@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Khuôn mặt — Shape · Camera · Tuổi · Giới · Cảm xúc · Tóc</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141920; --line:#28313d; --ink:#e9e4da; --muted:#8b96a6; --amber:#f2b33d; --cyan:#7fe8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,"Segoe UI",sans-serif; }
+  header { padding:22px 26px 14px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:24px; letter-spacing:.5px; }
+  .sub { color:var(--muted); margin-top:4px; }
+  main { padding:20px 26px 60px; }
+  h2 { font-size:13px; letter-spacing:3px; color:var(--amber); margin:26px 0 12px; font-weight:600; }
+  .palette { display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 11px; font-size:12px; }
+  .dot { width:18px; height:18px; border-radius:50%; border:1px solid #0006; }
+  .grid { display:grid; gap:12px; }
+  .g8 { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .g6 { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .g5 { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; text-align:center; overflow:hidden; transition:border-color .15s; }
+  .card:hover { border-color:var(--amber); }
+  .card svg { width:100%; height:auto; display:block; }
+  .cap { font-size:12px; color:var(--muted); padding:2px 2px 4px; letter-spacing:.3px; }
+  .cap b { color:var(--ink); font-weight:600; }
+  .cap small { color:#6c788a; }
+  .hero { grid-column:span 3; display:flex; align-items:center; gap:16px; text-align:left; padding:10px 14px; }
+  .hero svg { width:44%; flex:0 0 44%; }
+  .hero .txt { font-size:13px; color:var(--muted); line-height:1.65; }
+  .hero .txt b { color:var(--ink); display:block; margin-bottom:6px; font-size:15px; }
+  .note { color:#7a8798; font-size:12px; margin-top:14px; line-height:1.65; }
+  code { color:var(--cyan); }
+  @media (max-width:1360px) { .g8 { grid-template-columns:repeat(4,minmax(0,1fr)); } .g6 { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:780px) { .g8,.g6,.g5 { grid-template-columns:repeat(2,minmax(0,1fr)); } .hero { grid-column:span 2; display:block; } .hero svg { width:100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>KHUÔN MẶT · SHAPE &amp; HAIR SHEET</h1>
+  <div class="sub">Hệ thống dựng khuôn mặt giải phẫu tham số hoá: tinh chỉnh độ nữ tính (hàm thon, mi cong, môi tự nhiên), tách lớp <code>hairBack</code> + <code>hairFront</code> cho 26 kiểu tóc đẹp và tự nhiên hơn.</div>
+</header>
+<main>
+  <h2>BẢNG MÀU — TỪ LOOKS</h2>
+  <div class="palette" id="palette"></div>
+
+  <h2>CẤU TRÚC &amp; TỈ LỆ</h2>
+  <div class="grid"><div class="card hero" id="anatomy"></div></div>
+
+  <h2>KIỂU MẶT — shape</h2>
+  <div class="grid g8" id="shapes"></div>
+
+  <h2>TUỔI × GIỚI — 8 lứa tuổi</h2>
+  <div class="grid g8" id="ages"></div>
+
+  <h2>CẢM XÚC — expr</h2>
+  <div class="grid g6" id="emotions"></div>
+
+  <h2>GÓC CAMERA</h2>
+  <div class="grid g5" id="views"></div>
+
+  <h2>KIỂU TÓC — hairStyle (26)</h2>
+  <div class="grid g8" id="hair"></div>
+
+  <div class="note">
+    Quy ước: tóc được tách làm 2 lớp <code>hairBackSVG</code> (nằm sau tai, cổ và quai hàm) và <code>hairFrontSVG</code> (mái rẽ ngôi, tóc mai ôm mặt, lọn tóc lơi và vệt bóng).
+    Với <code>sex === 'F'</code>: góc hàm &amp; cằm thu thon hơn, cổ mảnh hơn, mắt sáng &amp; hàng mi cong rõ, chân mày mảnh cong thanh, môi có nhân trung + bóng sáng nhẹ thay cho nét viền cứng.
+  </div>
+</main>
+
+<script>
+const rad = d => d * Math.PI / 180;
+const n = v => Math.round(v * 10) / 10;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function shade(hex, amt) {
+  const h = hex.replace('#', '');
+  const num = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  const ch = v => Math.max(0, Math.min(255, Math.round(v + amt)));
+  return '#' + ((1 << 24) | (ch((num >> 16) & 255) << 16) | (ch((num >> 8) & 255) << 8) | ch(num & 255)).toString(16).slice(1);
+}
+
+const SKIN = [
+  { label:'sáng',       v:'#F6EFE3', sh:'#DEC9AF', hair:'#2A1C18' },
+  { label:'trung bình', v:'#E8B48C', sh:'#C58660', hair:'#3A2620' },
+  { label:'nâu',        v:'#C08A63', sh:'#9B6745', hair:'#241A16' },
+  { label:'đậm',        v:'#8A5A3C', sh:'#683F28', hair:'#171218' },
+];
+
+const SHAPES = {
+  ideal:      { label:'IDEAL · cân đối',      t:0.96, c:0.95, j:0.72, ch:0.35, cy:1.02, ryMul:1.03 },
+  oval:       { label:'OVAL · trái xoài',     t:0.94, c:0.91, j:0.65, ch:0.31, cy:1.03, ryMul:1.01 },
+  round:      { label:'ROUND · tròn',         t:0.98, c:0.99, j:0.84, ch:0.48, cy:1.02, ryMul:0.95 },
+  square:     { label:'SQUARE · vuông',       t:0.97, c:0.96, j:0.91, ch:0.62, cy:0.98, ryMul:0.99, flat:true },
+  heart:      { label:'HEART · tim',          t:1.00, c:0.96, j:0.56, ch:0.18, cy:1.04, ryMul:1.00, pt:true },
+  diamond:    { label:'DIAMOND · kim cương',  t:0.85, c:1.03, j:0.53, ch:0.19, cy:1.04, ryMul:1.02, pt:true },
+  long:       { label:'LONG · dài gầy',       t:0.88, c:0.85, j:0.60, ch:0.30, cy:1.06, ryMul:1.13 },
+  wide:       { label:'WIDE · rộng',          t:1.03, c:1.05, j:0.92, ch:0.64, cy:0.98, ryMul:0.91, flat:true },
+  petite:     { label:'PETITE · nhỏ',         t:0.91, c:0.89, j:0.60, ch:0.28, cy:1.01, ryMul:0.93 },
+  triangle:   { label:'TRIANGLE · quả lê',    t:0.82, c:0.90, j:1.00, ch:0.62, cy:0.99, ryMul:1.00 },
+  rectangle:  { label:'RECTANGLE · chữ nhật', t:0.98, c:0.97, j:0.93, ch:0.74, cy:0.97, ryMul:1.06, flat:true },
+  hexagon:    { label:'HEXAGON · lục giác',   t:0.92, c:1.03, j:0.88, ch:0.54, cy:1.00, ryMul:1.00, flat:true },
+  full:       { label:'FULL · đầy đặn',       t:1.03, c:1.09, j:0.94, ch:0.56, cy:1.04, ryMul:0.95 },
+  narrow:     { label:'NARROW · hẹp dài',     t:0.80, c:0.81, j:0.58, ch:0.26, cy:1.05, ryMul:1.10 },
+  softSquare: { label:'SOFT SQUARE · vuông mềm', t:0.96, c:0.97, j:0.87, ch:0.56, cy:1.00, ryMul:1.00 },
+};
+
+const AGE_PROFILE = {
+  toddler:{ label:'3–5 TUỔI',   ryMul:0.84, eye:1.22, eyeShift:10, nose:0.54, browW:3.8, wrinkle:0,    grey:0 },
+  child:  { label:'7–10 TUỔI',  ryMul:0.91, eye:1.13, eyeShift:5,  nose:0.66, browW:4.3, wrinkle:0,    grey:0 },
+  teen:   { label:'13–17 TUỔI', ryMul:0.97, eye:1.06, eyeShift:1,  nose:0.82, browW:4.8, wrinkle:0,    grey:0 },
+  young:  { label:'18–30 TUỔI', ryMul:1.01, eye:1.02, eyeShift:0,  nose:0.94, browW:5.3, wrinkle:0,    grey:0 },
+  adult:  { label:'30–45 TUỔI', ryMul:1.04, eye:0.97, eyeShift:-1, nose:1.00, browW:5.6, wrinkle:0.14, grey:0 },
+  middle: { label:'45–60 TUỔI', ryMul:1.06, eye:0.92, eyeShift:-2, nose:1.06, browW:5.4, wrinkle:0.46, grey:28 },
+  old:    { label:'60–75 TUỔI', ryMul:1.08, eye:0.86, eyeShift:-2, nose:1.14, browW:5.0, wrinkle:0.95, grey:64 },
+  senior: { label:'75+ TUỔI',   ryMul:1.10, eye:0.80, eyeShift:-3, nose:1.22, browW:4.6, wrinkle:1.25, grey:88 },
+};
+
+/** Điều chỉnh nhẹ tỷ lệ khung mặt cho nữ giới (hàm mềm & cằm thon thanh hơn) */
+function effShape(sh, female) {
+  if (!female) return sh;
+  return {
+    ...sh,
+    j: sh.flat ? sh.j * 0.94 : sh.j * 0.90,
+    ch: sh.flat ? sh.ch * 0.88 : sh.ch * 0.84,
+  };
+}
+
+function buildHead(rx, ry, sh) {
+  const t = sh.t, c = sh.c, j = sh.j, ch = sh.ch, cy = sh.cy;
+  const topY = -ry;
+  const browY = -ry * 0.16;
+  const cheekY = ry * 0.18;
+  const jawY = ry * 0.65;
+  const chinSideY = ry * 0.90;
+
+  let lower;
+  if (sh.flat) {
+    lower = `C ${n(rx * c)} ${n(cheekY)} ${n(rx * j)} ${n(jawY * 0.84)} ${n(rx * j)} ${n(jawY)}
+      L ${n(rx * ch)} ${n(chinSideY)}
+      Q ${n(rx * ch * 0.55)} ${n(ry * cy)} 0 ${n(ry * cy)}
+      Q ${n(-rx * ch * 0.55)} ${n(ry * cy)} ${n(-rx * ch)} ${n(chinSideY)}
+      L ${n(-rx * j)} ${n(jawY)}
+      C ${n(-rx * j)} ${n(jawY * 0.84)} ${n(-rx * c)} ${n(cheekY)} ${n(-rx * t)} ${n(browY)} Z`;
+  } else if (sh.pt) {
+    lower = `C ${n(rx * c)} ${n(cheekY)} ${n(rx * j * 1.04)} ${n(jawY * 0.86)} ${n(rx * ch * 1.35)} ${n(chinSideY * 0.92)}
+      Q ${n(rx * ch * 0.6)} ${n(ry * cy)} 0 ${n(ry * cy)}
+      Q ${n(-rx * ch * 0.6)} ${n(ry * cy)} ${n(-rx * ch * 1.35)} ${n(chinSideY * 0.92)}
+      C ${n(-rx * j * 1.04)} ${n(jawY * 0.86)} ${n(-rx * c)} ${n(cheekY)} ${n(-rx * t)} ${n(browY)} Z`;
+  } else {
+    lower = `C ${n(rx * c)} ${n(cheekY)} ${n(rx * j)} ${n(jawY)} ${n(rx * ch)} ${n(chinSideY)}
+      Q ${n(rx * ch * 0.5)} ${n(ry * cy)} 0 ${n(ry * cy)}
+      Q ${n(-rx * ch * 0.5)} ${n(ry * cy)} ${n(-rx * ch)} ${n(chinSideY)}
+      C ${n(-rx * j)} ${n(jawY)} ${n(-rx * c)} ${n(cheekY)} ${n(-rx * t)} ${n(browY)} Z`;
+  }
+  return `M ${n(-rx * t)} ${n(browY)}
+    C ${n(-rx * t)} ${n(-ry * 0.82)} ${n(-rx * 0.62 * t)} ${n(topY)} 0 ${n(topY)}
+    C ${n(rx * 0.62 * t)} ${n(topY)} ${n(rx * t)} ${n(-ry * 0.82)} ${n(rx * t)} ${n(browY)} ${lower}`;
+}
+
+function buildHead3Q(rx, ry, sh) {
+  const t = sh.t, c = sh.c, j = sh.j, ch = sh.ch, cy = sh.cy;
+  const chinX = rx * 0.22;
+  return `M ${n(-rx * t * 0.96)} ${n(-ry * 0.14)}
+    C ${n(-rx * t * 0.96)} ${n(-ry * 0.82)} ${n(-rx * 0.58)} ${n(-ry)} ${n(rx * 0.06)} ${n(-ry)}
+    C ${n(rx * 0.64)} ${n(-ry)} ${n(rx * 0.84 * t)} ${n(-ry * 0.72)} ${n(rx * 0.80 * t)} ${n(-ry * 0.18)}
+    C ${n(rx * 0.72)} ${n(-ry * 0.04)} ${n(rx * 0.84 * c)} ${n(ry * 0.16)} ${n(rx * 0.78 * c)} ${n(ry * 0.34)}
+    C ${n(rx * 0.72 * j)} ${n(ry * 0.68)} ${n(chinX + rx * ch * 0.65)} ${n(ry * 0.92)} ${n(chinX)} ${n(ry * cy)}
+    C ${n(chinX - rx * ch * 0.9)} ${n(ry * 0.96)} ${n(-rx * j * 0.92)} ${n(ry * 0.74)} ${n(-rx * c * 0.96)} ${n(ry * 0.36)}
+    C ${n(-rx * t * 0.98)} ${n(ry * 0.14)} ${n(-rx * t * 0.96)} ${n(-ry * 0.02)} ${n(-rx * t * 0.96)} ${n(-ry * 0.14)} Z`;
+}
+
+function buildHeadProfile(rx, ry, sh, eyeY, noseY, mY, female) {
+  const browY = eyeY - 18;
+  const noseOut = female ? 0.98 : 1.05;
+  const browOut = female ? 0.80 : 0.85;
+  const bridgeIn = female ? 0.73 : 0.78;
+  return `M ${n(-rx * 0.98)} ${n(-ry * 0.18)}
+    C ${n(-rx * 1.02)} ${n(-ry * 0.78)} ${n(-rx * 0.55)} ${n(-ry)} ${n(rx * 0.12)} ${n(-ry)}
+    C ${n(rx * 0.56)} ${n(-ry)} ${n(rx * 0.76)} ${n(-ry * 0.74)} ${n(rx * 0.79)} ${n(-ry * 0.36)}
+    L ${n(rx * browOut)} ${n(browY)}
+    Q ${n(rx * bridgeIn)} ${n(eyeY)} ${n(rx * 0.80)} ${n(eyeY + 8)}
+    Q ${n(rx * 0.94)} ${n((eyeY + noseY) * 0.58)} ${n(rx * noseOut)} ${n(noseY - 3)}
+    Q ${n(rx * (noseOut + 0.02))} ${n(noseY + 5)} ${n(rx * 0.84)} ${n(noseY + 7)}
+    L ${n(rx * 0.88)} ${n(mY - 6)}
+    Q ${n(rx * 0.82)} ${n(mY - 2)} ${n(rx * 0.80)} ${n(mY)}
+    Q ${n(rx * 0.83)} ${n(mY + 3)} ${n(rx * 0.86)} ${n(mY + 7)}
+    Q ${n(rx * 0.78)} ${n(mY + 15)} ${n(rx * 0.83)} ${n(ry * 0.88)}
+    Q ${n(rx * 0.80)} ${n(ry * 0.99)} ${n(rx * 0.42)} ${n(ry * 0.95)}
+    C ${n(rx * 0.12)} ${n(ry * 0.86)} ${n(-rx * 0.10)} ${n(ry * 0.66)} ${n(-rx * 0.22)} ${n(ry * 0.48)}
+    L ${n(-rx * 0.52)} ${n(ry * 0.62)}
+    C ${n(-rx * 0.78)} ${n(ry * 0.40)} ${n(-rx * 0.96)} ${n(ry * 0.12)} ${n(-rx * 0.98)} ${n(-ry * 0.18)} Z`;
+}
+
+// =================================================================================================
+// HỆ THỐNG TÓC 2 LỚP:
+// 1. hairBackSVG  -> Vẽ PHÍA SAU cổ, tai và khuôn mặt (giúp tóc dài/xoăn/búi rủ mượt tự nhiên)
+// 2. hairFrontSVG -> Vẽ PHÍA TRƯỚC trán, thái dương và hai bên má (rẽ ngôi, tóc mai, bóng tóc)
+// =================================================================================================
+function hairBounds(rx, tRx, view) {
+  const offX = view === 'threequarter' ? rx * 0.10 : 0;
+  const wL = view === 'threequarter' ? tRx * 1.02 : tRx;
+  const wR = view === 'threequarter' ? tRx * 0.84 : tRx;
+  return { offX, wL, wR };
+}
+
+function hairBackSVG(style, rx, ry, tRx, hair, hairShade, hairLite, view) {
+  if (style === 'bald' || style === 'buzz' || style === 'receding') return '';
+  const { offX, wL, wR } = hairBounds(rx, tRx, view);
+
+  if (view === 'profile') {
+    const B = [];
+    const longBack = ['long', 'wavy', 'lob', 'halfUp', 'curlyLong'].includes(style);
+    if (style === 'afro') {
+      return `<circle cx="${n(-rx * 0.18)}" cy="${n(-ry * 0.36)}" r="${n(rx * 1.10)}" fill="${hairShade}"/>`;
+    }
+    if (style === 'pony') {
+      B.push(`<path d="M ${n(-rx * 0.98)} ${n(-ry * 0.34)} Q ${n(-rx * 1.56)} ${n(-ry * 0.08)} ${n(-rx * 1.38)} ${n(ry * 0.84)}
+        Q ${n(-rx * 1.12)} ${n(ry * 0.60)} ${n(-rx * 1.06)} ${n(ry * 0.12)} Z" fill="${hairShade}"/>
+        <ellipse cx="${n(-rx * 0.96)}" cy="${n(-ry * 0.34)}" rx="8" ry="11" fill="${shade(hair, -45)}"/>`);
+    }
+    if (style === 'bun' || style === 'updo') {
+      const bx = -rx * 0.72, by = style === 'updo' ? -ry * 0.92 : -ry * 0.74;
+      B.push(`<circle cx="${n(bx)}" cy="${n(by)}" r="${n(rx * 0.34)}" fill="${hairShade}"/>
+        <circle cx="${n(bx - 3)}" cy="${n(by - 3)}" r="${n(rx * 0.28)}" fill="${hair}"/>`);
+    }
+    if (longBack) {
+      B.push(`<path d="M ${n(-rx * 0.35)} ${n(-ry - 12)} C ${n(-rx * 0.96)} ${n(-ry - 6)} ${n(-rx * 1.22)} ${n(-ry * 0.42)} ${n(-rx * 1.18)} ${n(ry * 0.25)}
+        L ${n(-rx * 1.14)} ${n(ry * 1.20)} Q ${n(-rx * 0.65)} ${n(ry * 1.28)} ${n(-rx * 0.32)} ${n(ry * 1.04)}
+        L ${n(-rx * 0.24)} ${n(ry * 0.30)} Z" fill="${hairShade}"/>`);
+    }
+    return B.join('');
+  }
+
+  const B = [];
+  // Đỉnh sọ nền mềm mại
+  B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.06)}
+    C ${n(-wL * 1.16)} ${n(-ry * 0.74)} ${n(-wL * 0.68)} ${n(-ry - 18)} ${n(offX)} ${n(-ry - 22)}
+    C ${n(wR * 0.68)} ${n(-ry - 18)} ${n(wR * 1.16)} ${n(-ry * 0.74)} ${n(wR * 1.08)} ${n(-ry * 0.06)}
+    L ${n(wR * 0.92)} ${n(ry * 0.20)} L ${n(-wL * 0.92)} ${n(ry * 0.20)} Z" fill="${hairShade}"/>`);
+
+  switch (style) {
+    case 'long':
+    case 'fringe':
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.10)}
+        C ${n(-wL * 1.24)} ${n(ry * 0.36)} ${n(-wL * 1.24)} ${n(ry * 0.92)} ${n(-wL * 1.12)} ${n(ry * 1.28)}
+        Q ${n(-wL * 0.72)} ${n(ry * 1.38)} ${n(-wL * 0.36)} ${n(ry * 1.26)}
+        L ${n(wR * 0.36)} ${n(ry * 1.26)}
+        Q ${n(wR * 0.72)} ${n(ry * 1.38)} ${n(wR * 1.12)} ${n(ry * 1.28)}
+        C ${n(wR * 1.24)} ${n(ry * 0.92)} ${n(wR * 1.24)} ${n(ry * 0.36)} ${n(wR * 1.08)} ${n(-ry * 0.10)} Z"
+        fill="${hairShade}"/>
+        <path d="M ${n(-wL * 0.98)} ${n(ry * 0.30)} Q ${n(-wL * 1.08)} ${n(ry * 0.80)} ${n(-wL * 0.94)} ${n(ry * 1.18)}
+          M ${n(wR * 0.98)} ${n(ry * 0.30)} Q ${n(wR * 1.08)} ${n(ry * 0.80)} ${n(wR * 0.94)} ${n(ry * 1.18)}"
+          fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.22" stroke-linecap="round"/>`);
+      break;
+
+    case 'wavy':
+    case 'halfUp':
+      if (style === 'halfUp') {
+        B.push(`<circle cx="${n(offX)}" cy="${n(-ry - 22)}" r="${n(rx * 0.28)}" fill="${hairShade}"/>
+          <path d="M ${n(offX - rx * 0.24)} ${n(-ry - 24)} Q ${n(offX)} ${n(-ry - 46)} ${n(offX + rx * 0.24)} ${n(-ry - 24)}"
+            fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.45" stroke-linecap="round"/>
+          <circle cx="${n(offX)}" cy="${n(-ry - 24)}" r="${n(rx * 0.24)}" fill="${hair}"/>`);
+      }
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.08)}
+        C ${n(-wL * 1.28)} ${n(ry * 0.24)} ${n(-wL * 1.10)} ${n(ry * 0.56)} ${n(-wL * 1.24)} ${n(ry * 0.88)}
+        C ${n(-wL * 1.32)} ${n(ry * 1.12)} ${n(-wL * 1.06)} ${n(ry * 1.30)} ${n(-wL * 0.82)} ${n(ry * 1.28)}
+        Q ${n(-wL * 0.50)} ${n(ry * 1.32)} ${n(-wL * 0.34)} ${n(ry * 1.22)}
+        L ${n(wR * 0.34)} ${n(ry * 1.22)}
+        Q ${n(wR * 0.50)} ${n(ry * 1.32)} ${n(wR * 0.82)} ${n(ry * 1.28)}
+        C ${n(wR * 1.06)} ${n(ry * 1.30)} ${n(wR * 1.32)} ${n(ry * 1.12)} ${n(wR * 1.24)} ${n(ry * 0.88)}
+        C ${n(wR * 1.10)} ${n(ry * 0.56)} ${n(wR * 1.28)} ${n(ry * 0.24)} ${n(wR * 1.08)} ${n(-ry * 0.08)} Z"
+        fill="${hairShade}"/>`);
+      break;
+
+    case 'bob':
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.10)}
+        C ${n(-wL * 1.22)} ${n(ry * 0.28)} ${n(-wL * 1.20)} ${n(ry * 0.68)} ${n(-wL * 0.90)} ${n(ry * 0.86)}
+        L ${n(wR * 0.90)} ${n(ry * 0.86)}
+        C ${n(wR * 1.20)} ${n(ry * 0.68)} ${n(wR * 1.22)} ${n(ry * 0.28)} ${n(wR * 1.08)} ${n(-ry * 0.10)} Z"
+        fill="${hairShade}"/>`);
+      break;
+
+    case 'lob':
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.10)}
+        C ${n(-wL * 1.22)} ${n(ry * 0.34)} ${n(-wL * 1.22)} ${n(ry * 0.94)} ${n(-wL * 1.02)} ${n(ry * 1.14)}
+        Q ${n(-wL * 0.66)} ${n(ry * 1.22)} ${n(-wL * 0.38)} ${n(ry * 1.12)}
+        L ${n(wR * 0.38)} ${n(ry * 1.12)}
+        Q ${n(wR * 0.66)} ${n(ry * 1.22)} ${n(wR * 1.02)} ${n(ry * 1.14)}
+        C ${n(wR * 1.22)} ${n(ry * 0.94)} ${n(wR * 1.22)} ${n(ry * 0.34)} ${n(wR * 1.08)} ${n(-ry * 0.10)} Z"
+        fill="${hairShade}"/>`);
+      break;
+
+    case 'shag':
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.10)}
+        L ${n(-wL * 1.22)} ${n(ry * 0.42)} L ${n(-wL * 1.06)} ${n(ry * 0.48)}
+        L ${n(-wL * 1.26)} ${n(ry * 0.86)} L ${n(-wL * 0.94)} ${n(ry * 0.88)}
+        L ${n(-wL * 1.06)} ${n(ry * 1.12)} L ${n(-wL * 0.48)} ${n(ry * 1.04)}
+        L ${n(wR * 0.48)} ${n(ry * 1.04)} L ${n(wR * 1.06)} ${n(ry * 1.12)}
+        L ${n(wR * 0.94)} ${n(ry * 0.88)} L ${n(wR * 1.26)} ${n(ry * 0.86)}
+        L ${n(wR * 1.06)} ${n(ry * 0.48)} L ${n(wR * 1.22)} ${n(ry * 0.42)}
+        L ${n(wR * 1.08)} ${n(-ry * 0.10)} Z" fill="${hairShade}"/>`);
+      break;
+
+    case 'pony':
+      B.push(`<path d="M ${n(wR * 0.62)} ${n(-ry * 0.72)}
+        C ${n(wR * 1.38)} ${n(-ry * 0.62)} ${n(wR * 1.56)} ${n(ry * 0.12)} ${n(wR * 1.36)} ${n(ry * 0.94)}
+        C ${n(wR * 1.18)} ${n(ry * 0.86)} ${n(wR * 1.06)} ${n(ry * 0.56)} ${n(wR * 1.10)} ${n(ry * 0.10)}
+        Q ${n(wR * 1.02)} ${n(-ry * 0.34)} ${n(wR * 0.68)} ${n(-ry * 0.50)} Z" fill="${hairShade}"/>
+        <path d="M ${n(wR * 1.18)} ${n(-ry * 0.20)} Q ${n(wR * 1.42)} ${n(ry * 0.25)} ${n(wR * 1.32)} ${n(ry * 0.78)}"
+          fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.34" stroke-linecap="round"/>
+        <ellipse cx="${n(wR * 0.82)}" cy="${n(-ry * 0.58)}" rx="9" ry="7" transform="rotate(28 ${n(wR * 0.82)} ${n(-ry * 0.58)})" fill="${shade(hair, -48)}"/>`);
+      break;
+
+    case 'bun':
+      B.push(`<circle cx="${n(offX)}" cy="${n(-ry - 26)}" r="${n(rx * 0.34)}" fill="${hairShade}"/>
+        <circle cx="${n(offX - 2)}" cy="${n(-ry - 28)}" r="${n(rx * 0.30)}" fill="${hair}"/>
+        <path d="M ${n(offX - rx * 0.22)} ${n(-ry - 32)} Q ${n(offX)} ${n(-ry - 50)} ${n(offX + rx * 0.22)} ${n(-ry - 32)}"
+          fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.48" stroke-linecap="round"/>
+        <path d="M ${n(offX - rx * 0.26)} ${n(-ry - 8)} Q ${n(offX)} ${n(-ry - 2)} ${n(offX + rx * 0.26)} ${n(-ry - 8)}"
+          fill="none" stroke="${shade(hair, -45)}" stroke-width="4" stroke-linecap="round"/>`);
+      break;
+
+    case 'updo':
+      B.push(`<ellipse cx="${n(offX)}" cy="${n(-ry - 28)}" rx="${n(rx * 0.36)}" ry="${n(rx * 0.30)}" fill="${hairShade}"/>
+        <ellipse cx="${n(offX + 2)}" cy="${n(-ry - 30)}" rx="${n(rx * 0.31)}" ry="${n(rx * 0.25)}" fill="${hair}"/>
+        <path d="M ${n(offX - rx * 0.24)} ${n(-ry - 32)} Q ${n(offX)} ${n(-ry - 46)} ${n(offX + rx * 0.24)} ${n(-ry - 30)}
+          M ${n(offX - rx * 0.20)} ${n(-ry - 20)} Q ${n(offX)} ${n(-ry - 30)} ${n(offX + rx * 0.22)} ${n(-ry - 18)}"
+          fill="none" stroke="${hairLite}" stroke-width="2.4" opacity="0.45" stroke-linecap="round"/>`);
+      break;
+
+    case 'bunches':
+      B.push(`<circle cx="${n(-wL * 0.96)}" cy="${n(-ry * 0.62)}" r="${n(rx * 0.30)}" fill="${hairShade}"/>
+        <circle cx="${n(-wL * 0.96)}" cy="${n(-ry * 0.64)}" r="${n(rx * 0.26)}" fill="${hair}"/>
+        <circle cx="${n(wR * 0.96)}" cy="${n(-ry * 0.62)}" r="${n(rx * 0.30)}" fill="${hairShade}"/>
+        <circle cx="${n(wR * 0.96)}" cy="${n(-ry * 0.64)}" r="${n(rx * 0.26)}" fill="${hair}"/>`);
+      break;
+
+    case 'twintails':
+      B.push(`<path d="M ${n(-wL * 0.96)} ${n(-ry * 0.44)}
+        C ${n(-wL * 1.66)} ${n(-ry * 0.24)} ${n(-wL * 1.68)} ${n(ry * 0.56)} ${n(-wL * 1.44)} ${n(ry * 1.24)}
+        Q ${n(-wL * 1.18)} ${n(ry * 1.04)} ${n(-wL * 1.14)} ${n(ry * 0.44)}
+        Q ${n(-wL * 1.16)} ${n(-ry * 0.06)} ${n(-wL * 0.96)} ${n(-ry * 0.28)} Z" fill="${hairShade}"/>
+        <path d="M ${n(wR * 0.96)} ${n(-ry * 0.44)}
+        C ${n(wR * 1.66)} ${n(-ry * 0.24)} ${n(wR * 1.68)} ${n(ry * 0.56)} ${n(wR * 1.44)} ${n(ry * 1.24)}
+        Q ${n(wR * 1.18)} ${n(ry * 1.04)} ${n(wR * 1.14)} ${n(ry * 0.44)}
+        Q ${n(wR * 1.16)} ${n(-ry * 0.06)} ${n(wR * 0.96)} ${n(-ry * 0.28)} Z" fill="${hairShade}"/>
+        <ellipse cx="${n(-wL * 0.98)}" cy="${n(-ry * 0.40)}" rx="8" ry="10" fill="${shade(hair, -45)}"/>
+        <ellipse cx="${n(wR * 0.98)}" cy="${n(-ry * 0.40)}" rx="8" ry="10" fill="${shade(hair, -45)}"/>`);
+      break;
+
+    case 'curlyLong': {
+      B.push(`<path d="M ${n(-wL * 1.08)} ${n(-ry * 0.12)} L ${n(-wL * 1.20)} ${n(ry * 1.12)} L ${n(wR * 1.20)} ${n(ry * 1.12)} L ${n(wR * 1.08)} ${n(-ry * 0.12)} Z" fill="${hairShade}"/>`);
+      for (const side of [-1, 1]) {
+        const w = side < 0 ? wL : wR;
+        for (let k = 0; k < 5; k++) {
+          const cy = -ry * 0.08 + k * (ry * 0.30);
+          const cx = side * (w * 1.08 + (k % 2 ? 12 : 2));
+          B.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(rx * 0.22)}" fill="${k % 2 ? hair : hairShade}"/>`);
+        }
+      }
+      break;
+    }
+
+    case 'afro': {
+      B.push(`<circle cx="${n(offX)}" cy="${n(-ry * 0.50)}" r="${n(rx * 1.18)}" fill="${hairShade}"/>`);
+      for (let a = -110; a <= 110; a += 22) {
+        const X = offX + Math.sin(rad(a)) * rx * 1.12;
+        const Y = -ry * 0.50 - Math.cos(rad(a)) * rx * 1.04;
+        B.push(`<circle cx="${n(X)}" cy="${n(Y)}" r="${n(rx * 0.27)}" fill="${hair}"/>`);
+      }
+      break;
+    }
+
+    case 'braid': {
+      for (const side of [-1, 1]) {
+        const w = side < 0 ? wL : wR;
+        for (let k = 0; k < 5; k++) {
+          const y = ry * 0.12 + k * (ry * 0.23);
+          const x = side * (w * 0.96 + (k % 2 ? 3 : -2));
+          B.push(`<path d="M ${n(x)} ${n(y - 11)} Q ${n(x + side * 14)} ${n(y)} ${n(x)} ${n(y + 13)} Q ${n(x - side * 14)} ${n(y)} ${n(x)} ${n(y - 11)} Z"
+            fill="${k % 2 ? hair : hairShade}" stroke="${shade(hair, -40)}" stroke-width="1"/>`);
+        }
+        const tipY = ry * 1.24;
+        B.push(`<ellipse cx="${n(side * w * 0.96)}" cy="${n(tipY - 8)}" rx="5" ry="3" fill="${shade(hair, -45)}"/>
+          <path d="M ${n(side * w * 0.96 - 4)} ${n(tipY - 6)} L ${n(side * w * 0.96)} ${n(tipY + 12)} L ${n(side * w * 0.96 + 4)} ${n(tipY - 6)} Z" fill="${hair}"/>`);
+      }
+      break;
+    }
+  }
+  return B.join('');
+}
+
+function hairFrontSVG(style, rx, ry, tRx, hair, hairShade, hairLite, view, female) {
+  const { offX, wL, wR } = hairBounds(rx, tRx, view);
+  const F = [];
+
+  if (view === 'profile') {
+    if (style === 'bald') {
+      return `<path d="M ${n(-rx * 0.45)} ${n(-ry * 0.76)} Q ${n(rx * 0.1)} ${n(-ry * 0.88)} ${n(rx * 0.48)} ${n(-ry * 0.68)}"
+        stroke="${hairLite}" stroke-width="3.5" fill="none" opacity="0.35" stroke-linecap="round"/>`;
+    }
+    const swept = ['long', 'wavy', 'bob', 'lob', 'sideSwept', 'pixie', 'slick'].includes(style);
+    F.push(`<path d="M ${n(rx * 0.76)} ${n(-ry * 0.44)}
+      C ${n(rx * 0.82)} ${n(-ry * 0.92)} ${n(rx * 0.35)} ${n(-ry - 14)} ${n(-rx * 0.28)} ${n(-ry - 12)}
+      C ${n(-rx * 0.88)} ${n(-ry - 8)} ${n(-rx * 1.10)} ${n(-ry * 0.48)} ${n(-rx * 1.04)} ${n(ry * 0.12)}
+      L ${n(-rx * 0.64)} ${n(ry * 0.52)}
+      Q ${n(-rx * 0.42)} ${n(ry * 0.24)} ${n(-rx * 0.28)} ${n(ry * 0.08)}
+      Q ${n(-rx * 0.16)} ${n(-ry * 0.08)} ${n(-rx * 0.06)} ${n(ry * 0.02)}
+      L ${n(rx * 0.02)} ${n(-ry * 0.24)}
+      Q ${n(rx * 0.38)} ${n(-ry * 0.46)} ${n(rx * 0.76)} ${n(-ry * 0.44)} Z" fill="${hair}"/>`);
+    if (swept) {
+      // Lọn tóc mái rủ nhẹ phía trước thái dương
+      F.push(`<path d="M ${n(rx * 0.42)} ${n(-ry * 0.58)} Q ${n(rx * 0.54)} ${n(-ry * 0.14)} ${n(rx * 0.24)} ${n(ry * 0.30)}
+        Q ${n(rx * 0.14)} ${n(-ry * 0.04)} ${n(rx * 0.14)} ${n(-ry * 0.44)} Z" fill="${hairShade}"/>`);
+    }
+    F.push(`<path d="M ${n(-rx * 0.58)} ${n(-ry * 0.68)} Q ${n(-rx * 0.08)} ${n(-ry * 0.92)} ${n(rx * 0.44)} ${n(-ry * 0.66)}"
+      fill="none" stroke="${hairLite}" stroke-width="3.2" opacity="0.38" stroke-linecap="round"/>`);
+    return F.join('');
+  }
+
+  // Khối mái rẽ ngôi mềm (dùng chung cho đa số kiểu tóc nữ & tóc trung bình)
+  const partedCrown = (partBias = 0.08, dropY = -ry * 0.34, withWisps = true) => {
+    const px = offX + rx * partBias;
+    return `
+      <path d="M ${n(-wL * 1.04)} ${n(-ry * 0.06)}
+        C ${n(-wL * 1.08)} ${n(-ry * 0.72)} ${n(-wL * 0.64)} ${n(-ry - 14)} ${n(offX)} ${n(-ry - 16)}
+        C ${n(wR * 0.64)} ${n(-ry - 14)} ${n(wR * 1.08)} ${n(-ry * 0.72)} ${n(wR * 1.04)} ${n(-ry * 0.06)}
+        Q ${n(wR * 0.92)} ${n(-ry * 0.38)} ${n(px + rx * 0.08)} ${n(-ry * 0.64)}
+        Q ${n(px)} ${n(-ry * 0.56)} ${n(px - rx * 0.06)} ${n(-ry * 0.64)}
+        Q ${n(-wL * 0.92)} ${n(-ry * 0.38)} ${n(-wL * 1.04)} ${n(-ry * 0.06)} Z" fill="${hair}"/>
+      ${withWisps ? `
+        <path d="M ${n(-wL * 1.02)} ${n(-ry * 0.22)} Q ${n(-wL * 0.90)} ${n(ry * 0.10)} ${n(-wL * 0.76)} ${n(ry * 0.36)}
+          Q ${n(-wL * 0.94)} ${n(ry * 0.22)} ${n(-wL * 1.06)} ${n(-ry * 0.04)} Z" fill="${hair}"/>
+        <path d="M ${n(wR * 1.02)} ${n(-ry * 0.22)} Q ${n(wR * 0.90)} ${n(ry * 0.10)} ${n(wR * 0.76)} ${n(ry * 0.36)}
+          Q ${n(wR * 0.94)} ${n(ry * 0.22)} ${n(wR * 1.06)} ${n(-ry * 0.04)} Z" fill="${hair}"/>` : ''}
+      <path d="M ${n(-wL * 0.62)} ${n(-ry * 0.72)} Q ${n(px)} ${n(-ry * 0.88)} ${n(wR * 0.62)} ${n(-ry * 0.72)}"
+        fill="none" stroke="${hairLite}" stroke-width="3.6" opacity="0.38" stroke-linecap="round"/>`;
+  };
+
+  // Tóc mái ngắn kiểu nam gọn đẹp
+  const menCrown = (topY, messy = false) => `
+    <path d="M ${n(-wL * 1.00)} ${n(-ry * 0.12)}
+      C ${n(-wL * 1.04)} ${n(-ry * 0.72)} ${n(-wL * 0.60)} ${n(topY)} ${n(offX)} ${n(topY - 6)}
+      C ${n(wR * 0.60)} ${n(topY)} ${n(wR * 1.04)} ${n(-ry * 0.72)} ${n(wR * 1.00)} ${n(-ry * 0.12)}
+      Q ${n(wR * 0.72)} ${n(-ry * 0.44)} ${n(offX + rx * 0.22)} ${n(-ry * 0.38)}
+      Q ${n(offX)} ${n(-ry * 0.56)} ${n(offX - rx * 0.28)} ${n(-ry * 0.38)}
+      Q ${n(-wL * 0.72)} ${n(-ry * 0.48)} ${n(-wL * 1.00)} ${n(-ry * 0.12)} Z" fill="${hair}"/>
+    ${messy ? `<path d="M ${n(-wL * 0.50)} ${n(-ry * 0.48)} Q ${n(-wL * 0.32)} ${n(-ry * 0.22)} ${n(-wL * 0.18)} ${n(-ry * 0.42)}
+      M ${n(rx * 0.04)} ${n(-ry * 0.52)} Q ${n(rx * 0.18)} ${n(-ry * 0.24)} ${n(rx * 0.34)} ${n(-ry * 0.42)}"
+      fill="${hair}" stroke="${hair}" stroke-width="2" stroke-linejoin="round"/>` : ''}
+    <path d="M ${n(-wL * 0.50)} ${n(-ry * 0.74)} Q ${n(offX)} ${n(-ry * 0.86)} ${n(wR * 0.44)} ${n(-ry * 0.70)}"
+      fill="none" stroke="${hairLite}" stroke-width="3.2" opacity="0.40" stroke-linecap="round"/>`;
+
+  // Tóc mái bằng/thưa mềm (cho fringe, bowl, bob, twintails)
+  const softBangs = (seeThrough = true) => `
+    <path d="M ${n(-wL * 0.98)} ${n(-ry * 0.14)}
+      C ${n(-wL * 1.02)} ${n(-ry * 0.72)} ${n(-wL * 0.58)} ${n(-ry - 12)} ${n(offX)} ${n(-ry - 12)}
+      C ${n(wR * 0.58)} ${n(-ry - 12)} ${n(wR * 1.02)} ${n(-ry * 0.72)} ${n(wR * 0.98)} ${n(-ry * 0.14)}
+      Q ${n(wR * 0.80)} ${n(-ry * 0.26)} ${n(wR * 0.56)} ${n(-ry * 0.24)}
+      Q ${n(offX + rx * 0.24)} ${n(-ry * 0.20)} ${n(offX + rx * 0.08)} ${n(-ry * 0.32)}
+      Q ${n(offX)} ${n(-ry * 0.20)} ${n(offX - rx * 0.14)} ${n(-ry * 0.22)}
+      Q ${n(-wL * 0.48)} ${n(-ry * 0.20)} ${n(-wL * 0.98)} ${n(-ry * 0.14)} Z"
+      fill="${hair}" opacity="${seeThrough ? '0.94' : '1'}"/>
+    <path d="M ${n(-wL * 0.54)} ${n(-ry * 0.68)} Q ${n(offX)} ${n(-ry * 0.78)} ${n(wR * 0.54)} ${n(-ry * 0.68)}"
+      fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.38" stroke-linecap="round"/>`;
+
+  switch (style) {
+    case 'short':
+      F.push(menCrown(-ry - 2, false)); break;
+    case 'messy':
+      F.push(menCrown(-ry - 10, true));
+      F.push(`<path d="M ${n(-wL * 0.52)} ${n(-ry - 2)} q -8 -16 7 -20 q -4 11 2 18 Z
+        M ${n(-rx * 0.04)} ${n(-ry - 8)} q 5 -16 16 -14 q -10 8 -7 16 Z
+        M ${n(wR * 0.44)} ${n(-ry - 4)} q 10 -14 17 -8 q -11 4 -11 12 Z" fill="${hair}"/>`);
+      break;
+    case 'slick':
+      F.push(`<path d="M ${n(-wL * 0.98)} ${n(-ry * 0.14)} Q ${n(-wL * 0.98)} ${n(-ry - 4)} ${n(offX)} ${n(-ry - 8)}
+        Q ${n(wR * 0.98)} ${n(-ry - 4)} ${n(wR * 0.98)} ${n(-ry * 0.14)}
+        Q ${n(wR * 0.62)} ${n(-ry * 0.56)} ${n(offX + rx * 0.14)} ${n(-ry * 0.52)}
+        Q ${n(offX - rx * 0.30)} ${n(-ry * 0.60)} ${n(-wL * 0.98)} ${n(-ry * 0.14)} Z" fill="${hair}"/>
+        <path d="M ${n(-rx * 0.34)} ${n(-ry - 2)} Q ${n(-rx * 0.22)} ${n(-ry * 0.72)} ${n(-rx * 0.16)} ${n(-ry * 0.54)}"
+          stroke="${hairShade}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.55"/>
+        <path d="M ${n(-wL * 0.68)} ${n(-ry * 0.58)} Q ${n(offX)} ${n(-ry * 0.78)} ${n(wR * 0.62)} ${n(-ry * 0.56)}"
+          fill="none" stroke="${hairLite}" stroke-width="3.6" opacity="0.45" stroke-linecap="round"/>`);
+      break;
+    case 'buzz':
+      F.push(`<path d="M ${n(-wL * 0.97)} ${n(-ry * 0.14)} Q ${n(-wL * 0.97)} ${n(-ry * 0.90)} 0 ${n(-ry * 0.93)}
+        Q ${n(wR * 0.97)} ${n(-ry * 0.90)} ${n(wR * 0.97)} ${n(-ry * 0.14)}
+        Q ${n(wR * 0.55)} ${n(-ry * 0.54)} 0 ${n(-ry * 0.58)}
+        Q ${n(-wL * 0.55)} ${n(-ry * 0.54)} ${n(-wL * 0.97)} ${n(-ry * 0.14)} Z" fill="${hair}" opacity="0.88"/>
+        <path d="M ${n(-wL * 0.72)} ${n(-ry * 0.58)} Q 0 ${n(-ry * 0.78)} ${n(wR * 0.72)} ${n(-ry * 0.58)}"
+          fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.30" stroke-linecap="round"/>`);
+      break;
+    case 'curly':
+      F.push(partedCrown(0, -ry * 0.42, false));
+      for (let i = 0; i < 8; i++) {
+        const u = i / 7, x = -wL * 0.88 + u * (wL + wR) * 0.88;
+        const y = -ry * 0.50 - Math.sin(u * Math.PI) * ry * 0.30 + (i % 2 ? 7 : -6);
+        F.push(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(rx * (0.17 + (i % 2) * 0.03))}" fill="${i % 2 ? hair : hairShade}"/>`);
+      }
+      break;
+    case 'afro':
+      F.push(`<path d="M ${n(-wL * 0.98)} ${n(-ry * 0.14)} Q ${n(-wL * 0.94)} ${n(-ry * 0.70)} 0 ${n(-ry * 0.70)}
+        Q ${n(wR * 0.94)} ${n(-ry * 0.70)} ${n(wR * 0.98)} ${n(-ry * 0.14)}
+        Q ${n(wR * 0.52)} ${n(-ry * 0.48)} 0 ${n(-ry * 0.52)}
+        Q ${n(-wL * 0.52)} ${n(-ry * 0.48)} ${n(-wL * 0.98)} ${n(-ry * 0.14)} Z" fill="${hair}"/>`);
+      break;
+    case 'spiky': {
+      let spikes = `M ${n(-wL * 0.98)} ${n(-ry * 0.16)} `;
+      const pts = 7, span = wL * 0.98 + wR * 0.98;
+      for (let i = 0; i < pts; i++) {
+        const x0 = -wL * 0.98 + i * (span / pts), x1 = x0 + (span / pts) / 2, x2 = x0 + span / pts;
+        const h = -ry - (i % 2 ? 26 : 14);
+        spikes += `L ${n(x1)} ${n(h)} L ${n(x2)} ${n(-ry * 0.78)} `;
+      }
+      spikes += `L ${n(wR * 0.98)} ${n(-ry * 0.16)} Q 0 ${n(-ry * 0.52)} ${n(-wL * 0.98)} ${n(-ry * 0.16)} Z`;
+      F.push(`<path d="${spikes}" fill="${hairShade}"/>`);
+      F.push(`<path d="${spikes}" fill="${hair}" transform="translate(0 5) scale(1 0.88)"/>`);
+      break;
+    }
+    case 'bowl':
+      F.push(softBangs(false)); break;
+    case 'receding':
+      F.push(`<path d="M ${n(-wL * 0.98)} ${n(-ry * 0.14)} Q ${n(-wL)} ${n(-ry - 2)} ${n(-wL * 0.42)} ${n(-ry * 0.95)}
+        Q ${n(-rx * 0.26)} ${n(-ry * 0.56)} ${n(-rx * 0.12)} ${n(-ry * 0.60)}
+        Q 0 ${n(-ry * 0.38)} ${n(rx * 0.12)} ${n(-ry * 0.60)}
+        Q ${n(rx * 0.26)} ${n(-ry * 0.56)} ${n(wR * 0.42)} ${n(-ry * 0.95)}
+        Q ${n(wR)} ${n(-ry - 2)} ${n(wR * 0.98)} ${n(-ry * 0.14)} Q 0 ${n(-ry * 0.44)} ${n(-wL * 0.98)} ${n(-ry * 0.14)} Z" fill="${hair}"/>`);
+      break;
+    case 'bald':
+      F.push(`<path d="M ${n(-wL * 0.56)} ${n(-ry * 0.72)} Q 0 ${n(-ry * 0.86)} ${n(wR * 0.56)} ${n(-ry * 0.72)}"
+        stroke="${hairLite}" stroke-width="3.6" fill="none" opacity="0.34" stroke-linecap="round"/>`);
+      break;
+    case 'pixie':
+      F.push(`<path d="M ${n(-wL * 1.00)} ${n(-ry * 0.14)} C ${n(-wL * 1.04)} ${n(-ry * 0.76)} ${n(-wL * 0.58)} ${n(-ry - 8)} ${n(offX)} ${n(-ry - 10)}
+        C ${n(wR * 0.58)} ${n(-ry - 8)} ${n(wR * 1.04)} ${n(-ry * 0.76)} ${n(wR * 1.00)} ${n(-ry * 0.14)}
+        Q ${n(wR * 0.72)} ${n(-ry * 0.36)} ${n(wR * 0.42)} ${n(-ry * 0.42)}
+        Q ${n(rx * 0.12)} ${n(-ry * 0.28)} ${n(-wL * 0.38)} ${n(-ry * 0.54)}
+        Q ${n(-wL * 0.76)} ${n(-ry * 0.34)} ${n(-wL * 1.00)} ${n(-ry * 0.14)} Z" fill="${hair}"/>
+        <path d="M ${n(-wL * 0.42)} ${n(-ry * 0.62)} Q ${n(offX + rx * 0.14)} ${n(-ry * 0.70)} ${n(wR * 0.62)} ${n(-ry * 0.42)}"
+          fill="none" stroke="${hairLite}" stroke-width="2.8" opacity="0.42" stroke-linecap="round"/>`);
+      break;
+    case 'fringe':
+      F.push(softBangs(true));
+      F.push(`<path d="M ${n(-wL * 1.02)} ${n(-ry * 0.20)} Q ${n(-wL * 0.94)} ${n(ry * 0.26)} ${n(-wL * 0.78)} ${n(ry * 0.56)}
+        Q ${n(-wL * 0.98)} ${n(ry * 0.34)} ${n(-wL * 1.06)} ${n(-ry * 0.02)} Z
+        M ${n(wR * 1.02)} ${n(-ry * 0.20)} Q ${n(wR * 0.94)} ${n(ry * 0.26)} ${n(wR * 0.78)} ${n(ry * 0.56)}
+        Q ${n(wR * 0.98)} ${n(ry * 0.34)} ${n(wR * 1.06)} ${n(-ry * 0.02)} Z" fill="${hair}"/>`);
+      break;
+    case 'sideSwept':
+      F.push(`<path d="M ${n(-wL * 1.02)} ${n(-ry * 0.14)} C ${n(-wL * 1.06)} ${n(-ry * 0.74)} ${n(-wL * 0.58)} ${n(-ry - 10)} ${n(offX)} ${n(-ry - 12)}
+        C ${n(wR * 0.58)} ${n(-ry - 10)} ${n(wR * 1.06)} ${n(-ry * 0.74)} ${n(wR * 1.02)} ${n(-ry * 0.14)}
+        Q ${n(wR * 0.84)} ${n(-ry * 0.40)} ${n(wR * 0.64)} ${n(-ry * 0.46)}
+        C ${n(rx * 0.24)} ${n(-ry * 0.14)} ${n(-wL * 0.20)} ${n(ry * 0.10)} ${n(-wL * 0.86)} ${n(ry * 0.16)}
+        Q ${n(-wL * 0.98)} ${n(-ry * 0.02)} ${n(-wL * 1.02)} ${n(-ry * 0.14)} Z" fill="${hair}"/>
+        <path d="M ${n(-wL * 0.48)} ${n(-ry * 0.58)} Q ${n(rx * 0.16)} ${n(-ry * 0.46)} ${n(wR * 0.64)} ${n(-ry * 0.28)}"
+          fill="none" stroke="${hairLite}" stroke-width="3" opacity="0.44" stroke-linecap="round"/>`);
+      break;
+    case 'bob':
+    case 'lob':
+    case 'long':
+    case 'wavy':
+    case 'shag':
+      F.push(partedCrown(style === 'bob' ? 0.14 : 0.04, -ry * 0.34, true));
+      break;
+    case 'pony':
+    case 'bun':
+    case 'halfUp':
+    case 'updo':
+      // Tóc vén gọn ra sau + sợi tóc mai mảnh mềm mại hai bên tai
+      F.push(`<path d="M ${n(-wL * 1.00)} ${n(-ry * 0.12)}
+        C ${n(-wL * 1.04)} ${n(-ry * 0.74)} ${n(-wL * 0.60)} ${n(-ry - 10)} ${n(offX)} ${n(-ry - 12)}
+        C ${n(wR * 0.60)} ${n(-ry - 10)} ${n(wR * 1.04)} ${n(-ry * 0.74)} ${n(wR * 1.00)} ${n(-ry * 0.12)}
+        Q ${n(wR * 0.66)} ${n(-ry * 0.52)} ${n(offX)} ${n(-ry * 0.58)}
+        Q ${n(-wL * 0.66)} ${n(-ry * 0.52)} ${n(-wL * 1.00)} ${n(-ry * 0.12)} Z" fill="${hair}"/>
+        <path d="M ${n(-wL * 0.96)} ${n(-ry * 0.16)} Q ${n(-wL * 0.90)} ${n(ry * 0.12)} ${n(-wL * 0.78)} ${n(ry * 0.34)}
+          M ${n(wR * 0.96)} ${n(-ry * 0.16)} Q ${n(wR * 0.90)} ${n(ry * 0.12)} ${n(wR * 0.78)} ${n(ry * 0.34)}"
+          fill="none" stroke="${hair}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M ${n(-wL * 0.52)} ${n(-ry * 0.72)} Q ${n(offX)} ${n(-ry * 0.86)} ${n(wR * 0.52)} ${n(-ry * 0.72)}"
+          fill="none" stroke="${hairLite}" stroke-width="3.2" opacity="0.42" stroke-linecap="round"/>`);
+      break;
+    case 'bunches':
+    case 'twintails':
+      F.push(softBangs(true)); break;
+    case 'braid':
+    case 'curlyLong':
+      F.push(partedCrown(0, -ry * 0.36, true)); break;
+    default:
+      F.push(menCrown(-ry - 2, false));
+  }
+  return F.join('');
+}
+
+function faceSVG(o = {}) {
+  const id = o.id || 'f';
+  const age = o.age || 'young';
+  const sex = o.sex || 'M';
+  const female = sex === 'F';
+  const expr = o.expr || 'neutral';
+  const view = o.view || 'front';
+  const shapeKey = o.shape || 'ideal';
+  const style = o.hairStyle || (female ? 'long' : 'short');
+  const glasses = !!o.glasses;
+  const beard = !!o.beard;
+
+  const skin = o.skin || '#E8B48C';
+  const skinShade = o.skinShade || shade(skin, -36);
+  let hair = o.hair || (female ? '#3A2620' : '#2A1C18');
+  const AG = AGE_PROFILE[age] || AGE_PROFILE.young;
+  if (AG.grey) hair = shade(hair, AG.grey);
+  const hairShade = shade(hair, -28), hairLite = shade(hair, 24);
+  const line = o.line || '#241A16';
+  const iris = shade(hair, 36), pupil = shade(hair, -34);
+  const sclera = '#F8F2E7', warm = '#FFE7C2';
+
+  const baseSh = SHAPES[shapeKey] || SHAPES.ideal;
+  const sh = effShape(baseSh, female && age !== 'toddler');
+  const rx = 94;
+  const ry = 122 * sh.ryMul * AG.ryMul;
+  const tRx = rx * sh.t;
+
+  const isLow = view === 'low';
+  const lowShift = isLow ? -12 : 0;
+  const eyeY = -4 + AG.eyeShift + lowShift;
+  const noseY = ry * 0.26 + AG.eyeShift * 0.4 + lowShift * 0.8;
+  const mY = ry * 0.49 + lowShift * 0.5;
+
+  const femEyeBoost = female ? 1.07 : 1.0;
+  const eyeCX = rx * 0.38;
+  const eyeRX = rx * 0.18 * clamp(AG.eye, 0.84, 1.14);
+  const eyeRY = eyeRX * 0.58 * clamp(AG.eye, 0.82, 1.18) * femEyeBoost;
+  const browW = Math.max(2.6, AG.browW + (female ? -1.4 : 0.4));
+  const nose = (female ? 0.76 : 1.0) * AG.nose;
+
+  const headPath = view === 'profile'
+    ? buildHeadProfile(rx, ry, sh, eyeY, noseY, mY, female)
+    : view === 'threequarter'
+      ? buildHead3Q(rx, ry, sh)
+      : buildHead(rx, ry, sh);
+
+  const s = [];
+  s.push(`<defs>
+    <linearGradient id="${id}sh" x1="12%" y1="8%" x2="92%" y2="95%">
+      <stop offset="0" stop-color="${skin}" stop-opacity="0"/>
+      <stop offset="56%" stop-color="${shade(skin, -60)}" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="${shade(skin, -78)}" stop-opacity="0.34"/>
+    </linearGradient>
+    <radialGradient id="${id}wm" cx="28%" cy="22%" r="78%">
+      <stop offset="0" stop-color="${warm}" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="${warm}" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="${id}clip"><path d="${headPath}"/></clipPath>
+  </defs>`);
+
+  // 1. LỚP TÓC PHÍA SAU (nằm sau cổ, tai và quai hàm)
+  s.push(`<g>${hairBackSVG(style, rx, ry, tRx, hair, hairShade, hairLite, view)}</g>`);
+
+  // 2. Cổ nâng đầu (cổ nữ mảnh hơn rõ rệt)
+  const neckW = rx * (female ? 0.32 : 0.45);
+  const neckTopY = ry * 0.62;
+  const neckBotY = ry + 32;
+  const neckShiftX = view === 'profile' ? -rx * 0.28 : view === 'threequarter' ? -rx * 0.10 : 0;
+  s.push(`<path d="M ${n(neckShiftX - neckW)} ${n(neckTopY)}
+    L ${n(neckShiftX - neckW * 1.06)} ${n(neckBotY)}
+    Q ${n(neckShiftX)} ${n(neckBotY + 10)} ${n(neckShiftX + neckW * 1.06)} ${n(neckBotY)}
+    L ${n(neckShiftX + neckW)} ${n(neckTopY)} Z" fill="${skin}"/>
+    <path d="M ${n(neckShiftX - neckW)} ${n(neckTopY + 16)}
+      Q ${n(neckShiftX)} ${n(ry * 1.05)} ${n(neckShiftX + neckW)} ${n(neckTopY + 16)}
+      L ${n(neckShiftX + neckW)} ${n(neckTopY)} L ${n(neckShiftX - neckW)} ${n(neckTopY)} Z"
+      fill="${shade(skin, -50)}" opacity="0.38"/>`);
+
+  // 3. Tai
+  const earTop = eyeY - 6 + (isLow ? 8 : 0);
+  const earBot = noseY + 4 + (isLow ? 8 : 0);
+  const earCy = (earTop + earBot) * 0.5;
+  const earRy = (earBot - earTop) * 0.5;
+  if (view === 'front') {
+    const earX = tRx - 2;
+    [-1, 1].forEach(side => {
+      s.push(`<ellipse cx="${n(side * earX)}" cy="${n(earCy)}" rx="${female ? 7 : 8}" ry="${n(earRy)}" fill="${skin}" stroke="${skinShade}" stroke-width="1.3"/>`);
+      s.push(`<path d="M ${n(side * (earX - 2))} ${n(earCy - earRy * 0.5)}
+        Q ${n(side * (earX + 3))} ${n(earCy)} ${n(side * (earX - 2))} ${n(earCy + earRy * 0.5)}"
+        stroke="${skinShade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+    });
+  } else if (view === 'threequarter') {
+    const earX = -tRx * 0.96;
+    s.push(`<ellipse cx="${n(earX)}" cy="${n(earCy)}" rx="${female ? 7.5 : 8.5}" ry="${n(earRy)}" fill="${skin}" stroke="${skinShade}" stroke-width="1.3"/>`);
+    s.push(`<path d="M ${n(earX + 2)} ${n(earCy - earRy * 0.5)} Q ${n(earX - 3)} ${n(earCy)} ${n(earX + 2)} ${n(earCy + earRy * 0.5)}"
+      stroke="${skinShade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+  }
+
+  // 4. Khối mặt & đổ bóng
+  s.push(`<path d="${headPath}" fill="${skin}"/>`);
+  s.push(`<g clip-path="url(#${id}clip)">
+    <rect x="${-rx - 14}" y="${-ry - 14}" width="${rx * 2 + 28}" height="${ry * 2 + 28}" fill="url(#${id}sh)"/>
+    <rect x="${-rx - 14}" y="${-ry - 14}" width="${rx * 2 + 28}" height="${ry * 2 + 28}" fill="url(#${id}wm)"/>
+    <ellipse cx="${view === 'threequarter' ? n(rx * 0.2) : 0}" cy="${n(ry * 0.98)}" rx="${n(rx * 0.34)}" ry="8" fill="${shade(skin, -76)}" opacity="0.20"/>
+  </g>`);
+
+  if (view === 'profile') {
+    const earX = -rx * 0.14;
+    s.push(`<ellipse cx="${n(earX)}" cy="${n(earCy)}" rx="${female ? 8.5 : 9.5}" ry="${n(earRy)}" fill="${skin}" stroke="${skinShade}" stroke-width="1.4"/>`);
+    s.push(`<path d="M ${n(earX + 2)} ${n(earCy - earRy * 0.5)} Q ${n(earX - 4)} ${n(earCy)} ${n(earX + 2)} ${n(earCy + earRy * 0.5)}"
+      stroke="${skinShade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+  }
+
+  const big = expr === 'shock' || expr === 'oops';
+  const half = expr === 'smug' || expr === 'cool' || expr === 'tired';
+  const open = half ? 0.52 : 1;
+
+  // 5. Mắt
+  function eye(cx, scaleX = 1) {
+    if (view === 'profile') {
+      const px = rx * 0.58, er = eyeRX * 0.78;
+      if (expr === 'happy') return `<path d="M ${n(px - 6)} ${n(eyeY + 2)} Q ${n(px + 3)} ${n(eyeY - 5)} ${n(px + 12)} ${n(eyeY + 2)}" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      return `<g>
+        <path d="M ${n(px - 8)} ${n(eyeY)} L ${n(px + er)} ${n(eyeY - eyeRY * 0.72)} Q ${n(px + er + 3)} ${n(eyeY)} ${n(px + er - 1)} ${n(eyeY + eyeRY * 0.65)} Z" fill="${sclera}"/>
+        <ellipse cx="${n(px + er - 3)}" cy="${n(eyeY)}" rx="4.2" ry="${n(eyeRY * 0.68)}" fill="${iris}"/>
+        <ellipse cx="${n(px + er - 2)}" cy="${n(eyeY)}" rx="2.1" ry="${n(eyeRY * 0.36)}" fill="${pupil}"/>
+        <circle cx="${n(px + er - 1)}" cy="${n(eyeY - 2)}" r="1.6" fill="#fff"/>
+        <path d="M ${n(px - 9)} ${n(eyeY - 1)} Q ${n(px + 2)} ${n(eyeY - eyeRY * 0.56)} ${n(px + er + 1)} ${n(eyeY - eyeRY * 0.78)}"
+          stroke="${line}" stroke-width="${female ? 3.2 : 2.5}" fill="none" stroke-linecap="round"/>
+        ${female ? `<path d="M ${n(px - 8)} ${n(eyeY - 1)} l -4 -3" stroke="${line}" stroke-width="1.8" stroke-linecap="round"/>` : ''}
+      </g>`;
+    }
+
+    const ex = (big ? eyeRX * 1.10 : eyeRX) * scaleX;
+    const ey = (big ? eyeRY * 1.24 : eyeRY) * open;
+
+    if (expr === 'dizzy') {
+      return `<g stroke="${line}" stroke-width="3.2" stroke-linecap="round">
+        <path d="M ${n(cx - 7 * scaleX)} ${n(eyeY - 7)} L ${n(cx + 7 * scaleX)} ${n(eyeY + 7)} M ${n(cx + 7 * scaleX)} ${n(eyeY - 7)} L ${n(cx - 7 * scaleX)} ${n(eyeY + 7)}"/>
+      </g>`;
+    }
+    if (expr === 'zombie') {
+      return `<g><ellipse cx="${n(cx)}" cy="${n(eyeY)}" rx="${n(9 * scaleX)}" ry="9.5" fill="${line}"/>
+        <circle cx="${n(cx + 2 * scaleX)}" cy="${n(eyeY - 2)}" r="2.4" fill="${shade('#A8323E', 60)}"/></g>`;
+    }
+    if (expr === 'happy') {
+      return `<path d="M ${n(cx - ex)} ${n(eyeY + 3)} Q ${n(cx)} ${n(eyeY - ey * 1.1)} ${n(cx + ex)} ${n(eyeY + 3)}"
+        stroke="${line}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+    }
+
+    const eyeShape = `M ${n(cx - ex)} ${n(eyeY + 1)}
+      Q ${n(cx)} ${n(eyeY - ey * 1.28)} ${n(cx + ex)} ${n(eyeY + 0.5)}
+      Q ${n(cx)} ${n(eyeY + ey * 1.05)} ${n(cx - ex)} ${n(eyeY + 1)} Z`;
+    const irisR = eyeRX * (female ? 0.55 : 0.52);
+    const pcy = eyeY + (half ? 1.5 : 0);
+    const eClipId = `${id}ec_${n(cx).toString().replace('.', '_')}`;
+
+    let g = `<defs><clipPath id="${eClipId}"><path d="${eyeShape}"/></clipPath></defs>`;
+    g += `<path d="${eyeShape}" fill="${sclera}"/>`;
+    g += `<g clip-path="url(#${eClipId})">`;
+    g += `<ellipse cx="${n(cx)}" cy="${n(pcy)}" rx="${n(irisR * scaleX)}" ry="${n(irisR)}" fill="${iris}"/>`;
+    g += `<ellipse cx="${n(cx)}" cy="${n(pcy)}" rx="${n(irisR * 0.46 * scaleX)}" ry="${n(irisR * 0.46)}" fill="${pupil}"/>`;
+    g += `<circle cx="${n(cx + 2.6 * scaleX)}" cy="${n(pcy - 2.6)}" r="${female || AG.eye > 1.04 ? 2.9 : 2.3}" fill="#fff" opacity="0.96"/>`;
+    g += `<circle cx="${n(cx - 2.5 * scaleX)}" cy="${n(pcy + 2.5)}" r="1.3" fill="#fff" opacity="0.58"/>`;
+    g += `</g>`;
+    g += `<path d="M ${n(cx - ex - 1)} ${n(eyeY + 1)} Q ${n(cx)} ${n(eyeY - ey * 1.30)} ${n(cx + ex + 1)} ${n(eyeY + 0.5)}"
+      stroke="${line}" stroke-width="${female ? 3.2 : 2.6}" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M ${n(cx - ex * 0.72)} ${n(eyeY - ey * 1.48)} Q ${n(cx)} ${n(eyeY - ey * 1.88)} ${n(cx + ex * 0.72)} ${n(eyeY - ey * 1.48)}"
+      stroke="${skinShade}" stroke-width="1.2" fill="none" opacity="${female ? '0.62' : '0.48'}" stroke-linecap="round"/>`;
+    if (female) {
+      const lashSide = cx < 0 ? -1 : 1;
+      g += `<path d="M ${n(cx + lashSide * ex * 0.92)} ${n(eyeY - 1)} q ${n(lashSide * 5)} -3 ${n(lashSide * 7)} -6
+        M ${n(cx + lashSide * ex * 0.72)} ${n(eyeY - ey * 0.55)} q ${n(lashSide * 4)} -3 ${n(lashSide * 5.5)} -6"
+        stroke="${line}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    }
+    return `<g>${g}</g>`;
+  }
+
+  function brow(cx, scaleX = 1) {
+    if (expr === 'dizzy' || expr === 'zombie') return '';
+    if (view === 'profile') {
+      const px = rx * 0.58;
+      return `<path d="M ${n(px - 10)} ${n(eyeY - 16)} Q ${n(px + 2)} ${n(eyeY - 21)} ${n(px + 14)} ${n(eyeY - 15)}"
+        stroke="${shade(hair, -20)}" stroke-width="${browW}" fill="none" stroke-linecap="round"/>`;
+    }
+    const sign = cx < 0 ? -1 : 1;
+    const inner = cx - sign * 13 * scaleX, outer = cx + sign * 15 * scaleX;
+    let yi = eyeY - (female ? 22 : 20), yo = eyeY - (female ? 18 : 16);
+    if (expr === 'worried' || expr === 'sad') { yi = eyeY - 27; yo = eyeY - 14; }
+    else if (expr === 'angry') { yi = eyeY - 13; yo = eyeY - 25; }
+    else if (expr === 'shock' || expr === 'oops') { yi = eyeY - 29; yo = eyeY - 24; }
+    else if (expr === 'tired') { yi = eyeY - 19; yo = eyeY - 16; }
+    const arch = female ? -7.5 : -2.5;
+    if (female) {
+      // Chân mày nữ vẽ thành dải thon nhọn dần về đuôi
+      const mx = cx + sign * 3 * scaleX, my = (yi + yo) * 0.5 + arch;
+      return `<path d="M ${n(inner)} ${n(yi - browW * 0.45)}
+        Q ${n(mx)} ${n(my - browW * 0.42)} ${n(outer)} ${n(yo)}
+        Q ${n(mx)} ${n(my + browW * 0.28)} ${n(inner)} ${n(yi + browW * 0.45)} Z"
+        fill="${shade(hair, -18)}"/>`;
+    }
+    return `<path d="M ${n(outer)} ${n(yo)} Q ${n(cx)} ${n((yi + yo) / 2 + arch)} ${n(inner)} ${n(yi)}"
+      stroke="${shade(hair, -24)}" stroke-width="${browW}" fill="none" stroke-linecap="round"/>`;
+  }
+
+  const fOffX = view === 'threequarter' ? rx * 0.14 : 0;
+  s.push(`<g transform="translate(${n(fOffX)} 0)">`);
+
+  if (view === 'profile') {
+    s.push(eye(0, 1), brow(0, 1));
+  } else if (view === 'threequarter') {
+    s.push(eye(-eyeCX * 0.96, 0.98), eye(eyeCX * 0.66, 0.78));
+    s.push(brow(-eyeCX * 0.96, 0.98), brow(eyeCX * 0.66, 0.78));
+  } else {
+    s.push(eye(-eyeCX, 1), eye(eyeCX, 1));
+    s.push(brow(-eyeCX, 1), brow(eyeCX, 1));
+  }
+
+  if (expr === 'angry' && view !== 'profile') {
+    s.push(`<path d="M -4 ${n(eyeY - 24)} L 0 ${n(eyeY - 14)} L 4 ${n(eyeY - 24)}" stroke="${line}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.65"/>`);
+  }
+
+  if (AG.wrinkle > 0 && view !== 'profile') {
+    const wop = Math.min(0.68, 0.45 * AG.wrinkle);
+    s.push(`<g stroke="${skinShade}" stroke-width="1.6" fill="none" opacity="${n(wop)}" stroke-linecap="round">
+      <path d="M ${n(-eyeCX - eyeRX - 3)} ${n(eyeY)} l -7 -4 M ${n(-eyeCX - eyeRX - 3)} ${n(eyeY + 4)} l -8 1
+               M ${n(eyeCX + eyeRX + 3)} ${n(eyeY)} l 7 -4 M ${n(eyeCX + eyeRX + 3)} ${n(eyeY + 4)} l 8 1"/>
+      <path d="M -30 ${n(eyeY - 34)} Q 0 ${n(eyeY - 40)} 30 ${n(eyeY - 34)} M -26 ${n(eyeY - 43)} Q 0 ${n(eyeY - 48)} 26 ${n(eyeY - 43)}"/>
+      <path d="M ${n(-rx * 0.30)} ${n(noseY + 2)} Q ${n(-rx * 0.40)} ${n(mY - 4)} ${n(-rx * 0.34)} ${n(mY + 14)}
+               M ${n(rx * 0.30)} ${n(noseY + 2)} Q ${n(rx * 0.40)} ${n(mY - 4)} ${n(rx * 0.34)} ${n(mY + 14)}"/>
+    </g>`);
+  }
+
+  if ((expr === 'shock' || expr === 'oops' || expr === 'sad' || expr === 'worried') && view !== 'profile') {
+    s.push(`<path d="M ${n(tRx * 0.76)} ${n(eyeY - 20)} q 5 8 0 13 q -5 -5 0 -13 Z" fill="${shade(warm, 30)}" opacity="0.82"/>`);
+  }
+  if (expr === 'sad' && view !== 'profile') {
+    s.push(`<path d="M ${n(-eyeCX + eyeRX * 0.5)} ${n(eyeY + 10)} q 2 10 0 16 q -5 -7 0 -16 Z" fill="#8FD4F2" opacity="0.85"/>`);
+  }
+
+  // 6. Mũi giải phẫu
+  if (view === 'profile') {
+    s.push(`<path d="M ${n(rx * 0.76)} ${n(noseY + 4)} Q ${n(rx * 0.70)} ${n(noseY + 1)} ${n(rx * 0.66)} ${n(noseY + 4)}"
+      stroke="${skinShade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+  } else if (view === 'threequarter') {
+    s.push(`<path d="M 3 ${n(eyeY + 3)} Q 13 ${n((eyeY + noseY) * 0.56)} 12 ${n(noseY - 2)} Q 10 ${n(noseY + 4)} 2 ${n(noseY + 5)}"
+      fill="none" stroke="${skinShade}" stroke-width="${female ? 1.8 : 2.3}" stroke-linecap="round"/>
+      <path d="M -2 ${n(noseY + 3)} Q 4 ${n(noseY + 6)} 10 ${n(noseY + 4)}"
+      fill="none" stroke="${skinShade}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>`);
+  } else {
+    const nW = 9.0 * nose;
+    if (!female) {
+      s.push(`<path d="M -2 ${n(eyeY + 4)} Q -4 ${n((eyeY + noseY) * 0.56)} -2 ${n(noseY - 3)}"
+        fill="none" stroke="${skinShade}" stroke-width="1.9" opacity="0.42" stroke-linecap="round"/>`);
+    } else {
+      s.push(`<path d="M -2 ${n(noseY - 8)} L -2 ${n(noseY - 2)}"
+        fill="none" stroke="${skinShade}" stroke-width="1.4" opacity="0.32" stroke-linecap="round"/>`);
+    }
+    s.push(`<path d="M ${n(-nW)} ${n(noseY + 1)}
+      Q ${n(-nW * 0.55)} ${n(noseY + 4.5)} 0 ${n(noseY + 3.5)}
+      Q ${n(nW * 0.55)} ${n(noseY + 4.5)} ${n(nW)} ${n(noseY + 1)}"
+      fill="none" stroke="${skinShade}" stroke-width="${female ? 1.8 : 2.2}" stroke-linecap="round"/>`);
+    if (isLow) {
+      s.push(`<ellipse cx="${n(-nW * 0.45)}" cy="${n(noseY + 2)}" rx="2.4" ry="1.5" fill="${skinShade}" opacity="0.65"/>
+              <ellipse cx="${n(nW * 0.45)}" cy="${n(noseY + 2)}" rx="2.4" ry="1.5" fill="${skinShade}" opacity="0.65"/>`);
+    }
+  }
+
+  // 7. Miệng & Môi (tinh chỉnh môi nữ tự nhiên không bị vạch đen cứng)
+  const mw = female ? 13.5 : 16;
+  const ms = `stroke="${line}" stroke-width="2.6" fill="none" stroke-linecap="round"`;
+  let mouth = '';
+  if (view === 'profile') {
+    const mx = rx * 0.79;
+    mouth = female
+      ? `<path d="M ${n(mx - 10)} ${n(mY + 1)} Q ${n(mx - 3)} ${n(mY - 4)} ${n(mx + 4)} ${n(mY - 1)} Q ${n(mx)} ${n(mY + 6)} ${n(mx - 10)} ${n(mY + 1)} Z" fill="#D47E78" opacity="0.72"/>
+         <path d="M ${n(mx - 10)} ${n(mY + 1)} Q ${n(mx - 3)} ${n(mY)} ${n(mx + 3)} ${n(mY)}" stroke="${shade('#8F413D', -10)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      : `<path d="M ${n(mx - 11)} ${n(mY + 1)} Q ${n(mx - 4)} ${n(mY)} ${n(mx + 4)} ${n(mY)}" ${ms}/>`;
+  } else {
+    const mL = view === 'threequarter' ? -mw * 0.84 : -mw;
+    const mR = view === 'threequarter' ? mw * 0.72 : mw;
+    const mMid = (mL + mR) * 0.5;
+    const lipTone = age === 'old' || age === 'senior' ? '#BA7A76' : '#D97C76';
+    const lipLine = female ? '#8C4340' : line;
+
+    if (female && (expr === 'neutral' || expr === 'happy' || expr === 'smug')) {
+      const smileLift = expr === 'happy' ? -3 : expr === 'smug' ? -2 : 0;
+      const lowerDip = expr === 'happy' ? 11 : 8;
+      // Môi trên (cupid's bow) + môi dưới hồng mềm + ánh sáng môi dưới
+      mouth = `
+        <path d="M ${n(mL)} ${n(mY + smileLift)}
+          Q ${n(mMid - 4)} ${n(mY - 5.5)} ${n(mMid)} ${n(mY - 3)}
+          Q ${n(mMid + 4)} ${n(mY - 5.5)} ${n(mR)} ${n(mY + smileLift)}
+          Q ${n(mMid)} ${n(mY + 1.5)} ${n(mL)} ${n(mY + smileLift)} Z" fill="${shade(lipTone, -14)}" opacity="0.82"/>
+        <path d="M ${n(mL + 1)} ${n(mY + smileLift)}
+          Q ${n(mMid)} ${n(mY + lowerDip)} ${n(mR - 1)} ${n(mY + smileLift)}
+          Q ${n(mMid)} ${n(mY + 1.5)} ${n(mL + 1)} ${n(mY + smileLift)} Z" fill="${lipTone}" opacity="0.78"/>
+        ${expr === 'happy' ? `<path d="M ${n(mL + 2.5)} ${n(mY - 1)} Q ${n(mMid)} ${n(mY + 6)} ${n(mR - 2.5)} ${n(mY - 1)} Z" fill="#FAF5EE"/>` : ''}
+        <path d="M ${n(mL)} ${n(mY + smileLift)} Q ${n(mMid)} ${n(mY + (expr === 'happy' ? 3 : 1.5))} ${n(mR)} ${n(mY + smileLift)}"
+          stroke="${lipLine}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M ${n(mMid - 4)} ${n(mY + 4.2)} Q ${n(mMid)} ${n(mY + 5.2)} ${n(mMid + 4)} ${n(mY + 4.2)}"
+          stroke="#FFEAEA" stroke-width="1.4" fill="none" opacity="0.55" stroke-linecap="round"/>`;
+    } else {
+      switch (expr) {
+        case 'happy':
+          mouth = `<path d="M ${n(mL)} ${n(mY - 2)} Q ${n(mMid)} ${n(mY + 14)} ${n(mR)} ${n(mY - 2)} Z" fill="#FAF5EE" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>`;
+          break;
+        case 'sad':
+          mouth = `<path d="M ${n(mL)} ${n(mY + 4)} Q ${n(mMid)} ${n(mY - 6)} ${n(mR)} ${n(mY + 4)}" ${ms}/>`;
+          break;
+        case 'worried':
+          mouth = `<path d="M ${n(mL)} ${n(mY + 1)} Q ${n((mL + mMid) * 0.5)} ${n(mY - 4)} ${n(mMid)} ${n(mY)} Q ${n((mMid + mR) * 0.5)} ${n(mY + 4)} ${n(mR)} ${n(mY - 1)}" ${ms}/>`;
+          break;
+        case 'angry':
+          mouth = `<path d="M ${n(mL)} ${n(mY + 3)} Q ${n(mMid)} ${n(mY - 4)} ${n(mR)} ${n(mY + 3)}" ${ms}/>`;
+          break;
+        case 'shock': case 'oops':
+          mouth = `<ellipse cx="${n(mMid)}" cy="${n(mY + 2)}" rx="6.5" ry="9" fill="${line}"/>`;
+          break;
+        case 'smug': case 'cool':
+          mouth = `<path d="M ${n(mL)} ${n(mY + 1)} Q ${n(mMid + 3)} ${n(mY + 6)} ${n(mR + 2)} ${n(mY - 5)}" ${ms}/>`;
+          break;
+        case 'tired':
+          mouth = `<path d="M ${n(mL * 0.8)} ${n(mY + 2)} Q ${n(mMid)} ${n(mY)} ${n(mR * 0.8)} ${n(mY + 2)}" ${ms}/>`;
+          break;
+        case 'dizzy':
+          mouth = `<path d="M ${n(mL)} ${n(mY - 2)} Q ${n(mMid)} ${n(mY + 8)} ${n(mR)} ${n(mY - 2)}" ${ms}/>`;
+          break;
+        case 'zombie':
+          mouth = `<path d="M ${n(mL)} ${n(mY + 3)} L ${n(mR)} ${n(mY + 1)}" ${ms}/>`;
+          break;
+        default:
+          mouth = `<path d="M ${n(mL)} ${n(mY)} Q ${n(mMid)} ${n(mY + 2.5)} ${n(mR)} ${n(mY)}" ${ms}/>`;
+      }
+    }
+    s.push(`<path d="M ${n(mMid - 6)} ${n(mY + 10.5)} Q ${n(mMid)} ${n(mY + 13)} ${n(mMid + 6)} ${n(mY + 10.5)}"
+      fill="none" stroke="${skinShade}" stroke-width="1.8" opacity="0.48" stroke-linecap="round"/>`);
+  }
+  s.push(mouth);
+
+  if ((expr === 'happy' || female) && view !== 'profile') {
+    const blushOp = female ? (expr === 'happy' ? 0.30 : 0.22) : 0.18;
+    s.push(`<ellipse cx="${n(-eyeCX - 7)}" cy="${n(eyeY + 22)}" rx="12" ry="5.5" fill="#F2846E" opacity="${blushOp}"/>`);
+    s.push(`<ellipse cx="${n(eyeCX + 7)}" cy="${n(eyeY + 22)}" rx="12" ry="5.5" fill="#F2846E" opacity="${blushOp}"/>`);
+  }
+  s.push(`</g>`);
+
+  if (beard && !female && view !== 'profile') {
+    s.push(`<path d="M ${n(-rx * 0.56)} ${n(mY - 2)} Q 0 ${n(ry * 0.88)} ${n(rx * 0.56)} ${n(mY - 2)} Q 0 ${n(ry * 0.72)} ${n(-rx * 0.56)} ${n(mY - 2)} Z" fill="${hair}" opacity="0.82"/>`);
+  }
+
+  // 8. LỚP TÓC PHÍA TRƯỚC (mái, ngôi tóc, tóc mai ôm má)
+  s.push(`<g>${hairFrontSVG(style, rx, ry, tRx, hair, hairShade, hairLite, view, female)}</g>`);
+
+  // 9. Kính
+  if (glasses && view !== 'profile') {
+    const lw = eyeRX * 2.2, lh = eyeRY * 2.4;
+    const gxL = view === 'threequarter' ? -eyeCX * 0.96 + fOffX : -eyeCX;
+    const gxR = view === 'threequarter' ? eyeCX * 0.66 + fOffX : eyeCX;
+    s.push(`<g opacity="0.95">
+      <rect x="${n(gxL - lw / 2)}" y="${n(eyeY - lh / 2)}" width="${n(lw)}" height="${n(lh)}" rx="7" fill="#BFD9FF" fill-opacity="0.10" stroke="${line}" stroke-width="2.8"/>
+      <rect x="${n(gxR - lw / 2)}" y="${n(eyeY - lh / 2)}" width="${n(lw)}" height="${n(lh)}" rx="7" fill="#BFD9FF" fill-opacity="0.10" stroke="${line}" stroke-width="2.8"/>
+      <path d="M ${n(gxL + lw / 2)} ${n(eyeY - 1)} L ${n(gxR - lw / 2)} ${n(eyeY - 1)}" stroke="${line}" stroke-width="2.4"/>
+      <path d="M ${n(gxL - lw / 2)} ${n(eyeY - 3)} L ${n(-tRx + 2)} ${n(eyeY - 6)}" stroke="${line}" stroke-width="2.4" stroke-linecap="round"/>
+    </g>`);
+  }
+
+  // 10. Thước tỉ lệ giải phẫu
+  if (o.skeleton) {
+    const guides = [
+      ['đỉnh sọ', -ry],
+      ['chân mày', eyeY - 18],
+      ['trục mắt (1:1:1)', eyeY],
+      ['chóp mũi', noseY + 4],
+      ['miệng (1/3)', mY],
+      ['cằm', ry],
+    ];
+    s.push(`<g fill="#7fe8ff" font-size="10.5" font-family="monospace">
+      <path d="M 0 ${n(-ry - 6)} L 0 ${n(ry + 6)}" stroke="#7fe8ff" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+      ${guides.map(([lbl, y]) => `
+        <path d="M ${n(-tRx - 14)} ${n(y)} L ${n(tRx + 14)} ${n(y)}" stroke="#7fe8ff" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.48"/>
+        <text x="${n(tRx + 18)}" y="${n(y + 3)}">${lbl}</text>`).join('')}
+      <rect x="${n(-eyeCX - eyeRX)}" y="${n(eyeY - eyeRY)}" width="${n(eyeRX * 2)}" height="${n(eyeRY * 2)}" fill="none" stroke="#7fe8ff" stroke-width="1.2" opacity="0.75"/>
+      <rect x="${n(-eyeCX + eyeRX)}" y="${n(eyeY - eyeRY)}" width="${n((eyeCX - eyeRX) * 2)}" height="${n(eyeRY * 2)}" fill="none" stroke="#f2b33d" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.75"/>
+      <rect x="${n(eyeCX - eyeRX)}" y="${n(eyeY - eyeRY)}" width="${n(eyeRX * 2)}" height="${n(eyeRY * 2)}" fill="none" stroke="#7fe8ff" stroke-width="1.2" opacity="0.75"/>
+    </g>`);
+  }
+
+  let vb = `-160 -195 320 375`;
+  if (view === 'close') vb = `${n(-rx - 14)} ${n(eyeY - 56)} ${n(rx * 2 + 28)} ${n(ry * 1.25)}`;
+  if (o.skeleton) vb = `-145 -190 365 370`;
+
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+}
+
+const card = (label, svg, sub) =>
+  `<div class="card">${svg}<div class="cap"><b>${label}</b>${sub ? `<br><small>${sub}</small>` : ''}</div></div>`;
+
+document.getElementById('palette').innerHTML = SKIN.map(p => `<div class="swatch">
+  <span class="dot" style="background:${p.v}"></span>${p.label} <code>${p.v}</code>
+  <span class="dot" style="background:${p.hair};margin-left:6px"></span>tóc <code>${p.hair}</code>
+  <span class="dot" style="background:${shade(p.hair, 36)};margin-left:6px"></span>iris <code>${shade(p.hair, 36)}</code>
+</div>`).join('');
+
+document.getElementById('anatomy').innerHTML =
+  faceSVG({ id:'ana', skeleton:true, shape:'ideal', hairStyle:'messy', expr:'neutral', sex:'M' }) +
+  `<div class="txt"><b>TỈ LỆ GIẢI PHẪU KHUÔN MẶT</b>
+   Tóc tách 2 lớp <code>hairBack + hairFront</code> để tóc dài ôm gáy và khuôn mặt tự nhiên.<br>
+   • <b>Giới tính</b>: mặt nữ có cổ mảnh hơn, góc hàm &amp; cằm thu thon, chân mày cong mảnh, mi mắt cong dài và môi hồng mềm.<br>
+   • <b>Tỉ lệ vàng</b>: hai mắt cách đúng 1 mắt (<code>1:1:1</code>), tai khớp chân mày → đáy mũi, miệng nằm ở 1/3 trên đoạn mũi → cằm.</div>`;
+
+let i = 0;
+document.getElementById('shapes').innerHTML = Object.entries(SHAPES).map(([k, sh]) =>
+  card(sh.label, faceSVG({
+    id:'s' + (i++), shape:k, expr:'neutral',
+    sex:(k === 'heart' || k === 'petite') ? 'F' : 'M',
+    hairStyle:(k === 'heart' || k === 'petite') ? 'long' : 'short'
+  }), `shape: ${k}`)).join('');
+
+i = 0;
+const AGE = [
+  ['3–5 · NỮ',   { age:'toddler', sex:'F', shape:'full',       hairStyle:'bunches' }],
+  ['7–10 · NAM', { age:'child',   sex:'M', shape:'round',      hairStyle:'short' }],
+  ['13–17 · NỮ', { age:'teen',    sex:'F', shape:'ideal',      hairStyle:'pony' }],
+  ['18–30 · NAM',{ age:'young',   sex:'M', shape:'ideal',      hairStyle:'messy' }],
+  ['30–45 · NỮ', { age:'adult',   sex:'F', shape:'oval',       hairStyle:'lob' }],
+  ['45–60 · NAM',{ age:'middle',  sex:'M', shape:'softSquare', hairStyle:'slick' }],
+  ['60–75 · NỮ', { age:'old',     sex:'F', shape:'ideal',      hairStyle:'updo', glasses:true }],
+  ['75+ · NAM',  { age:'senior',  sex:'M', shape:'long',       hairStyle:'receding', glasses:true }],
+];
+document.getElementById('ages').innerHTML = AGE.map(([l, o]) =>
+  card(l, faceSVG({ ...o, id:'a' + (i++) }), `${AGE_PROFILE[o.age].label} / ${o.hairStyle}`)).join('');
+
+i = 0;
+const EM = [
+  ['TRUNG TÍNH','neutral'], ['VUI','happy'], ['BUỒN','sad'], ['GIẬN','angry'],
+  ['SỢ / HỎNG','shock'], ['LO LẮNG','worried'], ['TỰ MÃN','smug'], ['MỆT','tired'],
+  ['CHOÁNG','dizzy'], ['COOL','cool'], ['Ồ KHÔNG','oops'], ['ZOMBIE','zombie']
+];
+document.getElementById('emotions').innerHTML = EM.map(([l, e]) =>
+  card(l, faceSVG({ id:'e' + (i++), expr:e, shape:'oval', sex:'M', hairStyle:'short' }), `expr: ${e}`)).join('');
+
+i = 0;
+const VW = [
+  ['CHÍNH DIỆN','front'], ['3/4','threequarter'], ['NGANG','profile'], ['CẬN','close'], ['GÓC THẤP','low']
+];
+document.getElementById('views').innerHTML = VW.map(([l, v]) =>
+  card(l, faceSVG({ id:'v' + (i++), view:v, expr:'neutral', shape:'oval', sex:'F', hairStyle:'long' }), `view: ${v}`)).join('');
+
+i = 0;
+const HR = [
+  ['CẮT NGẮN','short'], ['RỐI','messy'], ['CHẢI NGANG','slick'], ['CROP','buzz'], ['XOĂN','curly'], ['AFRO','afro'],
+  ['GAI','spiky'], ['TÓC CHẬU','bowl'], ['DÀI','long'], ['SÓNG','wavy'], ['ĐUÔI NGỰA','pony'], ['BÚI','bun'],
+  ['HAI BÚI','bunches'], ['BOB','bob'], ['RỤNG TÓC','receding'], ['TRỌC','bald'],
+  ['PIXIE','pixie'], ['MÁI THƯA','fringe'], ['LOB','lob'], ['SHAG','shag'], ['NỬA BUỘC','halfUp'],
+  ['TẾT BÍM','braid'], ['ĐUÔI ĐÔI','twintails'], ['XOĂN DÀI','curlyLong'], ['BÚI CAO','updo'], ['MÁI XÉO','sideSwept']
+];
+const FEMALE = new Set(['long','wavy','pony','bun','bunches','bob','pixie','fringe','lob','shag','halfUp','braid','twintails','curlyLong','updo','sideSwept']);
+document.getElementById('hair').innerHTML = HR.map(([l, st]) =>
+  card(l, faceSVG({
+    id:'h' + (i++), hairStyle:st, shape:'oval',
+    sex:FEMALE.has(st) ? 'F' : 'M', age:st === 'receding' ? 'old' : 'young', expr:'neutral'
+  }), `hairStyle: ${st}`)).join('');
+</script>
+</body>
+</html>

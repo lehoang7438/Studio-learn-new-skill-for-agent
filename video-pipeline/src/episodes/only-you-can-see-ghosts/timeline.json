@@ -1,0 +1,472 @@
+{
+  "slug": "only-you-can-see-ghosts",
+  "composition": "OnlyYouCanSeeGhosts",
+  "title": "WHAT IF ONLY YOU COULD SEE GHOSTS?",
+  "fps": 30,
+  "total": 2280,
+  "totalSeconds": 76.0,
+  "segments": [
+    {
+      "shot": "S1",
+      "a": 0,
+      "b": 168,
+      "t0": 0,
+      "t1": 168,
+      "line": "What if you woke up at 3 AM… and realized only YOU could see ghosts?"
+    },
+    {
+      "shot": "S2",
+      "a": 168,
+      "b": 603,
+      "t0": 0,
+      "t1": 435,
+      "line": "At first, you’d think you’re losing your mind. Roughly 117 billion people have ever lived. That means everywhere you go, there are around 14 silent ghosts standing near every living person."
+    },
+    {
+      "shot": "S3",
+      "a": 603,
+      "b": 882,
+      "t0": 0,
+      "t1": 279,
+      "line": "And you quickly learn the only rule to stay sane: never make eye contact. Because the second a spirit realizes you can see them…"
+    },
+    {
+      "shot": "S4",
+      "a": 882,
+      "b": 1122,
+      "t0": 0,
+      "t1": 240,
+      "line": "…they follow you home. They stand in the hallway, whispering all the things they never got to say before they died."
+    },
+    {
+      "shot": "S5",
+      "a": 1122,
+      "b": 1425,
+      "t0": 0,
+      "t1": 303,
+      "line": "You start covering your mirrors. Locking your doors. Running home in the rain just to escape the pale faces staring through the fog."
+    },
+    {
+      "shot": "S6",
+      "a": 1425,
+      "b": 1716,
+      "t0": 0,
+      "t1": 291,
+      "line": "Until one quiet night… you notice one shadow standing by your kitchen table. Unlike the others, it doesn’t whisper or reach out."
+    },
+    {
+      "shot": "S7",
+      "a": 1716,
+      "b": 2098,
+      "t0": 0,
+      "t1": 382,
+      "line": "It just watches over you until you fall asleep. Because sometimes, out of those 14 ghosts… the one who never left isn’t trying to haunt you. They’re just making sure you’re okay."
+    },
+    {
+      "shot": "S8",
+      "a": 2098,
+      "b": 2280,
+      "t0": 0,
+      "t1": 182,
+      "line": "If you could see ghosts for just one night… who would you hope is standing behind you?"
+    }
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "size": "POV / medium",
+      "key": 80,
+      "len": 168,
+      "first": 0,
+      "line": "What if you woke up at 3 AM… and realized only YOU could see ghosts?",
+      "caption": "ONLY YOU CAN SEE THEM?",
+      "note": "POV waking up in dark bedroom at 3 AM, faint ghost silhouettes in corners, cold blue moonlight.",
+      "scene": "bedroom-3am"
+    },
+    {
+      "id": "S2",
+      "size": "wide / establishing",
+      "key": 180,
+      "len": 435,
+      "first": 168,
+      "line": "At first, you’d think you’re losing your mind. Roughly 117 billion people have ever lived. That means everywhere you go, there are around 14 silent ghosts standing near every living person.",
+      "caption": "1 LIVING PERSON = 14 GHOSTS",
+      "note": "Lone person in empty hallway/subway, surrounded by faint translucent ghost silhouettes.",
+      "scene": "crowd-ghosts"
+    },
+    {
+      "id": "S3",
+      "size": "close-up / over shoulder",
+      "key": 140,
+      "len": 279,
+      "first": 603,
+      "line": "And you quickly learn the only rule to stay sane: never make eye contact. Because the second a spirit realizes you can see them…",
+      "caption": "RULE #1: NO EYE CONTACT",
+      "note": "Bathroom mirror, person looks down at sink, ghost face leans close behind in reflection.",
+      "scene": "mirror-rule"
+    },
+    {
+      "id": "S4",
+      "size": "medium / tense",
+      "key": 120,
+      "len": 240,
+      "first": 882,
+      "line": "…they follow you home. They stand in the hallway, whispering all the things they never got to say before they died.",
+      "caption": "WHISPERS IN THE DARK",
+      "note": "Person curled up in bed terrified, ghostly figures standing in bedroom doorway mist.",
+      "scene": "hallway-whispers"
+    },
+    {
+      "id": "S5",
+      "size": "wide / lonely",
+      "key": 120,
+      "len": 303,
+      "first": 1122,
+      "line": "You start covering your mirrors. Locking your doors. Running home in the rain just to escape the pale faces staring through the fog.",
+      "caption": "TRYING TO ESCAPE",
+      "note": "Rainy dark street, person hurrying alone, ghost silhouettes in fog behind.",
+      "scene": "rain-escape"
+    },
+    {
+      "id": "S6",
+      "size": "medium / atmospheric",
+      "key": 120,
+      "len": 291,
+      "first": 1425,
+      "line": "Until one quiet night… you notice one shadow standing by your kitchen table. Unlike the others, it doesn’t whisper or reach out.",
+      "caption": "ONE QUIET SHADOW",
+      "note": "Dark kitchen lit by warm stove light, one gentle ghost by table with steaming mug. Emotional pivot.",
+      "scene": "kitchen-turn"
+    },
+    {
+      "id": "S7",
+      "size": "medium / emotional",
+      "key": 180,
+      "len": 382,
+      "first": 1716,
+      "line": "It just watches over you until you fall asleep. Because sometimes, out of those 14 ghosts… the one who never left isn’t trying to haunt you. They’re just making sure you’re okay.",
+      "caption": "NOT TO HAUNT YOU...",
+      "note": "Person sleeping peacefully, warm golden ghost of parent/grandparent pulls blanket up.",
+      "scene": "bedroom-warm"
+    },
+    {
+      "id": "S8",
+      "size": "close-up / emotional",
+      "key": 100,
+      "len": 182,
+      "first": 2098,
+      "line": "If you could see ghosts for just one night… who would you hope is standing behind you?",
+      "caption": "WHO WOULD BE BEHIND YOU?",
+      "note": "Close-up over shoulder, teary eyes, faint bittersweet smile, warm golden light behind camera.",
+      "scene": "ending-cta"
+    }
+  ],
+  "fx": [
+    {
+      "kind": "flash",
+      "color": "#A8C8FF",
+      "o": 0.08,
+      "f": 6
+    },
+    {
+      "kind": "flash",
+      "color": "#A8C8FF",
+      "o": 0.06,
+      "f": 168
+    },
+    {
+      "kind": "shake",
+      "len": 10,
+      "amp": 5,
+      "f": 546
+    },
+    {
+      "kind": "shake",
+      "len": 10,
+      "amp": 5,
+      "f": 831
+    },
+    {
+      "kind": "flash",
+      "color": "#000000",
+      "o": 0.35,
+      "f": 1338
+    },
+    {
+      "kind": "flash",
+      "color": "#FFD4A0",
+      "o": 0.08,
+      "f": 1578
+    }
+  ],
+  "audio": {
+    "voice": "only-you-can-see-ghosts/voice.wav",
+    "voiceVol": 1.0,
+    "sfx": "only-you-can-see-ghosts/sfx.wav",
+    "sfxVol": 0.75,
+    "music": "only-you-can-see-ghosts/music.wav",
+    "musicVol": 0.2
+  },
+  "captions": [
+    {
+      "a": 6,
+      "b": 87,
+      "text": "WHAT IF YOU WOKE UP AT 3 AM...",
+      "accent": "YOU",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 88,
+      "b": 164,
+      "text": "AND ONLY YOU COULD SEE GHOSTS?",
+      "accent": "ONLY",
+      "color": "#E8402F",
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 171,
+      "b": 245,
+      "text": "AT FIRST, YOU'D THINK",
+      "accent": null,
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": false
+    },
+    {
+      "a": 245,
+      "b": 320,
+      "text": "YOU'RE LOSING YOUR MIND.",
+      "accent": "MIND",
+      "color": null,
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 320,
+      "b": 432,
+      "text": "117 BILLION PEOPLE HAVE EVER LIVED.",
+      "accent": "117",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 432,
+      "b": 525,
+      "text": "THAT MEANS 14 SILENT GHOSTS",
+      "accent": "14",
+      "color": "#E8402F",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 525,
+      "b": 599,
+      "text": "NEAR EVERY LIVING PERSON.",
+      "accent": "EVERY",
+      "color": null,
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 608,
+      "b": 716,
+      "text": "THE ONLY RULE TO STAY SANE:",
+      "accent": "RULE",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 716,
+      "b": 789,
+      "text": "NEVER MAKE EYE CONTACT.",
+      "accent": "NEVER",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 789,
+      "b": 880,
+      "text": "BECAUSE THE SECOND THEY KNOW...",
+      "accent": "KNOW",
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 886,
+      "b": 958,
+      "text": "THEY FOLLOW YOU HOME.",
+      "accent": "FOLLOW",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 958,
+      "b": 1030,
+      "text": "WHISPERING ALL THE THINGS",
+      "accent": "WHISPERING",
+      "color": "#E8402F",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1030,
+      "b": 1119,
+      "text": "THEY NEVER GOT TO SAY.",
+      "accent": "NEVER",
+      "color": "#FFD24A",
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1126,
+      "b": 1210,
+      "text": "YOU COVER YOUR MIRRORS.",
+      "accent": "YOU",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1210,
+      "b": 1274,
+      "text": "LOCK YOUR DOORS.",
+      "accent": null,
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": false
+    },
+    {
+      "a": 1274,
+      "b": 1420,
+      "text": "RUNNING FROM PALE FACES IN THE FOG.",
+      "accent": "FOG",
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1428,
+      "b": 1570,
+      "text": "UNTIL ONE QUIET NIGHT...",
+      "accent": "QUIET",
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1570,
+      "b": 1712,
+      "text": "ONE SHADOW DOESN'T WHISPER.",
+      "accent": "SHADOW",
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1719,
+      "b": 1798,
+      "text": "IT JUST WATCHES OVER YOU",
+      "accent": "YOU",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1798,
+      "b": 1860,
+      "text": "UNTIL YOU FALL ASLEEP.",
+      "accent": "YOU",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1860,
+      "b": 1939,
+      "text": "THE ONE WHO NEVER LEFT",
+      "accent": "NEVER",
+      "color": "#FFD24A",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 1939,
+      "b": 2017,
+      "text": "ISN'T TRYING TO HAUNT YOU.",
+      "accent": "HAUNT",
+      "color": "#E8402F",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 2017,
+      "b": 2096,
+      "text": "THEY'RE MAKING SURE YOU'RE OKAY.",
+      "accent": "OKAY",
+      "color": null,
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 2103,
+      "b": 2158,
+      "text": "IF YOU COULD SEE GHOSTS",
+      "accent": "YOU",
+      "color": "#E8402F",
+      "y": 1450,
+      "size": 72,
+      "underline": true
+    },
+    {
+      "a": 2158,
+      "b": 2203,
+      "text": "FOR JUST ONE NIGHT...",
+      "accent": null,
+      "color": null,
+      "y": 1450,
+      "size": 72,
+      "underline": false
+    },
+    {
+      "a": 2203,
+      "b": 2258,
+      "text": "WHO WOULD BE BEHIND YOU?",
+      "accent": "BEHIND",
+      "color": "#FFD24A",
+      "y": 1560,
+      "size": 72,
+      "underline": true
+    }
+  ]
+}
