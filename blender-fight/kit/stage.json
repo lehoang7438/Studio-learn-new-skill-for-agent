@@ -1,0 +1,10 @@
+{
+  "floor_near": "#4e51cc", "floor_far": "#3437a0", "floor_shadow": "#0a0a12", "floor_shine": "#a6a9f4", "gloss": 0.10, "open_sides": [2],
+  "wall": "#5d5d5d", "wall_low": "#3e3e40", "wall_dist": 9,
+  "rope": "#c9cbd0", "rope_shade": "#6c6e74", "ropes": [0.42, 0.72, 1.02, 1.32], "rope_r": 0.017,
+  "post": "#8c8e94", "post_shade": "#3a3b40",
+  "pads": [["#d9d9de", "#5d606b"], ["#c43a40", "#5b1a22"], ["#d9d9de", "#5d606b"], ["#3b62c4", "#1b2a5c"]],
+  "apron": "#24262e", "apron_shade": "#101116",
+  "ring_half": 2.9, "sun_az": -114, "sun_el": 50, "sun_soft": 0.3, "shutter": 0.45,
+  "glow": [[1.6, 3.4, 3.6, 260], [-3.0, 2.2, 3.4, 120]]
+}

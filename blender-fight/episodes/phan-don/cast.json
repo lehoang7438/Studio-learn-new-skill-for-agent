@@ -1,0 +1,16 @@
+{
+  "A": {
+    "body": {"gender": 0.72, "age": 0.44, "muscle": 0.55, "weight": 0.42, "height": 0.52, "proportions": 0.75},
+    "hair": {"style": "short", "lit": "#2a262b", "dark": "#120f14", "shine": "#6d6a78"},
+    "eyes": "#5c7fa8", "eyes_dark": "#1e2a40", "eye_h": 0.0195,
+    "skin": {"lit": "#fbe2ca", "edge": "#eeb088", "shade": "#c78a6a"},
+    "belt": "#141317", "seed": 3
+  },
+  "B": {
+    "body": {"gender": 0.22, "age": 0.42, "muscle": 0.52, "weight": 0.42, "height": 0.50, "proportions": 0.8},
+    "hair": {"style": "ponytail", "lit": "#b4552f", "dark": "#5e2415", "shine": "#f0a070"},
+    "eyes": "#4f9a6a", "eyes_dark": "#163a2a", "eye_h": 0.0225, "eye_w": 0.0172,
+    "skin": {"lit": "#fce6d2", "edge": "#f0b792", "shade": "#cf9374"},
+    "belt": "#c02430", "seed": 11
+  }
+}

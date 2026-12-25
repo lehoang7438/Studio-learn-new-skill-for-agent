@@ -1,0 +1,42 @@
+{
+  "title": "Phản Đòn", "fps": 30, "end": 7.7, "seed": 7,
+  "fighters": {
+    "A": {"x": -0.85, "facing": 0, "lead": "L", "style": {"low_guard": 1.0, "phase": 0.0}},
+    "B": {"x": 0.85, "facing": 180, "lead": "L", "style": {"low_guard": 0.2, "phase": 1.9, "bounce_hz": 2.1}}
+  },
+  "moves": [
+    {"at": 0.66, "who": "B", "move": "step", "dist": -0.18},
+    {"at": 0.72, "who": "A", "move": "roundhouse", "leg": "front", "height": "mid", "hit": false},
+    {"at": 1.42, "who": "A", "move": "step", "dist": 0.28},
+    {"at": 1.94, "who": "B", "move": "lean_back"},
+    {"at": 1.96, "who": "A", "move": "roundhouse", "leg": "back", "height": "head", "hit": false, "land": "back"},
+    {"at": 2.86, "who": "B", "move": "duck"},
+    {"at": 2.92, "who": "A", "move": "spin_hook", "height": "head", "hit": false},
+    {"at": 3.44, "who": "B", "move": "back_kick", "height": "mid", "hit": true, "power": 1.0},
+    {"at": 3.44, "who": "A", "move": "gut_hit", "push": 0.95},
+    {"at": 4.42, "who": "B", "move": "step", "dist": 0.30},
+    {"at": 5.10, "who": "B", "move": "tornado", "height": "head", "hit": true, "land": "back", "power": 0.6},
+    {"at": 5.10, "who": "A", "move": "block", "push": 0.4},
+    {"at": 5.98, "who": "B", "move": "spin_hook", "height": "head", "hit": true, "power": 1.0},
+    {"at": 5.98, "who": "A", "move": "head_hit_fall", "sweep": -1},
+    {"at": 7.25, "who": "B", "move": "victory", "turn": 80}
+  ],
+  "slowmo": [
+    {"at": 3.44, "len": 1.5, "speed": 0.05},
+    {"at": 5.10, "len": 0.35, "speed": 0.10},
+    {"at": 5.98, "len": 1.15, "speed": 0.05}
+  ],
+  "camera": [
+    {"t": 0.0, "az": -90, "height": 0.75, "dist": 4.2, "fov": 42, "roll": 2, "follow": 0.5, "lift": 1.10},
+    {"t": 1.8, "az": -84, "height": 0.62, "roll": -2},
+    {"t": 3.2, "az": -98, "height": 0.7, "dist": 3.4, "roll": -4},
+    {"t": 3.6, "az": -110, "height": 0.85, "dist": 2.7, "roll": -7, "follow": 0.45, "lift": 1.02},
+    {"t": 4.9, "az": -121, "height": 0.9, "dist": 2.4, "roll": -8},
+    {"t": 5.6, "az": -108, "height": 0.7, "dist": 3.6, "roll": 3, "follow": 0.5, "lift": 1.08},
+    {"t": 6.7, "az": -88, "height": 0.55, "dist": 3.4, "roll": 5},
+    {"t": 7.8, "az": -80, "height": 0.6, "dist": 2.8, "roll": 7, "lift": 1.15},
+    {"t": 8.95, "az": -66, "height": 0.7, "dist": 2.5, "roll": 8},
+    {"t": 9.6, "az": -76, "height": 0.6, "dist": 3.6, "roll": 0, "lift": 0.98, "fit": 0.6},
+    {"t": 10.7, "az": -84, "height": 0.5, "dist": 3.7, "roll": -3, "follow": 0.8, "lift": 1.10, "fit": 0}
+  ]
+}

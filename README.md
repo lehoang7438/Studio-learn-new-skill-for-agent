@@ -11,6 +11,15 @@ giọng đọc local, epilogue nối vũ trụ…) thì cập nhật thẳng và
 |---|---|---|---|
 | ![](docs/preview/sheet.jpg) | ![](docs/preview/corridor.jpg) | ![](docs/preview/cabin.jpg) | ![](docs/preview/choice.jpg) |
 
+## Các skill
+
+| Skill | Làm ra gì | Bắt đầu |
+|---|---|---|
+| [`video-pipeline/`](video-pipeline/SKILL.md) | video kể chuyện 2D có lời thoại, caption | `python video.py doctor` |
+| [`blender-fight/`](blender-fight/SKILL.md) | video đối kháng võ thuật 3D toon bằng Blender, slow-motion, tiếng tự tổng hợp | `python fight.py doctor` |
+
+![Tập mẫu "Phản Đòn" của blender-fight](blender-fight/docs/preview/phan-don.gif)
+
 ## Có gì trong này
 
 ```

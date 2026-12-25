@@ -1,0 +1,28 @@
+{
+  "title": "Đòn Kết", "fps": 30, "end": 6.6, "seed": 3,
+  "fighters": {
+    "A": {"x": -0.8, "facing": 0, "lead": "R", "style": {"low_guard": 0.3}},
+    "B": {"x": 0.8, "facing": 180, "lead": "R", "style": {"low_guard": 0.8, "phase": 1.2}}
+  },
+  "moves": [
+    {"at": 0.70, "who": "B", "move": "roundhouse", "leg": "front", "height": "chest", "hit": false},
+    {"at": 0.68, "who": "A", "move": "lean_back"},
+    {"at": 1.60, "who": "B", "move": "roundhouse", "leg": "back", "height": "mid", "hit": false, "land": "front"},
+    {"at": 1.55, "who": "A", "move": "step", "dist": -0.35},
+    {"at": 2.55, "who": "A", "move": "roundhouse", "leg": "back", "height": "mid", "hit": true, "power": 0.8, "land": "back"},
+    {"at": 2.55, "who": "B", "move": "gut_hit", "push": 0.7},
+    {"at": 3.70, "who": "A", "move": "step", "dist": 0.25},
+    {"at": 4.70, "who": "A", "move": "spin_hook", "height": "head", "hit": true, "power": 1.0},
+    {"at": 4.70, "who": "B", "move": "head_hit_fall", "sweep": -1},
+    {"at": 6.00, "who": "A", "move": "victory", "turn": 80}
+  ],
+  "slowmo": [{"at": 2.55, "len": 1.4, "speed": 0.05}, {"at": 4.70, "len": 1.1, "speed": 0.05}],
+  "camera": [
+    {"t": 0, "az": -90, "height": 0.7, "dist": 3.8, "fov": 42, "roll": -2, "follow": 0.5, "lift": 1.1},
+    {"t": 2.4, "az": -86, "roll": 2},
+    {"t": 3.9, "az": -68, "dist": 2.5, "roll": 6},
+    {"t": 5.6, "az": -92, "dist": 3.4, "roll": -3},
+    {"t": 7.2, "az": -112, "dist": 2.5, "roll": -7},
+    {"t": 9.0, "az": -96, "dist": 3.7, "roll": 2, "follow": 0.2, "lift": 1.05, "fit": 0}
+  ]
+}
