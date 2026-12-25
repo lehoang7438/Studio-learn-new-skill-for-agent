@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>__TITLE__</title>
+<style>
+  :root{--accent:#ffb52e;--f:Bahnschrift,"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;--p:max(20px,env(safe-area-inset-left))}
+  *{box-sizing:border-box;margin:0} html,body{height:100%;overflow:hidden;background:#17324a;color:#fff;font-family:var(--f);touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%} #load{position:fixed;inset:0;display:grid;place-items:center;background:#17324a;z-index:9;font-size:18px}
+  .h{position:fixed;text-shadow:0 1px 10px rgba(0,20,40,.5);font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .3s}
+  #time{left:var(--p);top:18px;font-size:32px;font-weight:600;line-height:1} #left{right:var(--p);top:18px;font-size:32px;font-weight:600;line-height:1} #left small{font-size:15px;font-weight:400;margin-left:6px}
+  #hint{left:50%;bottom:26px;transform:translateX(-50%);font-size:18px;white-space:nowrap} #pop{left:50%;top:24%;transform:translateX(-50%);font-size:44px;font-weight:700;opacity:0;white-space:nowrap}
+  #panel{left:clamp(20px,6vw,88px);top:clamp(20px,14vh,140px);max-width:min(540px,calc(100vw - 40px));opacity:0;visibility:hidden} .on{opacity:1!important;visibility:visible!important}
+  h1{font-size:clamp(44px,9vw,108px);font-weight:700;line-height:.98;letter-spacing:-.02em} p{font-size:clamp(15px,1.6vw,19px);line-height:1.45;margin-top:12px;max-width:36ch}
+  .go{pointer-events:auto;margin-top:22px;font:700 19px var(--f);color:#1c2733;background:var(--accent);border:0;border-radius:6px;padding:14px 24px;cursor:pointer} .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .touch{display:none} .touch button{position:fixed;width:74px;height:74px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(10,30,45,.3);color:#fff;font:600 18px var(--f);touch-action:none} .touch button.on{background:rgba(255,255,255,.4)}
+  @media (pointer:coarse){.play .touch{display:block}#hint{bottom:112px}} @media (max-height:460px){#panel{top:18px}h1{font-size:52px}.go{margin-top:12px;padding:10px 20px}#hint{bottom:20px}#pop{font-size:34px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="load">Đang tải…</div>
+<div class="h" id="time" data-hud="gio"></div><div class="h" id="left" data-hud="con-lai"></div><div class="h" id="hint" data-hud="chi-huong"></div><div class="h" id="pop" data-hud="thong-bao"></div>
+<section class="h" id="panel" data-hud="bang"><h1 id="pt"></h1><p id="pp"></p><button class="go" id="go"></button></section>
+<!--GAME-->
+</body>
+</html>

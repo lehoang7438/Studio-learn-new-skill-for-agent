@@ -1,0 +1,9 @@
+{
+  "name": "game-studio-skill",
+  "private": true,
+  "type": "module",
+  "description": "Skill lam game 3D chay thang tren trinh duyet: engine three.js nho + CLI + bot tu choi de kiem tra",
+  "scripts": { "check": "node game.mjs check do-deo" },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

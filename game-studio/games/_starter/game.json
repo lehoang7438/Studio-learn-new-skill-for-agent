@@ -1,0 +1,7 @@
+{
+  "title": "__TITLE__",
+  "maxSeconds": 130,
+  "shots": [3, 10, 20, 35],
+  "budget": { "p95": 16.6, "calls": 300 },
+  "keys": { "start": "Enter", "hold": "ArrowLeft", "watch": "heading" }
+}
