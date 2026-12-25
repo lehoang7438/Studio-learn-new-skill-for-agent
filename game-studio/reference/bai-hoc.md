@@ -18,3 +18,15 @@ Ghi theo mẫu: hiện tượng → nguyên nhân → cách sửa. Thêm vào cu
 | 12 | Cảnh báo X3595 | `texture2D` trong vòng lặp có rẽ nhánh | dùng `textureLod` |
 | 13 | Bot thắng nhưng phím có thể hỏng | bot đi tắt qua `Input` | G6 bấm phím và chạm thật |
 | 14 | Chế độ test tốt, chế độ thật chưa ai thử | test bỏ qua vòng lặp thời gian thật | G8 |
+| 15 | Bot thắng 8/8 nhưng người giả lập thua 8/8, ngã tới 25 lần | bot lái cần analog, phản xạ tức thì; người chỉ có bấm và nhả | G9, `advance(…, 'human')` |
+| 16 | Vừa đứng dậy đã ngã lại ngay | được dựng dậy đúng làn chiếc xe vừa đâm | chọn làn trống 45 m, mỗi xe chỉ làm ngã mỗi người một lần |
+| 17 | Chơi lại ra kết quả khác | chướng ngại dùng chung bộ số ngẫu nhiên với cây cỏ, mà số cây đổi theo mức đồ hoạ | chướng ngại có `rng` riêng |
+| 18 | Mở game chậm gấp đôi sau khi vẽ lại người | hàm nhiễu viết trong GLSL làm trình biên dịch Windows chạy lâu | texture nhiễu 3D, màu thành uniform: từ 6,4 còn 3,8 giây |
+| 19 | Cảnh báo X4000 | hàm GLSL có nhiều `return` sớm | một điểm ra duy nhất |
+| 20 | Dây giày biến mất | vòng lặp dò mặt giày chạm rồi vẫn chìm tiếp | chạm là dừng |
+| 21 | Gấu áo, cổ áo lởm chởm | đỉnh lưới nằm lệch mặt thật vài mm | kéo mỗi đỉnh về mặt bằng một bước Newton |
+| 22 | Ngã: cắm đầu, chân lơ lửng, ngón tay xuyên đường | khung khoá ghi sẵn chiều cao, cổ tay không gập | `fall.js`: điểm thấp nhất tự chạm đất, thêm khớp cổ tay |
+| 23 | Trượt ngang rồi ngã vẫn được cộng điểm | cộng điểm khi hết trượt mà không hỏi vì sao hết | ngã thì xoá quãng trượt |
+| 24 | G8 lúc đạt lúc trượt dù game không đổi | đo thời gian thật trong khi năm trang khác giành GPU | cho G8 chạy một mình rồi siết ngưỡng từ 40 lên 150 khung, không hạ ngưỡng cho qua |
+| 25 | Mặt soi gần thì đẹp, vào game lại trợn mắt | chỉ soi ở cự ly chụp chân dung, không soi ở cỡ pixel lúc chơi | `sheet.mjs xa`; shader đổi theo cỡ pixel |
+| 26 | Dòng chữ kết quả đè lên băng rôn đích | bảng chữ và khung cảnh cuối được làm riêng, không ai xem chung | mở ảnh `over` trong contact-sheet, dời bảng sang chỗ trống |

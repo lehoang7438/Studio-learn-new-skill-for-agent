@@ -18,6 +18,8 @@ export class Input {
     for (const x in this.axes) { const [n, p] = this.axes[x]; o[x] = o[p] - o[n]; if (gp && Math.abs(gp.axes[0]) > 0.15 && x === 'steer') o[x] = gp.axes[0]; }
     return o;
   }
+  // Dung cho bot va cong cu kiem tra: ten phim -> dung dang ma read() tra ve
+  from(names) { const o = {}; for (const a in this.actions) o[a] = names.includes(a) ? 1 : 0; for (const x in this.axes) { const [n, p] = this.axes[x]; o[x] = o[p] - o[n]; } return o; }
   take(a) { const h = this.edge.has(a); this.edge.delete(a); return h; }
   // buttons: [{action, label, css}]
   mountTouch(buttons) {

@@ -3,7 +3,7 @@
 | Muốn làm | Chép từ | Sửa chỗ nào | Cần tự viết thêm |
 |---|---|---|---|
 | Trượt ván, xe đạp, mô tô, xe trượt tuyết | `games/do-deo` | `SEGS`, `K`, `POSE` trong `rider.js` | vật cưỡi mới |
-| Chạy bộ né chướng ngại | `games/do-deo` | bỏ đối thủ, tăng mật độ `cars`, thay dáng | dáng chạy theo chu kỳ |
+| Chạy bộ, nhảy rào, chạy trốn | `games/chay-bien` | `K`, `LIMIT` (giờ tối đa), thuyền thúng trong `beach.js` | dáng nhảy, bò; kẻ đuổi theo |
 | Lái xe tự do | `games/_starter` + `props.js` | thay diều bằng xe, `P.y = field.h(x,z)` | bám đường 4 bánh, va chạm nhà |
 | Bay lượn, chim, thảm, tàu lượn | `games/_starter` | `K`, đèn trời thành mục tiêu khác | |
 | Thuyền | `games/_starter` | khoá `P.y` theo mặt nước | sóng nhấp nhô, vệt nước |
@@ -19,7 +19,7 @@
 ## Đối thủ và bot dùng chung một hàm
 
 `drive()` trong Đổ Đèo vừa lái Bảo vừa lái bot kiểm tra, chỉ khác tham số `grip` và `tuckTurn`.
-Đối thủ được đẩy nhẹ khi tụt lại và hãm nhẹ khi dẫn xa (trong khoảng −13% đến +12%), để cuộc đua luôn sát mà không lộ.
+Đối thủ mạnh lên khi bị bỏ xa, thả lỏng khi dẫn xa, và hết nhường ở 300 m cuối, để cuộc đua luôn sát nút. Nó cũng phải biết tránh người đang nằm trên đường.
 
 ## Giao thông kịch bản hoá
 

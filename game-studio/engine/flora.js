@@ -1,7 +1,7 @@
 // Cay, bui, da, dao da voi: hinh hoc sinh bang code, rai bang InstancedMesh chia cum de camera cat bot.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Noise, rng, TAU, smooth } from './math.js';
+import { Noise, rng, TAU, smooth, lerp } from './math.js';
 
 const windVS = (s, uT) => { s.uniforms.uT = uT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
@@ -35,10 +35,15 @@ export function broadleaf(seed) { // cay tan xoe, than nghieng theo gio bien
   return { trunk: mergeGeometries(T), leaves: crown(r, B, { cards: 24, size: 0.95, flat: 0.62 }) };
 }
 export function bush(seed) { const r = rng(seed), B = []; for (let i = 0; i < 4; i++) B.push([r.range(-0.55, 0.55), r.range(0.15, 0.5), r.range(-0.55, 0.55), r.range(0.4, 0.65)]); return { leaves: crown(r, B, { cards: 15, size: 0.95, flat: 0.8 }) }; }
-export function palm(seed) { // dua: than cong, tau la cong xuong; la la dai phang (khong dung alpha)
-  const r = rng(seed), h = r.range(6, 9), l = r.range(0.8, 2.2), T = limb([[0, -0.5, 0], [l * 0.2, h * 0.4, 0], [l * 0.6, h * 0.75, 0], [l, h, 0]], 0.16, 0.10, 7), P = [], N = [], A = [], U = [], I = [];
-  for (let f = 0; f < 19; f++) { const a = (f / 19) * TAU + r() * 0.3, up = r.range(0.1, 0.95), L = r.range(2.3, 3.1), dx = Math.cos(a), dz = Math.sin(a); for (let i = 0; i < 17; i++) { const t = i / 16, x = L * t * (1 - 0.15 * t), y = up * L * 0.55 * t - L * 0.75 * t * t, w = 0.62 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)) * (1 - 0.3 * t); if (i === 0) continue; for (const s of [-1, 1]) { const o = P.length / 3, bx = l + dx * x, by = h + y, bz = dz * x, ex = bx - dz * w * s + dx * w * 0.45, ez = bz + dx * w * s + dz * w * 0.45, ey = by - w * 0.42; P.push(bx, by, bz, bx + dx * 0.17, by, bz + dz * 0.17, ex, ey, ez); for (let k = 0; k < 3; k++) { N.push(dx * 0.35, 1, dz * 0.35); A.push(0.45 + 0.5 * t); U.push(0.5, 0.5); } I.push(o, o + 1, o + 2); } } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I); return { trunk: T, leaves: g };
+export function palm(seed) { // dua: than cong, tau la vong xuong; moi la chet la mot canh dieu hep ru dan ve ngon (khong dung alpha)
+  const r = rng(seed), h = r.range(6, 9), l = r.range(0.8, 2.2), T = [limb([[0, -0.5, 0], [l * 0.2, h * 0.4, 0], [l * 0.6, h * 0.75, 0], [l, h, 0]], 0.17, 0.10, 8)], P = [], N = [], A = [], U = [], I = [];
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + r(), g = new THREE.IcosahedronGeometry(0.135, 1).scale(1, 1.2, 1).translate(l + Math.cos(a) * 0.20, h - 0.16 - r() * 0.14, Math.sin(a) * 0.20); T.push(g); }   // buong dua
+  const v = (x, y, z, nx, nz, ao) => { P.push(x, y, z); const k = Math.hypot(nx, 1, nz); N.push(nx / k, 1 / k, nz / k); A.push(ao); U.push(0.5, 0.5); return P.length / 3 - 1; }, F = 21, M = 30;
+  for (let f = 0; f < F; f++) { const a = f * 2.39996 + r.range(-0.15, 0.15), age = f / (F - 1), up = lerp(1.15, 0.05, Math.pow(age, 0.8)) + r.range(-0.08, 0.08), L = r.range(2.9, 3.6) * (1 - 0.12 * (1 - age)), dx = Math.cos(a), dz = Math.sin(a), at = (t) => [L * t * (1 - 0.16 * t) * (1 - up * 0.18), L * (up * 0.62 * t - (0.62 + up * 0.10) * t * t)];   // tau non dung, tau gia ru
+    let pa = -1, pb = -1; for (let i = 0; i <= 8; i++) { const t = i / 8, [x, y] = at(t), w = 0.035 * (1 - t * 0.85), A0 = v(l + dx * x - dz * w, h + y, dz * x + dx * w, dx * 0.3, dz * 0.3, 0.5), B0 = v(l + dx * x + dz * w, h + y, dz * x - dx * w, dx * 0.3, dz * 0.3, 0.5); if (i) I.push(pa, pb, A0, pb, B0, A0); pa = A0; pb = B0; }   // song la
+    for (let i = 0; i < M; i++) { const t = 0.10 + 0.90 * ((i + 0.5) / M), [x, y] = at(t), w = 0.92 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.80 + 0.17)), 0.75) * r.range(0.88, 1.08), fw = lerp(0.35, 1.05, t), c = 1 / Math.hypot(1, fw), q = 0.046 * (1.25 - 0.5 * t);
+      for (const s of [-1, 1]) { const ux = (-dz * s + dx * fw) * c, uz = (dx * s + dz * fw) * c, bx = l + dx * x, by = h + y, bz = dz * x, mx = bx + ux * w * 0.40, my = by - w * 0.10, mz = bz + uz * w * 0.40, n0 = -dz * s * 0.55 + dx * 0.25, n1 = dx * s * 0.55 + dz * 0.25, ao = 0.42 + 0.5 * t; const o = v(bx, by, bz, n0, n1, ao); v(mx - dx * q, my, mz - dz * q, n0, n1, ao + 0.05); v(mx + dx * q, my, mz + dz * q, n0, n1, ao + 0.05); v(bx + ux * w * 0.92, by - w * (0.42 + 0.25 * r()), bz + uz * w * 0.92, n0 * 1.4, n1 * 1.4, ao + 0.10); I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aAO', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I); return { trunk: mergeGeometries(T.map((t) => { const q = t.index ? t.toNonIndexed() : t; q.computeVertexNormals(); return q; })), leaves: g };
 }
 export function rock(seed, { detail = 4, sharp = 0.4, squash = 0.75 } = {}) { // da tang: ico chat vat phang + nhieu
   const n = new Noise(seed), r = rng(seed), g0 = new THREE.IcosahedronGeometry(1, detail), P = g0.attributes.position, v = new THREE.Vector3(), C = Array.from({ length: 11 }, () => ({ d: new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(), k: r.range(0.55, 0.92) }));

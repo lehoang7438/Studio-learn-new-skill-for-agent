@@ -9,9 +9,22 @@ và một con bot chơi thử từ đầu đến cuối trước khi giao.
 |---|---|---|
 | ![](docs/preview/do-deo-title.jpg) | ![](docs/preview/do-deo-t26.jpg) | ![](docs/preview/do-deo-over.jpg) |
 
+![Chạy Biển](docs/preview/chay-bien-title.jpg)
+
+![Về đích](docs/preview/chay-bien-dich.jpg)
+
+| Người vẽ bằng code | Chu kỳ chạy | Ngã và đứng dậy |
+|---|---|---|
+| ![](docs/preview/nguoi-mat.jpg) | ![](docs/preview/nguoi-chay.jpg) | ![](docs/preview/do-deo-nga.jpg) |
+
 ## Chơi ngay
 
-Tải [`play/do-deo.html`](play/do-deo.html) về rồi nhấp đúp. Đổ hai cây số đèo ven biển, vượt Bảo, né xe.
+Tải về rồi nhấp đúp:
+
+- [`play/do-deo.html`](play/do-deo.html): đổ hai cây số đèo ven biển, vượt Bảo, né xe.
+- [`play/chay-bien.html`](play/chay-bien.html): chạy 500 m trong 95 giây, bám dải cát ẩm sát mép sóng, giữ sức cho đoạn cuối.
+
+Phím của Đổ Đèo:
 
 | Phím | Việc |
 |---|---|
@@ -21,6 +34,7 @@ Tải [`play/do-deo.html`](play/do-deo.html) về rồi nhấp đúp. Đổ hai 
 | Space | trượt ngang, cua gắt hơn nhưng mất tốc |
 | R | chạy lại |
 
+Chạy Biển: ← → chạy sang trái, phải, ↑ bứt tốc, ↓ đi bộ lấy sức, C đổi góc nhìn, giữ Space quay chậm để ngắm dáng chạy.
 Trên điện thoại có nút cảm ứng.
 
 ## Làm game mới
@@ -32,7 +46,7 @@ node game.mjs dev dieu-vinh
 node game.mjs check dieu-vinh
 ```
 
-Khung khởi đầu đã là một game bay lượn hoàn chỉnh:
+Lệnh `new` chép khung khởi đầu, vốn đã là một game bay lượn hoàn chỉnh:
 
 ![Khung khởi đầu](docs/preview/starter.jpg)
 
@@ -51,11 +65,12 @@ Sau đó chỉ cần nói "làm cho tôi một game đua thuyền thúng". Agent
 ```
 SKILL.md        hướng dẫn cho agent
 game.mjs        CLI: new / dev / shot / check / build
-engine/         trời, biển, địa hình, cỏ, cây, người có xương, xe, hậu kỳ, âm thanh
+engine/         trời, biển, địa hình, cỏ, cây, người có xương biết chạy, xe, hậu kỳ, âm thanh
 games/do-deo/   game mẫu: đua đổ dốc
+games/chay-bien/ game mẫu: chạy bộ trên bãi biển
 games/_starter/ khung khởi đầu: bay khám phá đảo
-tools/          đóng gói + 8 cổng kiểm tra bằng bot
-reference/      công thức hình ảnh, cảm giác lái, bài học từ lỗi thật
+tools/          đóng gói, 9 cổng kiểm tra bằng bot, phòng chụp nhân vật, đo bước chạy
+reference/      công thức hình ảnh, vẽ người, cảm giác lái, bài học từ lỗi thật
 play/           bản đóng gói chơi được ngay
 ```
 
@@ -63,12 +78,15 @@ play/           bản đóng gói chơi được ngay
 
 Đo trên RTX 3060 Laptop, 1280×720, chất lượng cao, máy rảnh.
 
-| | Đổ Đèo | Khung khởi đầu |
-|---|---|---|
-| Thời gian mỗi khung (p95) | 6,5 ms | 3,3 ms |
-| Lệnh vẽ | 383 | 33 |
-| Thời gian mở | 2,6 giây | 1,3 giây |
-| Cổng PASS | 8/8 | 8/8 |
+| | Đổ Đèo | Chạy Biển | Khung khởi đầu |
+|---|---|---|---|
+| Thời gian mỗi khung (p95) | 7–10 ms | 4–7 ms | 3 ms |
+| Lệnh vẽ | 390 | 102 | 33 |
+| Thời gian mở | 3,8–5,2 giây | 3,1–5,0 giây | 1,6 giây |
+| Cổng PASS | 9/9 | 9/9 | 9/9 |
+| Người chơi giả lập, 8 đường khác nhau | thắng 5, ngã 0–2 lần | thắng 8 | chưa đo |
+
+`npm test` đo riêng bước chạy, cú ngã và cách giữ sức bằng số, trong khoảng nửa phút.
 
 Chưa thử: điện thoại thật (mới giả lập màn hình và cảm ứng), máy yếu, và âm thanh chưa có người nghe duyệt.
 

@@ -1,0 +1,54 @@
+// Chay Bien: 500 m doc mep song. Cat kho lun, nuoc can chan, cat am la duong nhanh nhat nhung song cu tran len.
+import * as THREE from 'three';
+import { boot } from '#engine/game.js';
+import { clamp, damp, lerp, smooth } from '#engine/math.js';
+import { Runner } from '#engine/gait.js';
+import { buildBeach, coast, heading, swash, FINISH } from './beach.js';
+
+const $ = (id) => document.getElementById(id), LIMIT = 95, vn = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const K = { walk: 1.5, jog: 4.6, sprint: 7.8, accel: 2.4, side: 2.7, drain: 0.085, rest: 0.022, spent: 3.0, dry: 0.80, water: 0.68, slow: 0.22 };   // so chinh cam giac
+
+boot({
+  actions: { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], fast: ['ArrowUp', 'KeyW', 'ShiftLeft'], walk: ['ArrowDown', 'KeyS'], slowmo: ['Space'], view: ['KeyC'], go: ['Enter', 'Space'] }, axes: { steer: ['left', 'right'] },
+  stage: { fov: 50, grade: { warm: [1.03, 1, 0.97], cool: [0.97, 1, 1.04] } },
+  create({ stage, input, sound, seed }) {
+    const W = buildBeach({ stage, seed }), S = stage.scene, cam = stage.camera, me = new Runner({ skin: '#c0906f', shirt: '#17808c', pants: '#1f2c3a', shoes: '#e8532c', accent: '#ff8a4d', print: ['#ffd27a', '#ff9d4d'], bib: ['26', 'CHẠY BIỂN'] }); S.add(me.root);
+    const P = new THREE.Vector3(), Q = new THREE.Vector3(), camP = new THREE.Vector3(), look = new THREE.Vector3(), foc = new THREE.Vector3(), at = (s, x, o) => { const X = coast(-s) + x; return o.set(X, W.field.h(X, -s), -s); }; let G, best = 0, view = 0;
+    const reset = () => { G = { phase: 'title', t: 0, clock: 0, s: 24, x: -2.6, v: K.jog, lat: 0, st: 1, spent: false, trip: 0, trips: 0, won: false, endT: 0, pop: 0, top: 0, wet: 0, h: heading(-24), slow: 1 }; me.reset(); W.clearPrints(); stage.cut(); };
+    const start = () => { if (G.phase !== 'title') reset(); Object.assign(G, { phase: 'play', s: 0, x: -2.2, v: 0, t: 0, h: heading(0) }); me.reset(); W.clearPrints(); stage.cut(); };
+    const say = (m) => { $('pop').textContent = m; G.pop = 1.4; };
+
+    const step = (dt, inp) => { G.slow = G.phase === 'play' && inp.slowmo ? K.slow : 1; dt *= G.slow; G.t += dt; const edge = swash(-G.s, G.t);
+      if (G.phase === 'title') { G.s += G.v * dt; if (G.s > 440) G.s = 24; return; }
+      const over = G.phase === 'over', steer = over ? 0 : inp.steer; G.wet = smooth(0.1, 1.8, G.x - edge); const soil = lerp(1, K.dry, smooth(-4, -7.5, G.x)) * lerp(1, K.water, G.wet);
+      if (G.st <= 0 && !G.spent) { G.spent = true; say('Hụt hơi'); } if (G.st > 0.25) G.spent = false; G.trip = Math.max(0, G.trip - dt);
+      let want = over ? 0 : inp.walk ? K.walk : G.spent ? K.spent : inp.fast ? K.sprint : K.jog; if (G.trip) want = Math.min(want, 1.6); want *= soil; const a = want > G.v ? K.accel * (1.15 - 0.55 * clamp(G.v / K.sprint)) : over ? 2.6 : 4.2; G.v += clamp(want - G.v, -a * dt, a * dt); if (over && G.v < 0.03) G.v = 0;
+      G.st = clamp(G.st + (G.v > 5.3 ? -K.drain * ((G.v - 5.3) / (K.sprint - 5.3)) : K.rest + K.rest * 0.9 * Math.max(0, 4.6 - G.v)) * dt);
+      G.lat = damp(G.lat, steer * Math.min(K.side, G.v * 0.55), 7, dt); G.x = clamp(G.x + G.lat * dt, -13, 8.5); G.s += G.v * dt; G.top = Math.max(G.top, G.v);
+      for (const b of W.boats) { const ds = G.s - b.s; if (Math.abs(ds) > 1.6) continue; const dx = G.x - b.x, d = Math.hypot(ds, dx), m = b.R + 0.32; if (d < m) { const k = d > 1e-4 ? m / d : 1; if (!G.trip && G.v > 2) { G.trip = 0.9; G.trips++; say('Vướng thuyền thúng'); sound.burst({ dur: 0.25, from: 420, to: 90, gain: 0.6, type: 'lowpass' }); } G.x = b.x + (dx === 0 ? 0.01 : dx) * k; G.s = Math.min(G.s, b.s + ds * k); if (Math.abs(dx) < 0.5) G.x += (dx >= 0 ? 1 : -1) * dt * 2.5; } }
+      if (G.phase !== 'play') return; G.clock += dt; if (G.s >= FINISH) { G.phase = 'over'; G.won = G.clock <= LIMIT; } else if (G.clock >= LIMIT) G.phase = 'over'; if (G.phase === 'over') { if (G.won && (!best || G.clock < best)) best = G.clock; sound.tone(G.won ? [523, 659, 784, 1047] : [392, 311], { dur: 0.28, gap: 0.13 }); } };
+
+    sound.loop('sea', { type: 'lowpass', freq: 480, q: 0.3 }); sound.loop('wash', { type: 'bandpass', freq: 1500, q: 0.5 }); sound.loop('breath', { type: 'bandpass', freq: 900, q: 1.6 });
+    input.mountTouch([{ action: 'left', name: 'Sang trái', label: '◀', css: 'left:16px;bottom:24px' }, { action: 'right', name: 'Sang phải', label: '▶', css: 'left:104px;bottom:24px' }, { action: 'view', name: 'Đổi góc nhìn', label: 'Góc', css: 'right:104px;bottom:24px' }, { action: 'fast', name: 'Bứt tốc', label: 'Bứt', css: 'right:16px;bottom:24px' }]); $('go').onclick = start;
+
+    const frame = (dt0, inp) => { if (input.take('go') && (G.phase === 'title' || (G.phase === 'over' && G.endT > 1.2))) start(); if (input.take('view') && G.phase === 'play') { view = (view + 1) % 3; stage.cut(); G.snap = true; }
+      const dt = dt0 * G.slow, title = G.phase === 'title', over = G.phase === 'over'; if (over) G.endT += dt0; at(G.s, G.x, P); const hd = heading(-G.s) + Math.atan2(G.lat, Math.max(2, G.v)) * 0.8; G.h = damp(G.h, hd, 12, dt); me.root.position.copy(P); me.root.rotation.y = -G.h;
+      const tired = 1 - G.st, rest = over && G.v < 0.5, hits = me.update(dt, G.v, { turn: title ? 0 : clamp(G.lat / K.side), lean: clamp(G.lat * 0.035 + (G.trip ? Math.sin(G.t * 22) * 0.08 : 0), -0.14, 0.14), tired: tired * 0.7, cheer: rest && G.won ? 1 : 0, rest: rest && !G.won ? 1 : 0 });
+      for (const f of hits) { const sx = Math.sin(G.h), cz = Math.cos(G.h), x = P.x + cz * f.x - sx * f.z, z = P.z + sx * f.x + cz * f.z, u = x - coast(z), e = swash(z, G.t), wet = smooth(0, 1.6, u - e); if (u < e) W.print(x, z, G.h, f.side); if (G.v > 1 && u > -3.4) W.splash(x, Math.max(W.field.h(x, z), 0), z, G.h, G.v, Math.max(wet, 0.02)); sound.burst({ dur: wet > 0.1 ? 0.16 : 0.09, from: wet > 0.1 ? 2600 : 520, to: wet > 0.1 ? 700 : 120, gain: 0.10 + G.v * 0.02 + wet * 0.12, type: wet > 0.1 ? 'bandpass' : 'lowpass', pan: f.side * 0.15 }); }
+      // ---- camera: sau lung / ngang / truoc mat ----
+      const por = cam.aspect < 0.8, h = heading(-G.s), fx = Math.sin(h), fz = -Math.cos(h), rx = -fz, rz = fx; let back, side, up, tx = 0, ty = 0.98, ahead = 0, fov = 50; const pace = clamp(G.v / K.sprint);
+      if (title) { const a = 2.45 + Math.sin(G.t * 0.16) * 0.32; back = Math.cos(a) * 3.5; side = Math.sin(a) * 3.5; up = 1.15; tx = por ? 0 : -1.05; ty = por ? 1.25 : 0.98; fov = por ? 62 : 44; } else if (over) { const a = 2.5 + smooth(0, 8, G.endT) * 0.9; back = Math.cos(a) * 3.9; side = Math.sin(a) * 3.9; up = 1.3; tx = por ? 0 : -1.0; ty = por ? 1.4 : 1.02; fov = por ? 62 : 46; }
+      else if (view === 0) { back = 3.7 + pace * 0.5 + (por ? 0.8 : 0); side = 0.75; up = 1.75; ahead = 3.5; ty = 1.0; fov = 52 + 9 * pace; } else if (view === 1) { back = -0.35; side = 4.4 + (por ? 1.6 : 0); up = 1.0; ty = 0.93; fov = 42; } else { back = -3.9 - (por ? 1 : 0); side = 1.0; up = 1.35; ty = 0.96; fov = 44; }
+      Q.set(P.x - fx * back + rx * side, 0, P.z - fz * back + rz * side); Q.y = Math.max(P.y + up, Math.max(0, W.field.h(Q.x, Q.z)) + 0.4); look.set(P.x + fx * ahead + rx * tx * (over || title ? -1 : 1), P.y + ty, P.z + fz * ahead + rz * tx * (over || title ? -1 : 1)); if (G.phase !== G.lastP || G.snap) { stage.cut(); G.lastP = G.phase; G.snap = false; G.fov = fov; }
+      cam.position.copy(Q); cam.up.set(0, 1, 0); cam.lookAt(look); G.fov = damp(G.fov ?? fov, fov, 4, dt0); if (Math.abs(cam.fov - G.fov) > 0.01) { cam.fov = G.fov; cam.updateProjectionMatrix(); } stage.fx.speed = view === 0 && !title && !over ? pace * 0.5 : 0; stage.fx.blur = 0.6;
+      foc.set(P.x + fx * 9, P.y, P.z + fz * 9); W.tick(G.t, dt, cam, foc); const e = swash(-G.s, G.t), run = G.phase === 'play'; sound.set('sea', 0.13, 420); sound.set('wash', clamp(0.10 - Math.abs(G.x - e) * 0.014, 0.012, 0.1), 1300); sound.set('breath', run ? Math.max(0, Math.sin(me.u * Math.PI * 2)) * (0.01 + tired * 0.05) : 0, 900);
+      document.body.classList.toggle('play', run); for (const id of ['time', 'left', 'hint', 'sta']) $(id).style.opacity = run ? 1 : 0; G.pop = Math.max(0, G.pop - dt0); $('pop').style.opacity = run ? clamp(G.pop * 3) : 0; $('panel').classList.toggle('on', title || G.endT > 1.2); $('panel').classList.toggle('end', !title);
+      if (run) { $('time').innerHTML = `${vn(Math.max(0, LIMIT - G.clock))}<small>giây</small>`; $('left').innerHTML = `${Math.max(0, Math.ceil(FINISH - G.s))}<small>m</small>`; $('bar').style.transform = `scaleX(${G.st.toFixed(3)})`; $('bar').style.background = G.spent ? '#ff6a4d' : ''; $('pace').textContent = G.spent ? 'Hụt hơi, chạy chậm lại' : `${vn(G.v * 3.6, 0)} km/h`; const m = G.wet > 0.35 ? 'Nước cản chân, chạy sang trái' : G.x < -5 ? 'Cát khô lún chân, chạy sang phải' : G.clock < 9 ? '↑ bứt tốc   ↓ đi bộ lấy sức   C đổi góc nhìn   giữ Space quay chậm' : ''; if ($('hint').textContent !== m) $('hint').textContent = m; }
+      else { const T = title ? ['Chạy Biển', `Chạy ${FINISH} m trong ${LIMIT} giây. Bám dải cát ẩm sát mép sóng, tránh thuyền thúng, giữ sức cho đoạn cuối.`, 'Chạy thôi'] : G.won ? ['Về đích', `${vn(G.clock)} giây, nhanh nhất ${vn(G.top * 3.6, 0)} km/h.${best === G.clock ? ' Kỷ lục mới của bạn.' : ` Kỷ lục vẫn là ${vn(best)} giây.`}`, 'Chạy lại'] : ['Hết giờ', `Còn ${Math.max(1, Math.ceil(FINISH - G.s))} m nữa. Bứt tốc khi thanh sức đầy, đừng để hụt hơi.`, 'Chạy lại']; if ($('pt').textContent !== T[0] || $('pp').textContent !== T[1]) { $('pt').textContent = T[0]; $('pp').textContent = T[1]; $('go').textContent = T[2]; } } };
+
+    const bot = () => { let xT = Math.min(-1.6, Math.min(swash(-G.s - G.v * 0.6, G.t + 0.6), swash(-G.s - G.v * 1.4, G.t + 1.4)) - 0.5); xT = Math.max(xT, -4.2); for (const b of W.boats) { const d = b.s - G.s; if (d > -1.8 && d < 13 && Math.abs(xT - b.x) < 1.85) xT = b.x - 1.85 > -5.4 && G.x < b.x + 0.4 ? b.x - 1.85 : b.x + 1.85; } const left = FINISH - G.s; G.botRun = G.botRun ? G.st > 0.08 : G.st > 0.42; return { steer: clamp((xT - G.x) * 1.4, -1, 1), fast: G.botRun || left < 45 ? 1 : 0 }; };
+    // Cho tools/pose.mjs: dung hinh o pha u, toc do v, may quay lech `ang` do (0 = sau lung, 90 = ben phai, 180 = truoc mat)
+    const poseAt = (u, v, ang, d, ty, o = {}) => { me.u = u; for (const k in me.w) me.w[k] = o[k] || 0; me.update(0, v, o); const a = (ang * Math.PI) / 180 - G.h, y = me.root.position.y; me.root.rotation.y = -G.h; cam.position.set(me.root.position.x + Math.sin(a + 2 * G.h) * d, y + ty + 0.15, me.root.position.z + Math.cos(a + 2 * G.h) * d); cam.lookAt(me.root.position.x, y + ty, me.root.position.z); cam.fov = 30; cam.updateProjectionMatrix(); stage.cut(); stage.render(1 / 60); stage.render(1 / 60); };
+    reset(); return { start, reset, step, frame, bot, poseAt, state: () => ({ phase: G.phase, won: G.won, clock: +G.clock.toFixed(3), s: +G.s.toFixed(2), x: +G.x.toFixed(3), v: +G.v.toFixed(3), sta: +G.st.toFixed(3), trips: G.trips }) };
+  },
+});

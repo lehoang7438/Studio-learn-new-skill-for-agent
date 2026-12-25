@@ -1,0 +1,7 @@
+{
+  "title": "Chạy Biển",
+  "maxSeconds": 130,
+  "shots": [3, 12, 24, 40, 60, 78],
+  "budget": { "p95": 16.6, "calls": 300 },
+  "keys": { "start": "Enter", "hold": "ArrowLeft", "watch": "x" }
+}

@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "description": "Skill lam game 3D chay thang tren trinh duyet: engine three.js nho + CLI + bot tu choi de kiem tra",
-  "scripts": { "check": "node game.mjs check do-deo" },
+  "imports": { "#engine/*": "./engine/*" },
+  "scripts": { "check": "node game.mjs check do-deo", "test": "node tools/gait-test.mjs && node games/do-deo/fall-test.mjs && node games/chay-bien/pace-test.mjs" },
   "dependencies": { "three": "0.188.0" },
   "devDependencies": { "esbuild": "0.28.2" }
 }

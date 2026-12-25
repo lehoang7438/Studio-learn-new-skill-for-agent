@@ -10,7 +10,7 @@
   html,body{height:100%;overflow:hidden;background:#1b2126;color:var(--ink);font-family:var(--f);touch-action:none;user-select:none;-webkit-user-select:none}
   canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   #load{position:fixed;inset:0;display:grid;place-items:center;background:#1b2126;z-index:9;font-size:18px;letter-spacing:.04em}
-  .h{position:fixed;text-shadow:0 1px 10px rgba(0,0,0,.45);font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .35s}
+  .h{position:fixed;text-shadow:0 0 3px rgba(28,30,34,.5),0 1px 12px rgba(20,16,10,.55);font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .35s}
   .pad{--p:max(20px,env(safe-area-inset-left))}
   #time{left:var(--p);top:18px;font-size:30px;font-weight:600;line-height:1}
   #best{left:var(--p);top:52px;font-size:13px;opacity:.8}
@@ -21,11 +21,13 @@
   #map{right:var(--p);top:16px;width:96px;height:150px}
   #gap{left:50%;top:20px;transform:translateX(-50%);font-size:17px;white-space:nowrap}
   #gap b{font-weight:600}
-  #pop{left:50%;top:24%;transform:translate(-50%,0);text-align:center;font-size:44px;font-weight:700;line-height:1.02;opacity:0;white-space:nowrap}
-  #pop small{display:block;font-size:17px;font-weight:400;margin-top:4px}
+  #pop{left:50%;top:24%;transform:translate(-50%,0);text-align:center;font-size:44px;font-weight:700;line-height:1.02;opacity:0;white-space:nowrap;text-shadow:0 0 4px rgba(46,32,18,.8),0 2px 14px rgba(36,24,12,.6)}
+  #pop small{display:block;font-size:19px;font-weight:600;margin-top:4px}
   #title,#over{left:clamp(20px,6vw,88px);max-width:min(560px,calc(100vw - 40px));opacity:0;visibility:hidden}
   #title{top:clamp(24px,15vh,150px)} #over{top:clamp(20px,12vh,120px)}
   .on{opacity:1!important;visibility:visible!important}
+  #title::before,#over::before{content:"";position:fixed;inset:0 40% 0 0;z-index:-1;background:linear-gradient(90deg,rgba(40,30,22,.55),rgba(40,30,22,.26) 55%,transparent)}
+  @media (max-aspect-ratio:1/1){#title::before,#over::before{inset:0 0 45% 0;background:linear-gradient(180deg,rgba(40,30,22,.5),transparent)}}
   h1{font-size:clamp(56px,11vw,136px);font-weight:700;line-height:.94;letter-spacing:-.025em}
   h2{font-size:clamp(34px,6vw,68px);font-weight:700;line-height:1.02;letter-spacing:-.02em}
   p{font-size:clamp(15px,1.6vw,19px);line-height:1.45;margin-top:12px;max-width:34ch}
